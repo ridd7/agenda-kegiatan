@@ -5,7 +5,7 @@ use yii\bootstrap4\Html;
 use yii\grid\GridView;
 use Carbon\Carbon;
 use yii\helpers\ArrayHelper;
-use kartik\daterange\DateRangePicker;
+use kartik\date\DatePicker;
 /* @var $this yii\web\View */
 /* @var $searchModel app\models\TodoListSearch */
 /* @var $dataProvider yii\data\ActiveDataProvider */
@@ -93,7 +93,7 @@ use kartik\daterange\DateRangePicker;
 
                         [
                             "attribute" => "Tanggal Acara",
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'width:16%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             "value" => function ($data) {
                                 if ($data->tgl_deadline == Null) {
                                     return "";
@@ -102,7 +102,14 @@ use kartik\daterange\DateRangePicker;
                                     return $dt->locale('id')->isoFormat('dddd, Do MMMM YYYY');
                                 }
                             },
-                            'filter' => Html::activeDropDownList($searchModel, 'tgl_deadline', ArrayHelper::map(TodoListSearch::find()->all(), 'tgl_deadline', 'tgl_deadline'), ['class' => 'form-control', 'prompt' => 'Pilih Tanggal']),
+                            'filter' => DatePicker::widget([
+                                'model' => $searchModel,
+                                'attribute' => 'tgl_deadline',
+                                'pluginOptions' => [
+                                    'autoclose' => true,
+                                    'format' => 'yyyy-mm-dd'
+                                ]
+                            ]),
                             'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 

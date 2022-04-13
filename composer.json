@@ -23,7 +23,8 @@
         "kartik-v/yii2-widget-datepicker": "dev-master",
         "yiisoft/yii2-bootstrap": "^2.0",
 	"nesbot/carbon": "^2.53",
-        "kartik-v/yii2-date-range": "dev-master"
+        "kartik-v/yii2-date-range": "dev-master",
+        "kartik-v/yii2-widget-timepicker": "dev-master"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

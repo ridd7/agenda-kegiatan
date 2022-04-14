@@ -3,8 +3,8 @@
 return [
     'class' => 'yii\db\Connection',
     'dsn' => 'mysql:host=localhost;dbname=api',
-    'username' => 'root',
-    'password' => '',
+    'username' => 'r00t',
+    'password' => '%DigantiAja*998',
     'charset' => 'utf8',
 
     // Schema cache options (for production environment)

@@ -11,6 +11,7 @@ use kartik\date\DatePicker;
 /* @var $dataProvider yii\data\ActiveDataProvider */
 
 ?>
+<?php $this->title = 'Daftar Agenda Rapat'; ?>
 <div class="mx-auto">
     <div class="card shadow mb-4">
         <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">

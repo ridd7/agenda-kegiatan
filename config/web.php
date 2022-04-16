@@ -16,6 +16,15 @@ return [
         '@npm'   => '@vendor/npm-asset',
     ],
     'components' => [
+        'view' => [
+            'theme' => [
+                'basePath' => '@app/themes/adminlte3',
+                'baseUrl' => '@app/themes/adminlte3',
+                'pathMap' => [
+                    '@app/views' => '@app/themes/adminlte3',
+                ],
+            ],
+        ],
         'user' => [
             'identityClass' => 'app\models\User',
             'enableAutoLogin' => true,

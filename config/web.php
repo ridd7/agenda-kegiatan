@@ -29,6 +29,10 @@ return [
             'identityClass' => 'app\models\User',
             'enableAutoLogin' => true,
         ],
+        'authManager' => [
+            'class' => 'yii\rbac\DbManager',
+            'defaultRoles' => ['guest'],
+        ],
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
@@ -58,6 +62,22 @@ return [
         */
     ],
     'modules' => [
+        'gii' => [
+            'class' => 'yii\gii\Module',
+            'generators' => [
+                'crud' => [
+                    'class' => 'yii\gii\generators\crud\Generator',
+                    'templates' => [
+                        'yii2-adminlte3' => '@vendor/hail812/yii2-adminlte3/src/gii/generators/crud/default'
+                    ]
+                ]
+            ],
+            'allowedIPs' => ['127.0.0.1', '::1']
+        ],
+        'debug' => [
+            'class' => 'yii\debug\Module',
+            'allowedIPs' => ['127.0.0.1', '::1']
+        ],
         'gridview' =>  [
             'class' => '\kartik\grid\Module'
         ],
@@ -70,7 +90,7 @@ return [
             'controllerMap' => [
                 'assignment' => [
                     'class' => 'mdm\admin\controllers\AssignmentController',
-                    'userClassName' => 'common\models\User',
+                    'userClassName' => 'app\models\User',
                     'idField' => 'id'
                 ],
             ],
@@ -80,6 +100,7 @@ return [
         'class' => 'mdm\admin\components\AccessControl',
         'allowActions' => [
             'site/*',
+            'debug/*',
             'todo-list/*',
         ]
     ],

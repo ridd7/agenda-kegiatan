@@ -34,12 +34,14 @@ return [
         'setWritable' => [
             'runtime',
             'web/assets',
+            'api/assets',
         ],
         'setExecutable' => [
             'yii',
         ],
         'setCookieValidationKey' => [
             'config/web-local.php',
+            'config/api-local.php',
         ],
     ],
     'Production' => [
@@ -47,12 +49,14 @@ return [
         'setWritable' => [
             'runtime',
             'web/assets',
+            'api/assets',
         ],
         'setExecutable' => [
             'yii',
         ],
         'setCookieValidationKey' => [
             'config/web-local.php',
+            'config/api-local.php',
         ],
     ],
 ];

@@ -1,4 +1,5 @@
 params-local.php
 web-local.php
 console-local.php
+api-local.php
 components.php

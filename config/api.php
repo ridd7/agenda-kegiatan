@@ -5,7 +5,7 @@ $params = array_merge(
 );
 
 return [
-    'id' => 'api',
+    'id' => 'agenda_rapat_api',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
     'modules' => [

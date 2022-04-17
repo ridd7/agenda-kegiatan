@@ -72,7 +72,7 @@ class TodoListController extends Controller
         $time = time();
 
         if ($model->load(Yii::$app->request->post())) {
-            $model->tgl_input = Yii::$app->formatter->asDate($time, 'Y-MM-dd | H:i:s');
+            $model->tgl_input = Yii::$app->formatter->asDate($time, 'Y-MM-dd H:i:s');
             // $model->disposisi_gabungan = $model->disposisi . "," . $model->disposisi2 . "," . $model->disposisi3 . "," . $model->disposisi4 . "," . $model->disposisi5;
             $model->jam = $model->hours . ":" . $model->minutes;
 
@@ -99,7 +99,7 @@ class TodoListController extends Controller
 
         $time = time();
         if ($model->load(Yii::$app->request->post())) {
-            $model->tgl_input = Yii::$app->formatter->asDate($time, 'Y-MM-dd | H:i:s');
+            $model->tgl_input = Yii::$app->formatter->asDate($time, 'Y-MM-dd H:i:s');
             // $model->disposisi_gabungan = $model->disposisi . "," . $model->disposisi2 . "," . $model->disposisi3 . "," . $model->disposisi4 . "," . $model->disposisi5;
             $model->jam = $model->hours . ":" . $model->minutes;
 

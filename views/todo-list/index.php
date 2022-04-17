@@ -131,27 +131,12 @@ use kartik\date\DatePicker;
                             "attribute" => "Disposisi",
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             "value" => function ($data) {
-                                if ($data->disposisi != '' && $data->disposisi2 == '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                    return $data->disposisi;
-                                } else if ($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                    return $data->disposisi . "dan" . $data->disposisi2;
-                                } else if ($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                    return $data->disposisi . ", " . $data->disposisi2 . "dan " . $data->disposisi3;
-                                } else if ($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 != '' && $data->disposisi5 == '') {
-                                    return $data->disposisi . ", " . $data->disposisi2 . ", " . $data->disposisi3 . "dan " . $data->disposisi4;
-                                } else if ($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 != '' && $data->disposisi5 != '') {
-                                    return $data->disposisi . ", " . $data->disposisi2 . ", " . $data->disposisi3 . ", " . $data->disposisi4 . "dan " . $data->disposisi5;
-                                } else if ($data->disposisi == '' && $data->disposisi2 == '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                    return " ";
-                                } else if ($data->disposisi == '' && $data->disposisi2 != '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                    return $data->disposisi2;
-                                } else if ($data->disposisi == '' && $data->disposisi2 == '' && $data->disposisi3 != '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                    return $data->disposisi3;
-                                } else if ($data->disposisi == '' && $data->disposisi2 == '' && $data->disposisi3 == '' && $data->disposisi4 != '' && $data->disposisi5 == '') {
-                                    return $data->disposisi4;
-                                } else if ($data->disposisi == '' && $data->disposisi2 == '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 != '') {
-                                    return $data->disposisi5;
-                                }
+                                $disposisi = ['disposisi' => $data->disposisi, 'disposisi2' => $data->disposisi2, 'disposisi3' => $data->disposisi3, 'disposisi4' => $data->disposisi4, 'disposisi5' => $data->disposisi5];
+
+                                $disposisi = array_filter($disposisi);
+                                $disposisi = implode (", ", $disposisi);
+
+                                return $disposisi;
                             },
                             'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],

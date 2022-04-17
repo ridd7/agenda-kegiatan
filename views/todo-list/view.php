@@ -76,12 +76,17 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         "attribute" => "Disposisi",
                         "value" => function ($data) {
-                            $disposisi = ['disposisi' => $data->disposisi, 'disposisi2' => $data->disposisi2, 'disposisi3' => $data->disposisi3, 'disposisi4' => $data->disposisi4, 'disposisi5' => $data->disposisi5];
-
-                            $disposisi = array_filter($disposisi);
-                            $disposisi = implode (", ", $disposisi);
-
-                            return $disposisi;
+                            if ($data->disposisi != '' && $data->disposisi2 == '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
+                                return $data->disposisi;
+                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == ''){
+                                return $data->disposisi . "dan" . $data->disposisi2;
+                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 == '' && $data->disposisi5 == ''){
+                                return $data->disposisi . ", " . $data->disposisi2 . "dan " . $data->disposisi3;
+                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 != '' && $data->disposisi5 == ''){
+                                return $data->disposisi . ", " . $data->disposisi2 . ", " . $data->disposisi3 . "dan " . $data->disposisi4;
+                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 != '' && $data->disposisi5 != ''){
+                                return $data->disposisi . ", " . $data->disposisi2 . ", " . $data->disposisi3 . ", " . $data->disposisi4 . "dan " . $data->disposisi5;
+                            }
                         }
                     ],
                     'catatan',

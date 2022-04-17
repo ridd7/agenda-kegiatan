@@ -20,6 +20,7 @@ DIRECTORY STRUCTURE
       environments/       contains environment-based overrides
       helpers/            contains useful helper class
       mail/               contains view files for e-mails
+      migrations/         contains all migration files
       models/             contains model classes
       modules/            contains modules
       runtime/            contains files generated during runtime

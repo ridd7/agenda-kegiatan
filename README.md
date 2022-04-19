@@ -18,14 +18,14 @@ DIRECTORY STRUCTURE
       console/            contains console commands (controllers)
       controllers/        contains Web controller classes
       environments/       contains environment-based overrides
-      helpers/            contains useful helper class
+      helpers/            contains useful helper classes
       mail/               contains view files for e-mails
       migrations/         contains all migration files
       models/             contains model classes
       modules/            contains modules
       runtime/            contains files generated during runtime
       tests/              contains various tests for the basic application
-      themes/             contains application template
+      themes/             contains application view layout template
       vendor/             contains dependent 3rd-party packages
       views/              contains view files for the Web application
       web/                contains the entry script and Web resources

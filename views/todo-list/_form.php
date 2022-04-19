@@ -55,23 +55,23 @@ use Carbon\Carbon;
                     ?>
                 </div>
            
-            <?php $bidang = [''=>'','Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
+            <?php $bidang = ['Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
                 echo $form->field($model, 'disposisi')->dropdownList($bidang, ['prompt' => 'Pilih Disposisi']) 
             ?>
 
-            <?php $bidang = [''=>'','Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
+            <?php $bidang = ['Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
                 echo $form->field($model, 'disposisi2')->dropdownList($bidang, ['prompt' => 'Pilih Disposisi']) 
             ?>
 
-            <?php $bidang = [''=>'','Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
+            <?php $bidang = ['Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
                 echo $form->field($model, 'disposisi3')->dropdownList($bidang, ['prompt' => 'Pilih Disposisi']) 
             ?>
 
-            <?php $bidang = [''=>'','Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
+            <?php $bidang = ['Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
                 echo $form->field($model, 'disposisi4')->dropdownList($bidang, ['prompt' => 'Pilih Disposisi']) 
             ?>
 
-            <?php $bidang = [''=>'','Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
+            <?php $bidang = ['Kabid Data Monitoring dan Evaluasi' => 'Kabid Data Monitoring dan Evaluasi', 'Kabid Sosial Budaya' => 'Kabid Sosial Budaya', 'Kabid Ekonomi' => 'Kabid Ekonomi', 'Kabid Fisik dan Tata Ruang' => 'Kabid Fisik dan Tata Ruang', 'Sekretaris' => 'Sekretaris']; 
                 echo $form->field($model, 'disposisi5')->dropdownList($bidang, ['prompt' => 'Pilih Disposisi']) 
             ?>
 

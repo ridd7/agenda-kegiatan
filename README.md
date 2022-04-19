@@ -66,9 +66,14 @@ Run migration for the rest of application :
 php yii migrate
 ~~~
 
-You can then access the application through the following URL:
+You can then access the application through the following URL :
 ~~~
 http://localhost/agenda_rapat/web/
+~~~
+
+You can then access API endpoint through the following URL :
+~~~
+http://localhost/agenda/api/v1
 ~~~
 
 

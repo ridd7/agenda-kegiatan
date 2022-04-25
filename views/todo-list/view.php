@@ -76,17 +76,47 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         "attribute" => "Disposisi",
                         "value" => function ($data) {
-                            if ($data->disposisi != '' && $data->disposisi2 == '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == '') {
-                                return $data->disposisi;
-                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 == '' && $data->disposisi4 == '' && $data->disposisi5 == ''){
-                                return $data->disposisi . "dan" . $data->disposisi2;
-                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 == '' && $data->disposisi5 == ''){
-                                return $data->disposisi . ", " . $data->disposisi2 . "dan " . $data->disposisi3;
-                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 != '' && $data->disposisi5 == ''){
-                                return $data->disposisi . ", " . $data->disposisi2 . ", " . $data->disposisi3 . "dan " . $data->disposisi4;
-                            }else if($data->disposisi != '' && $data->disposisi2 != '' && $data->disposisi3 != '' && $data->disposisi4 != '' && $data->disposisi5 != ''){
-                                return $data->disposisi . ", " . $data->disposisi2 . ", " . $data->disposisi3 . ", " . $data->disposisi4 . "dan " . $data->disposisi5;
+                            $before = false;
+                            if($data->disposisi!=''){
+                                $final = $data->disposisi;
+                                $before = true;
                             }
+
+                            if($data->disposisi2!=''){
+                                if($before){
+                                    $final = $final .', ' . $data->disposisi2;
+                                }else{
+                                    $final = $data->disposisi2;
+                                    $before = true;
+                                }
+                            }
+
+                            if($data->disposisi3!=''){
+                                if($before){
+                                    $final = $final .', ' . $data->disposisi3;
+                                }else{
+                                    $final = $data->disposisi3;
+                                    $before = true;
+                                }
+                            }
+
+                            if($data->disposisi4!=''){
+                                if($before){
+                                    $final = $final .', ' . $data->disposisi4;
+                                }else{
+                                    $final = $data->disposisi4;
+                                    $before = true;
+                                }
+                            }
+
+                            if($data->disposisi5!=''){
+                                if($before){
+                                    $final = $final .', ' . $data->disposisi5;
+                                }else{
+                                    $final = $data->disposisi5;
+                                }
+                            }
+                            return $final;
                         }
                     ],
                     'catatan',

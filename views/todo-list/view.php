@@ -76,6 +76,7 @@ $this->params['breadcrumbs'][] = $this->title;
                     [
                         "attribute" => "Disposisi",
                         "value" => function ($data) {
+                            $final = '';
                             $before = false;
                             if($data->disposisi!=''){
                                 $final = $data->disposisi;

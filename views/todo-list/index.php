@@ -31,7 +31,7 @@ use kartik\date\DatePicker;
                 <div class="col-sm-6 col-md-3 ">
                     <?= $this->render('_search2', ['model' => $searchModel]);
                     ?>
-                </div>  
+                </div>
             </div>
             <div class="table-responsive ">
                 <?= GridView::widget([
@@ -95,8 +95,23 @@ use kartik\date\DatePicker;
                         ],
 
                         [
+                            'header' => 'Nama File',
+                            'headerOptions' => ['style' => 'width:10%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'format' => 'raw',
+                            'value' => function ($data) {
+                                if ($data->nama_file) {
+                                    return
+                                        Html::a($data->nama_file, ['todo-list/download', 'id' => $data->id], ['class' => 'btn btn-success btn-xs']);
+                                } else {
+                                    return 'Tidak ada File';
+                                }
+                            },
+                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
+
+                        [
                             "attribute" => "Tanggal Acara",
-                            'headerOptions' => ['style' => 'width:16%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'width:10%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             "value" => function ($data) {
                                 if ($data->tgl_deadline == Null) {
                                     return "";
@@ -131,46 +146,46 @@ use kartik\date\DatePicker;
 
                         [
                             "attribute" => "Disposisi",
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'width:10%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             "value" => function ($data) {
                                 $final = '';
                                 $before = false;
-                                if($data->disposisi!=''){
+                                if ($data->disposisi != '') {
                                     $final = $data->disposisi;
                                     $before = true;
                                 }
 
-                                if($data->disposisi2!=''){
-                                    if($before){
-                                        $final = $final .', ' . $data->disposisi2;
-                                    }else{
+                                if ($data->disposisi2 != '') {
+                                    if ($before) {
+                                        $final = $final . ', ' . $data->disposisi2;
+                                    } else {
                                         $final = $data->disposisi2;
                                         $before = true;
                                     }
                                 }
 
-                                if($data->disposisi3!=''){
-                                    if($before){
-                                        $final = $final .', ' . $data->disposisi3;
-                                    }else{
+                                if ($data->disposisi3 != '') {
+                                    if ($before) {
+                                        $final = $final . ', ' . $data->disposisi3;
+                                    } else {
                                         $final = $data->disposisi3;
                                         $before = true;
                                     }
                                 }
 
-                                if($data->disposisi4!=''){
-                                    if($before){
-                                        $final = $final .', ' . $data->disposisi4;
-                                    }else{
+                                if ($data->disposisi4 != '') {
+                                    if ($before) {
+                                        $final = $final . ', ' . $data->disposisi4;
+                                    } else {
                                         $final = $data->disposisi4;
                                         $before = true;
                                     }
                                 }
 
-                                if($data->disposisi5!=''){
-                                    if($before){
-                                        $final = $final .', ' . $data->disposisi5;
-                                    }else{
+                                if ($data->disposisi5 != '') {
+                                    if ($before) {
+                                        $final = $final . ', ' . $data->disposisi5;
+                                    } else {
                                         $final = $data->disposisi5;
                                     }
                                 }

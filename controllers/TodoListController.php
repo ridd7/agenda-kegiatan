@@ -9,6 +9,7 @@ use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\web\UploadedFile;
 
 /**
  * TodoListController implements the CRUD actions for TodoList model.
@@ -75,8 +76,14 @@ class TodoListController extends Controller
             $model->tgl_input = Yii::$app->formatter->asDate($time, 'Y-MM-dd H:i:s');
             // $model->disposisi_gabungan = $model->disposisi . "," . $model->disposisi2 . "," . $model->disposisi3 . "," . $model->disposisi4 . "," . $model->disposisi5;
             $model->jam = $model->hours . ":" . $model->minutes;
+            $file = UploadedFile::getInstance($model, 'nama_file');
+            $file->saveAs('@app/web/uploads/' . $file->name);
+            $model->nama_file = $file->name;
+            $model->mime_type = $file->type;
 
             // var_dump($model->disposisi_gabungan);die;
+            // var_dump($file);
+            // die;
             $model->save();
             return $this->redirect(['view', 'id' => $model->id]);
         };
@@ -84,6 +91,16 @@ class TodoListController extends Controller
         return $this->render('create', [
             'model' => $model,
         ]);
+    }
+
+    public function actionDownload($id)
+    {
+        $file = TodoList::findOne($id);
+        $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+
+        if (file_exists($path)) {
+            return Yii::$app->response->sendFile($path);
+        }
     }
 
     /**
@@ -102,6 +119,10 @@ class TodoListController extends Controller
             $model->tgl_input = Yii::$app->formatter->asDate($time, 'Y-MM-dd H:i:s');
             // $model->disposisi_gabungan = $model->disposisi . "," . $model->disposisi2 . "," . $model->disposisi3 . "," . $model->disposisi4 . "," . $model->disposisi5;
             $model->jam = $model->hours . ":" . $model->minutes;
+            $file = UploadedFile::getInstance($model, 'nama_file');
+            $file->saveAs('@app/web/uploads/' . $file->name);
+            $model->nama_file = $file->name;
+            $model->mime_type = $file->type;
 
             // var_dump($model->disposisi_gabungan);die;
             $model->save();

@@ -1,5 +1,5 @@
 <?php
-     
+
 namespace app\modules\v1\controllers;
 
 use Yii;
@@ -8,7 +8,7 @@ use app\models\LoginForm;
 use yii\filters\VerbFilter;
 use yii\web\UnauthorizedHttpException;
 use app\helpers\BehaviorsFromParamsHelper;
- 
+
 /**
  * Auth Controller API
  */
@@ -25,7 +25,7 @@ class AuthController extends Controller
                 'masuk' => ['post'],
             ],
         ];
-        
+
         return $behaviors;
     }
 

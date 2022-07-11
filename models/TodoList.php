@@ -37,9 +37,10 @@ class TodoList extends \yii\db\ActiveRecord
     {
         return [
             [['todo', 'tempat'], 'required'],
-            [['todo', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'disposisi', 'catatan'], 'string'],
-            [['tgl_input', 'tgl_deadline', 'asal_surat', 'disposisi', 'disposisi2', 'disposisi3', 'disposisi4', 'disposisi5', 'catatan', 'hours', 'minutes','nama_hari'], 'safe'],
+            [['todo', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'disposisi', 'catatan', 'nama_file'], 'string'],
+            [['tgl_input', 'tgl_deadline', 'asal_surat', 'disposisi', 'disposisi2', 'disposisi3', 'disposisi4', 'disposisi5', 'catatan', 'hours', 'minutes', 'nama_hari'], 'safe'],
             [['tempat', 'jam'], 'string', 'max' => 255],
+            [['mime_type'], 'string', 'max' => 20],
         ];
     }
 
@@ -66,6 +67,8 @@ class TodoList extends \yii\db\ActiveRecord
             'disposisi4' => 'Disposisi',
             'disposisi5' => 'Disposisi',
             'catatan' => 'Catatan',
+            'nama_file' => 'Nama File',
+            'mime_type' => 'Mime Type',
         ];
     }
 }

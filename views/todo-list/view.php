@@ -71,7 +71,17 @@ $this->params['breadcrumbs'][] = $this->title;
                             }
                         }
                     ],
-                    'nama_file',
+                    [
+                        "attribute" => "Nama File",
+                        'format' => 'raw',
+                        'value' => function ($data) {
+                            if ($data->nama_file) {
+                                return Html::a($data->nama_file, ['todo-list/download', 'id' => $data->id], ['class' => 'btn btn-success btn-xs']);
+                            } else {
+                                return 'Tidak ada File';
+                            }
+                        }
+                    ],
 
                     [
                         "attribute" => "Disposisi",

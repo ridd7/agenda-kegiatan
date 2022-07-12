@@ -100,8 +100,11 @@ use kartik\date\DatePicker;
                             'format' => 'raw',
                             'value' => function ($data) {
                                 if ($data->nama_file) {
-                                    return
-                                        Html::a($data->nama_file, ['todo-list/download', 'id' => $data->id], ['class' => 'btn btn-success btn-xs']);
+                                    return Html::a(
+                                        $data->nama_file,
+                                        ['todo-list/download',  'id' => $data->id],
+                                        ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
+                                    );
                                 } else {
                                     return 'Tidak ada File';
                                 }

@@ -106,7 +106,6 @@ class TodoListController extends Controller
             //     ['inline' => true, 'mimeType' => $file->mime_type]
             // );
             header('Content-type: application/pdf');
-            header(' filename="my-updated-file.pdf"');
             header("Content-Length: " . filesize($path));
             return readfile($path);
         }

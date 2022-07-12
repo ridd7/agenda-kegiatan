@@ -128,12 +128,16 @@ class TodoListController extends Controller
             // $model->disposisi_gabungan = $model->disposisi . "," . $model->disposisi2 . "," . $model->disposisi3 . "," . $model->disposisi4 . "," . $model->disposisi5;
             $model->jam = $model->hours . ":" . $model->minutes;
             $file = UploadedFile::getInstance($model, 'nama_file');
-            $file->saveAs('@app/web/uploads/' . $file->name);
-            $model->nama_file = $file->name;
-            $model->mime_type = $file->type;
-
-            // var_dump($model->disposisi_gabungan);die;
-            $model->save();
+            if ($file) {
+                $file->saveAs('@app/web/uploads/' . $file->name);
+                $model->nama_file = $file->name;
+                $model->mime_type = $file->type;
+                $model->save();
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                $model->save();
+                return $this->redirect(['view', 'id' => $model->id]);
+            }
             return $this->redirect(['view', 'id' => $model->id]);
         };
 

@@ -81,11 +81,8 @@ class TodoListController extends Controller
                 $file->saveAs('@app/web/uploads/' . $file->name);
                 $model->nama_file = $file->name;
                 $model->mime_type = $file->type;
-
-                // var_dump($model->disposisi_gabungan);die;
-                // var_dump($file);
-                // die;
-
+                $model->save();
+                return $this->redirect(['view', 'id' => $model->id]);
             } else {
                 $model->save();
                 return $this->redirect(['view', 'id' => $model->id]);

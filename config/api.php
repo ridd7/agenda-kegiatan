@@ -25,6 +25,25 @@ return [
             'enableAutoLogin' => false,
             'enableSession' => false,
         ],
+
+        'jwt' => [
+            'class' => \bizley\jwt\Jwt::class,
+            'signer' => \bizley\jwt\Jwt::HS512,
+            'signingKey' => '@app/console/key/lembur.key',
+            // 'signer' => \bizley\jwt\Jwt::RS256,
+            // 'signingKey' => '@app/console/key/lembur.key',
+            // 'verifyingKey' => '@app/console/key/lembur_public.key',
+            'validationConstraints' => function (\bizley\jwt\Jwt $jwt) {
+                $config = $jwt->getConfiguration();
+                return [
+                    new \Lcobucci\JWT\Validation\Constraint\SignedWith($config->signer(), $config->signingKey()),
+                    new \Lcobucci\JWT\Validation\Constraint\LooseValidAt(
+                        new \Lcobucci\Clock\SystemClock(new \DateTimeZone(\Yii::$app->timeZone)),
+                        new \DateInterval('PT10S')
+                    ),
+                ];
+            }
+        ],
         'log' => [
             'targets' => [
                 [
@@ -46,38 +65,38 @@ return [
             'enablePrettyUrl' => true,
             // 'enableStrictParsing' => true,
             'showScriptName' => false,
-            'rules' => [
-                [
-                    'pluralize' => false,
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'v1/auth',
-                ],
-                [
-                    'pluralize' => false,
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'v1/data-satuan',
-                ],
-                [
-                    'pluralize' => false,
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'v1/t90-sotk-sub-unit',
-                ],
-                [
-                    'pluralize' => false,
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'v1/musrenbang-usulan-riwayat',
-                ],
-                [
-                    'pluralize' => false,
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'v1/musrenbang-file-usulan',
-                ],
-                [
-                    'pluralize' => false,
-                    'class' => 'yii\rest\UrlRule',
-                    'controller' => 'v1/t90-sub-kegiatan',
-                ],
-            ]
+            // 'rules' => [
+            //     [
+            //         'pluralize' => false,
+            //         'class' => 'yii\rest\UrlRule',
+            //         'controller' => 'v1/auth',
+            //     ],
+            //     [
+            //         'pluralize' => false,
+            //         'class' => 'yii\rest\UrlRule',
+            //         'controller' => 'v1/data-satuan',
+            //     ],
+            //     [
+            //         'pluralize' => false,
+            //         'class' => 'yii\rest\UrlRule',
+            //         'controller' => 'v1/t90-sotk-sub-unit',
+            //     ],
+            //     [
+            //         'pluralize' => false,
+            //         'class' => 'yii\rest\UrlRule',
+            //         'controller' => 'v1/musrenbang-usulan-riwayat',
+            //     ],
+            //     [
+            //         'pluralize' => false,
+            //         'class' => 'yii\rest\UrlRule',
+            //         'controller' => 'v1/musrenbang-file-usulan',
+            //     ],
+            //     [
+            //         'pluralize' => false,
+            //         'class' => 'yii\rest\UrlRule',
+            //         'controller' => 'v1/t90-sub-kegiatan',
+            //     ],
+            // ]
         ],
     ],
 

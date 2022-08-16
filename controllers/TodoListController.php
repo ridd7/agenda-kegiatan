@@ -135,6 +135,8 @@ class TodoListController extends Controller
                 $model->save();
                 return $this->redirect(['view', 'id' => $model->id]);
             } else {
+                $model->nama_file = NULL;
+                $model->mime_type = NULL;
                 $model->save();
                 return $this->redirect(['view', 'id' => $model->id]);
             }

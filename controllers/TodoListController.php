@@ -9,6 +9,7 @@ use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\Json;
 use yii\web\UploadedFile;
 
 /**
@@ -121,6 +122,9 @@ class TodoListController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $model_file = $model->nama_file;
+        // var_dump($model_file);
+        // die;
 
         $time = time();
         if ($model->load(Yii::$app->request->post())) {
@@ -128,7 +132,18 @@ class TodoListController extends Controller
             // $model->disposisi_gabungan = $model->disposisi . "," . $model->disposisi2 . "," . $model->disposisi3 . "," . $model->disposisi4 . "," . $model->disposisi5;
             $model->jam = $model->hours . ":" . $model->minutes;
             $file = UploadedFile::getInstance($model, 'nama_file');
-            if ($file) {
+            if ($file && $model_file) {
+                $file->saveAs('@app/web/uploads/' . $file->name);
+                $model->nama_file = $file->name;
+                $model->mime_type = $file->type;
+                $model->save();
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else if (!$file && $model_file) {
+                $model->nama_file = $model_file;
+                $model->mime_type = NULL;
+                $model->save();
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else if ($file && !$model_file) {
                 $file->saveAs('@app/web/uploads/' . $file->name);
                 $model->nama_file = $file->name;
                 $model->mime_type = $file->type;
@@ -140,11 +155,11 @@ class TodoListController extends Controller
                 $model->save();
                 return $this->redirect(['view', 'id' => $model->id]);
             }
-            return $this->redirect(['view', 'id' => $model->id]);
         };
 
         return $this->render('update', [
             'model' => $model,
+
         ]);
     }
 
@@ -157,9 +172,27 @@ class TodoListController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        if ($model->nama_file) {
+            $path = Yii::getAlias('@app/web/uploads/' . $model->nama_file);
+            unlink($path);
+            $model->delete();
+        } else {
+            $model->delete();
+        }
 
         return $this->redirect(['index']);
+    }
+
+    public function actionPdf($id)
+    {
+        $model = $this->findModel($id);
+
+        // This will need to be the path relative to the root of your app.
+        // Might need to change '@app' for another alias
+        $completePath = Yii::getAlias('@app/web/uploads/' . $model->nama_file);
+
+        return Yii::$app->response->sendFile($completePath, $model->nama_file);
     }
 
     /**
@@ -176,5 +209,23 @@ class TodoListController extends Controller
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+    public function actionHapusBerkasAjax()
+    {
+        if (isset($_POST['key'])) {
+            $id = $_POST['key'];
+            if ($id != null) {
+                $file = TodoList::findOne(['id' => $id]);
+                if ($file) {
+                    $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+                    unlink($path);
+                    $file->nama_file = NULL;
+                    $file->mime_type = NULL;
+                    $file->save();
+                    return Json::encode(['message' => 'Berkas berhasil dihapus.']);
+                }
+            }
+        }
     }
 }

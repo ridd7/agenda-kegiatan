@@ -41,6 +41,7 @@ class TodoList extends \yii\db\ActiveRecord
             [['tgl_input', 'tgl_deadline', 'asal_surat', 'disposisi', 'disposisi2', 'disposisi3', 'disposisi4', 'disposisi5', 'catatan', 'hours', 'minutes', 'nama_hari'], 'safe'],
             [['tempat', 'jam'], 'string', 'max' => 255],
             [['mime_type'], 'string', 'max' => 20],
+            [['nama_file'], 'file', 'skipOnEmpty' => true, 'extensions' => 'pdf', 'mimeTypes' => 'application/pdf'],
         ];
     }
 

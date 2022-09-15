@@ -84,7 +84,7 @@ class AuthController extends Controller
 
     public function actionData()
     {
-        $model = TodoList::find()->all();
+        $model = TodoList::find()->orderBy(['jam' => SORT_ASC])->all();
 
         return $this->asJson([
             'data' => $model

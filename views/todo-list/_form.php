@@ -3,7 +3,11 @@
 use yii\bootstrap4\Html;
 use yii\bootstrap4\ActiveForm;
 use kartik\date\DatePicker;
+use yii\web\Request;
+
 use Carbon\Carbon;
+use kartik\widgets\FileInput;
+use yii\helpers\Url;
 
 /* @var $this yii\web\View */
 /* @var $model app\models\TodoList */
@@ -16,6 +20,18 @@ use Carbon\Carbon;
             <h6 class="m-0 font-weight-bold" style="color: white;"><b>Catatan Kegiatan Rapat</b></h6>
         </div>
         <div class="card-body" style="background-image: url('img/background2.png');color: black">
+
+            <?php if (!$model->isNewRecord) {
+                $file = [];
+                $json_file = [];
+                $json_file[] = [
+                    'filetype' => $model->mime_type, 'type' => ($model->mime_type == 'application/pdf') ? 'pdf' : (($model->mime_type == 'video/mp4' ||  $model->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $model->nama_file, 'key' =>  $model->id,
+                ];
+            }
+
+
+            ?>
+
             <?php $form = ActiveForm::begin(['options' => ['enctype' => 'multipart/form-data']]); ?>
 
             <?= $form->field($model, 'todo')->textInput(['maxlength' => true]) ?>
@@ -28,7 +44,21 @@ use Carbon\Carbon;
 
             <?= $form->field($model, 'tempat')->textInput(['maxlength' => true]) ?>
 
-            <?= $form->field($model, 'nama_file')->fileInput()->label('Upload File') ?>
+            <?= $form->field($model, 'nama_file')->widget(FileInput::classname(), [
+                'options' => ['accept' => 'application/pdf'],
+                'pluginOptions' => [
+                    'deleteUrl' => '?r=todo-list/hapus-berkas-ajax',
+                    'initialPreview' => (!$model->isNewRecord && $model->nama_file ? Url::base(TRUE) . '/uploads/' . $model->nama_file : []),
+                    'initialPreviewConfig' => (!$model->isNewRecord && $model->nama_file ? $json_file : []),
+                    'showCancel' => false,
+                    'initialPreviewAsData' => true,
+                    'overwriteInitial' => false,
+                    'showUpload' => false,
+                    'showRemove' => true,
+                    'browseLabel' => 'Cari File',
+                ]
+            ])->label('Upload File');
+            ?>
 
             <?php echo '<label class="control-label">Waktu Acara</label>' ?>
             <br>

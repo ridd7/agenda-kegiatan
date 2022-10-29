@@ -1,0 +1,12 @@
+version: '3.2'
+
+services:
+  agenda:
+    volumes:
+      # Mount source-code for development
+      - ./:/app
+    environment:
+      VIRTUAL_HOST: agenda-bappeda.pemkomedan.go.id
+      VIRTUAL_PORT: 80
+      LETSENCRYPT_HOST: agenda-bappeda.pemkomedan.go.id
+      LETSENCRYPT_EMAIL: bappeda_medan@protonmail.ch

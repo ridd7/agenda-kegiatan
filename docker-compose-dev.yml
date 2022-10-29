@@ -1,0 +1,11 @@
+version: '3.2'
+
+services:
+  agenda:
+    volumes:
+      # Mount source-code for development
+      - ./:/app/todolist
+    environment:
+      VIRTUAL_HOST: 103.116.168.52
+      VIRTUAL_PORT: 80
+      VIRTUAL_PATH: /todolist

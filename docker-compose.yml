@@ -1,9 +1,18 @@
-version: '2'
+version: '3.2'
+
 services:
-  php:
-    image: yiisoftware/yii2-php:7.4-apache
+  agenda:
+    restart: always
+    build: .
+    container_name: agenda
     volumes:
+      # Re-use local composer cache via host-volume
       - ~/.composer-docker/cache:/root/.composer/cache:delegated
-      - ./:/app:delegated
-    ports:
-      - '8000:80'
+    expose:
+      - 80
+      - 443
+
+networks:
+  default:
+    name: nginx-proxy
+    external: true

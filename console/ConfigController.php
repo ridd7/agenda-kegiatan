@@ -229,4 +229,38 @@ class ConfigController extends Controller
             $value->save();
         }
     }
+    public function actionUbahNamaDisposisiNull()
+    {
+
+        $model = TodoList::findAll(["disposisi" => NULL]);
+
+        foreach ($model as $value) {
+            $value->disposisi = '';
+            $value->save();
+        }
+
+        $model2 = TodoList::findAll(["disposisi2" => NULL]);
+        foreach ($model2 as $value) {
+            $value->disposisi2 = '';
+            $value->save();
+        }
+
+        $model3 = TodoList::findAll(["disposisi3" => NULL]);
+        foreach ($model3 as $value) {
+            $value->disposisi3 = '';
+            $value->save();
+        }
+
+        $model4 = TodoList::findAll(["disposisi4" => NULL]);
+        foreach ($model4 as $value) {
+            $value->disposisi4 = '';
+            $value->save();
+        }
+
+        $model5 = TodoList::findAll(["disposisi5" => NULL]);
+        foreach ($model5 as $value) {
+            $value->disposisi5 = '';
+            $value->save();
+        }
+    }
 }

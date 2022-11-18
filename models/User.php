@@ -86,6 +86,11 @@ class User extends ActiveRecord implements IdentityInterface
         return $this->hasMany(AuthItem::className(), ['name' => 'item_name'])->viaTable('auth_assignment', ['user_id' => 'id']);
     }
 
+    public function getPegawai()
+    {
+        return $this->hasOne(Pegawai::class, ['id' => 'id_pegawai']);
+    }
+
     /**
      * @inheritdoc
      */

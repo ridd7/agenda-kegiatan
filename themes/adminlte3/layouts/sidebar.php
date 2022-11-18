@@ -37,7 +37,7 @@
                             [
                                 'label' => 'Daftar Pegawai',
                                 'icon' => 'user-alt',
-                                'url' => ['pegawai/index'],
+                                'url' => ['user/index'],
                             ],
                             [
                                 'label' => 'Daftar Bidang',

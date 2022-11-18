@@ -4,13 +4,12 @@ namespace app\models;
 
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\models\Users;
-use yii\data\Pagination;
+use app\models\User;
 
 /**
- * UsersSearch represents the model behind the search form of `app\models\Users`.
+ * UserSearch represents the model behind the search form of `app\models\User`.
  */
-class UsersSearch extends Users
+class UserSearch extends User
 {
     /**
      * {@inheritdoc}
@@ -18,8 +17,8 @@ class UsersSearch extends Users
     public function rules()
     {
         return [
-            [['id', 'role_id'], 'integer'],
-            [['first_name', 'last_name', 'email', 'username', 'password'], 'safe'],
+            [['id', 'status', 'created_at', 'updated_at', 'id_pegawai', 'created_by', 'updated_by'], 'integer'],
+            [['username', 'auth_key', 'password_hash', 'password_reset_token', 'email'], 'safe'],
         ];
     }
 
@@ -41,17 +40,12 @@ class UsersSearch extends Users
      */
     public function search($params)
     {
-        $query = Users::find();
+        $query = User::find();
 
         // add conditions that should always apply here
-        $pages = new Pagination([
-            'totalCount' => $query->count(),
-            'pageSize' => 5,
-        ]);
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
-            'pagination' => $pages
         ]);
 
         $this->load($params);
@@ -65,14 +59,19 @@ class UsersSearch extends Users
         // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'role_id' => $this->role_id,
+            'status' => $this->status,
+            'created_at' => $this->created_at,
+            'updated_at' => $this->updated_at,
+            'id_pegawai' => $this->id_pegawai,
+            'created_by' => $this->created_by,
+            'updated_by' => $this->updated_by,
         ]);
 
-        $query->andFilterWhere(['like', 'first_name', $this->first_name])
-            ->andFilterWhere(['like', 'last_name', $this->last_name])
-            ->andFilterWhere(['like', 'username', $this->username])
-            ->andFilterWhere(['like', 'email', $this->email])
-            ->andFilterWhere(['like', 'password', $this->password]);
+        $query->andFilterWhere(['like', 'username', $this->username])
+            ->andFilterWhere(['like', 'auth_key', $this->auth_key])
+            ->andFilterWhere(['like', 'password_hash', $this->password_hash])
+            ->andFilterWhere(['like', 'password_reset_token', $this->password_reset_token])
+            ->andFilterWhere(['like', 'email', $this->email]);
 
         return $dataProvider;
     }

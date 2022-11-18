@@ -1,0 +1,110 @@
+<?php
+
+namespace app\models;
+
+use Yii;
+
+/**
+ * This is the model class for table "pegawai".
+ *
+ * @property int $id
+ * @property string $nip
+ * @property string $nama_pegawai
+ * @property int $id_bidang
+ * @property int $id_jabatan
+ * @property int $id_golongan
+ * @property int $created_by
+ * @property int $updated_by
+ * @property int $created_at
+ * @property int $updated_at
+ *
+ * @property PegawaiBidang $bidang
+ * @property PegawaiGolongan $golongan
+ * @property PegawaiJabatan $jabatan
+ * @property User[] $users
+ */
+class Pegawai extends \yii\db\ActiveRecord
+{
+    /**
+     * {@inheritdoc}
+     */
+    public static function tableName()
+    {
+        return 'pegawai';
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function rules()
+    {
+        return [
+            [['nip', 'nama_pegawai', 'id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'required'],
+            [['id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['nip'], 'string', 'max' => 100],
+            [['nama_pegawai'], 'string', 'max' => 150],
+            [['id_bidang'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiBidang::class, 'targetAttribute' => ['id_bidang' => 'id']],
+            [['id_golongan'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiGolongan::class, 'targetAttribute' => ['id_golongan' => 'id']],
+            [['id_jabatan'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiJabatan::class, 'targetAttribute' => ['id_jabatan' => 'id']],
+        ];
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    public function attributeLabels()
+    {
+        return [
+            'id' => 'ID',
+            'nip' => 'Nip',
+            'nama_pegawai' => 'Nama Pegawai',
+            'id_bidang' => 'Id Bidang',
+            'id_jabatan' => 'Id Jabatan',
+            'id_golongan' => 'Id Golongan',
+            'created_by' => 'Created By',
+            'updated_by' => 'Updated By',
+            'created_at' => 'Created At',
+            'updated_at' => 'Updated At',
+        ];
+    }
+
+    /**
+     * Gets query for [[Bidang]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getBidang()
+    {
+        return $this->hasOne(PegawaiBidang::class, ['id' => 'id_bidang']);
+    }
+
+    /**
+     * Gets query for [[Golongan]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getGolongan()
+    {
+        return $this->hasOne(PegawaiGolongan::class, ['id' => 'id_golongan']);
+    }
+
+    /**
+     * Gets query for [[Jabatan]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getJabatan()
+    {
+        return $this->hasOne(PegawaiJabatan::class, ['id' => 'id_jabatan']);
+    }
+
+    /**
+     * Gets query for [[Users]].
+     *
+     * @return \yii\db\ActiveQuery
+     */
+    public function getUsers()
+    {
+        return $this->hasMany(User::class, ['id_pegawai' => 'id']);
+    }
+}

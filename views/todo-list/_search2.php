@@ -13,6 +13,9 @@ use kartik\date\DatePicker;
     <?php $form = ActiveForm::begin([
         'action' => ['index'],
         'method' => 'get',
+        'options' => [
+            'data-pjax' => 1
+        ],
     ]); ?>
 
     <div class="row">
@@ -20,12 +23,12 @@ use kartik\date\DatePicker;
             'model' => $model,
             'attribute' => 'tgl_deadline',
             'options' => ['placeholder' => 'Masukkan Tanggal Acara'],
-            'pluginOptions'=> [
-                'autoClose' =>true,
+            'pluginOptions' => [
+                'autoClose' => true,
                 'format' => 'yyyy-mm-dd '
-            ] 
-            ]);
-         ?>
+            ]
+        ]);
+        ?>
 
         <div class="form-group">
             <?= Html::submitButton('Cari', ['class' => 'btn btn-primary', 'style' => 'margin-right: 10px']) ?>

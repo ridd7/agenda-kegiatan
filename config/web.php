@@ -101,7 +101,7 @@ return [
         'allowActions' => [
             'site/*',
             'debug/*',
-            'todo-list/*',
+
         ]
     ],
     'params' => $params,

@@ -63,12 +63,9 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        $model_user = Users::find()->count();
-        $model_catatan = TodoList::find()->count();
-        return $this->render('index', [
-            'model_user' => $model_user,
-            'model_catatan' => $model_catatan,
-        ]);
+        // $this->layout = 'main';
+
+        return $this->render('index');
     }
 
     /**

@@ -1,7 +1,8 @@
 <?php
 
 namespace app\models;
-
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
 use Yii;
 
 /**
@@ -9,6 +10,7 @@ use Yii;
  *
  * @property int $id
  * @property string $nama_golongan
+ * @property string|null $nama_pangkat
  * @property int $created_by
  * @property int $updated_by
  * @property int $created_at
@@ -26,15 +28,24 @@ class PegawaiGolongan extends \yii\db\ActiveRecord
         return 'pegawai_golongan';
     }
 
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+            BlameableBehavior::class,
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['nama_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'required'],
+            [['nama_golongan'], 'required'],
             [['created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_golongan'], 'string', 'max' => 220],
+            [['nama_pangkat'], 'string', 'max' => 200],
         ];
     }
 
@@ -46,6 +57,7 @@ class PegawaiGolongan extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'nama_golongan' => 'Nama Golongan',
+            'nama_pangkat' => 'Nama Pangkat',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
             'created_at' => 'Created At',

@@ -2,6 +2,11 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use kartik\select2\Select2;
+use yii\helpers\ArrayHelper;
+use app\models\PegawaiBidang;
+use app\models\PegawaiJabatan;
+use app\models\PegawaiGolongan;
 
 /** @var yii\web\View $this */
 /** @var app\models\Pegawai $model */
@@ -16,19 +21,47 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'nama_pegawai')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'id_bidang')->textInput() ?>
+    <?= $form->field($bidang, 'nama_bidang')->widget(Select2::classname(), [
+        'name' => 'bidang',
+        'data' => ArrayHelper::map(
+            PegawaiBidang::find()->all(),
+            'nama_bidang',
+            function ($model) {
+                return $model['nama_bidang'];
+            }
+        ),
+        'options' => ['placeholder' => 'Pilih Bidang'],
 
-    <?= $form->field($model, 'id_jabatan')->textInput() ?>
+    ])
+    ?>
 
-    <?= $form->field($model, 'id_golongan')->textInput() ?>
+<?= $form->field($golongan, 'nama_golongan')->widget(Select2::classname(), [
+        'name' => 'golongan',
+        'data' => ArrayHelper::map(
+            PegawaiGolongan::find()->all(),
+            'nama_golongan',
+            function ($model) {
+                return $model['nama_golongan'];
+            }
+        ),
+        'options' => ['placeholder' => 'Pilih Golongan'],
 
-    <?= $form->field($model, 'created_by')->textInput() ?>
+    ])->label('Nama Golongan');
+    ?>
 
-    <?= $form->field($model, 'updated_by')->textInput() ?>
+<?= $form->field($jabatan, 'nama_jabatan')->widget(Select2::classname(), [
+        'name' => 'jabatan',
+        'data' => ArrayHelper::map(
+            PegawaiJabatan::find()->all(),
+            'nama_jabatan',
+            function ($model) {
+                return $model['nama_jabatan'];
+            }
+        ),
+        'options' => ['placeholder' => 'Pilih Jabatan'],
 
-    <?= $form->field($model, 'created_at')->textInput() ?>
-
-    <?= $form->field($model, 'updated_at')->textInput() ?>
+    ])
+    ?>
 
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>

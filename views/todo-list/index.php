@@ -24,14 +24,6 @@ use kartik\date\DatePicker;
                         <?= Html::a('<i class="fa fa-pencil-alt"></i>&nbsp;&nbsp;Buat Catatan Agenda Rapat', ['create'], ['class' => 'btn btn-primary']) ?>
                     </p>
                 </div>
-                <div class="col-sm-12 col-md-3 d-flex flex-row-reverse">
-                    <?= $this->render('_search', ['model' => $searchModel]);
-                    ?>
-                </div>
-                <div class="col-sm-6 col-md-3 ">
-                    <?= $this->render('_search2', ['model' => $searchModel]);
-                    ?>
-                </div>
             </div>
             <div class="table-responsive ">
                 <?= GridView::widget([

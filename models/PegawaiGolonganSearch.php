@@ -18,7 +18,7 @@ class PegawaiGolonganSearch extends PegawaiGolongan
     {
         return [
             [['id', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['nama_golongan'], 'safe'],
+            [['nama_golongan', 'nama_pangkat'], 'safe'],
         ];
     }
 
@@ -65,7 +65,8 @@ class PegawaiGolonganSearch extends PegawaiGolongan
             'updated_at' => $this->updated_at,
         ]);
 
-        $query->andFilterWhere(['like', 'nama_golongan', $this->nama_golongan]);
+        $query->andFilterWhere(['like', 'nama_golongan', $this->nama_golongan])
+            ->andFilterWhere(['like', 'nama_pangkat', $this->nama_pangkat]);
 
         return $dataProvider;
     }

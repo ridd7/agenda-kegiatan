@@ -19,11 +19,13 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'nama_golongan') ?>
 
+    <?= $form->field($model, 'nama_pangkat') ?>
+
     <?= $form->field($model, 'created_by') ?>
 
     <?= $form->field($model, 'updated_by') ?>
 
-    <?= $form->field($model, 'created_at') ?>
+    <?php // echo $form->field($model, 'created_at') ?>
 
     <?php // echo $form->field($model, 'updated_at') ?>
 

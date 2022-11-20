@@ -7,6 +7,7 @@ $params = array_merge(
 return [
     'id' => 'agenda_rapat',
     'name' => 'Agenda Rapat',
+    'language' => 'id-ID',
     'timeZone' => 'Asia/Jakarta',
     'basePath' => dirname(__DIR__),
     'bootstrap' => ['log'],
@@ -25,6 +26,9 @@ return [
                 ],
             ],
         ],
+        'request' => [
+            'csrfParam' => '_csrf-X2NzcmYtbWFuYWplbWVu',
+        ],
         'user' => [
             'identityClass' => 'app\models\User',
             'enableAutoLogin' => true,
@@ -35,6 +39,12 @@ return [
         ],
         'errorHandler' => [
             'errorAction' => 'site/error',
+        ],
+        'manajemen' => [
+            'class' => 'app\helpers\Manajemen',
+        ],
+        'saveFile' => [
+            'class' => 'app\helpers\SaveFile',
         ],
         'log' => [
             'traceLevel' => YII_DEBUG ? 3 : 0,
@@ -52,6 +62,25 @@ return [
                 ],
             ],
         ],
+        'i18n' => [
+            'translations' => [
+                'yii' => [
+                    'class' => 'yii\i18n\PhpMessageSource',
+                    'basePath' => '@app/messages',
+                    'sourceLanguage' => 'id',
+                ],
+                'yii2-ajaxcrud' => [
+                    'class' => 'yii\i18n\PhpMessageSource',
+                    'basePath' => '@yii2ajaxcrud/ajaxcrud/messages',
+                    'sourceLanguage' => 'id',
+                ],
+                'rbac-admin' => [
+                    'class' => 'yii\i18n\PhpMessageSource',
+                    'basePath' => '@mdm/admin/messages',
+                    'sourceLanguage' => 'id',
+                ],
+            ]
+        ],
         /*
         'urlManager' => [
             'enablePrettyUrl' => true,
@@ -62,22 +91,6 @@ return [
         */
     ],
     'modules' => [
-        'gii' => [
-            'class' => 'yii\gii\Module',
-            'generators' => [
-                'crud' => [
-                    'class' => 'yii\gii\generators\crud\Generator',
-                    'templates' => [
-                        'yii2-adminlte3' => '@vendor/hail812/yii2-adminlte3/src/gii/generators/crud/default'
-                    ]
-                ]
-            ],
-            'allowedIPs' => ['127.0.0.1', '::1']
-        ],
-        'debug' => [
-            'class' => 'yii\debug\Module',
-            'allowedIPs' => ['127.0.0.1', '::1']
-        ],
         'gridview' =>  [
             'class' => '\kartik\grid\Module'
         ],
@@ -99,9 +112,7 @@ return [
     'as access' => [
         'class' => 'mdm\admin\components\AccessControl',
         'allowActions' => [
-            'site/*',
             'debug/*',
-
         ]
     ],
     'params' => $params,

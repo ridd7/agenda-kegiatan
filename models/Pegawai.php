@@ -1,6 +1,8 @@
 <?php
 
 namespace app\models;
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
 
 use Yii;
 
@@ -25,6 +27,14 @@ use Yii;
  */
 class Pegawai extends \yii\db\ActiveRecord
 {
+
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+            BlameableBehavior::class,
+        ];
+    }
     /**
      * {@inheritdoc}
      */
@@ -33,13 +43,15 @@ class Pegawai extends \yii\db\ActiveRecord
         return 'pegawai';
     }
 
+    
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['nip', 'nama_pegawai', 'id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'required'],
+            [['nip', 'nama_pegawai', 'id_bidang', 'id_jabatan', 'id_golongan'], 'required'],
             [['id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nip'], 'string', 'max' => 100],
             [['nama_pegawai'], 'string', 'max' => 150],

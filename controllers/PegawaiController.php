@@ -3,6 +3,9 @@
 namespace app\controllers;
 
 use app\models\Pegawai;
+use app\models\PegawaiBidang;
+use app\models\PegawaiJabatan;
+use app\models\PegawaiGolongan;
 use app\models\PegawaiSearch;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
@@ -68,10 +71,20 @@ class PegawaiController extends Controller
     public function actionCreate()
     {
         $model = new Pegawai();
+        $bidang = new PegawaiBidang();
+        $golongan = new PegawaiGolongan();
+        $jabatan = new PegawaiJabatan();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+            if ($model->load($this->request->post()) && $bidang->load($this->request->post()) && $golongan->load($this->request->post()) && $jabatan->load($this->request->post())) {
+                $bidangmodel = PegawaiBidang::findOne(['nama_bidang' => $bidang->nama_bidang]); 
+                $model->id_bidang = $bidangmodel->id;
+                $jabatanmodel = PegawaiJabatan::findOne(['nama_jabatan' => $jabatan->nama_jabatan]);
+                $model->id_jabatan = $jabatanmodel->id;
+                $golonganmodel = PegawaiGolongan::findOne(['nama_golongan' => $golongan->nama_golongan]);
+                $model->id_golongan = $golonganmodel->id;
+                $model->save();
+                return $this->redirect(['index']);
             }
         } else {
             $model->loadDefaultValues();
@@ -79,6 +92,9 @@ class PegawaiController extends Controller
 
         return $this->render('create', [
             'model' => $model,
+            'bidang' => $bidang,
+            'golongan' => $golongan,
+            'jabatan' => $jabatan,
         ]);
     }
 

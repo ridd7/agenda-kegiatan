@@ -24,7 +24,7 @@ $assetDir = Yii::$app->assetManager->getPublishedUrl('@vendor/almasaeed2010/admi
     <?php $this->head() ?>
 </head>
 
-<body class="sidebar-collapse">
+<body class="hold-transition layout-fixed">
     <?php $this->beginBody() ?>
 
     <div class="wrapper">

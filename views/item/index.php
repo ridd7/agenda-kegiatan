@@ -1,7 +1,7 @@
 <?php
 
 use yii\helpers\Html;
-use yii\grid\GridView;
+use kartik\grid\GridView;
 use mdm\admin\components\RouteRule;
 use mdm\admin\components\Configs;
 
@@ -29,21 +29,35 @@ unset($rules[RouteRule::RULE_NAME]);
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
+            [
+                'class' => 'kartik\grid\SerialColumn',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
             [
                 'attribute' => 'name',
                 'label' => Yii::t('rbac-admin', 'Name'),
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
             ],
             [
                 'attribute' => 'ruleName',
                 'label' => Yii::t('rbac-admin', 'Rule Name'),
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                 'filter' => $rules
             ],
             [
                 'attribute' => 'description',
                 'label' => Yii::t('rbac-admin', 'Description'),
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
             ],
-            ['class' => 'yii\grid\ActionColumn',],
+            [
+                'class' => 'kartik\grid\ActionColumn',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
         ],
     ])
     ?>

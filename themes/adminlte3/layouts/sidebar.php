@@ -1,5 +1,10 @@
-<?php 
+<?php
+
+use app\models\User;
 use mdm\admin\components\MenuHelper;
+
+
+$username = User::findOne(['id' => Yii::$app->user->identity->id]);
 ?>
 
 <aside class="main-sidebar sidebar-dark-primary elevation-4" style="background-image: url('img/backgroundxx.png')">
@@ -11,12 +16,12 @@ use mdm\admin\components\MenuHelper;
 
     <div class="sidebar">
 
-        <div class="user-panel mt-3 pb-3 mb-3 d-flex">
-            <div class="image">
-                <!-- <img src="/img/user2-160x160.jpg" class="img-circle elevation-2" alt="User Image"> -->
-            </div>
+        <div class="user-panel mt-3 pb-3 mb-3 " style="text-align:center ;">
+
             <div class="info">
-                <a href="#" class="d-block">Julfikri Masril</a>
+                <a href="#" class="d-block"><b>
+                        <h5><?= $username->username ?></h5>
+                    </b></a>
             </div>
         </div>
 
@@ -24,9 +29,8 @@ use mdm\admin\components\MenuHelper;
         <nav class="mt-2">
             <?php
             echo \hail812\adminlte\widgets\Menu::widget([
-                'encodeLabels' => false,
                 'options' => ['class' => 'site nav nav-pills nav-sidebar flex-column nav-child-indent nav-fixed nav-flatt', 'data-widget' => 'treeview', 'style' => ''],
-                'items' => MenuHelper::getAssignedMenu(Yii::$app->user->identity->id,7)
+                'items' => MenuHelper::getAssignedMenu(Yii::$app->user->identity->id, 7)
             ]);
             ?>
         </nav>

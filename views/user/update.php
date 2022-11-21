@@ -12,10 +12,13 @@ $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="user-update">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
     <?= $this->render('_form', [
         'model' => $model,
+        'bidang' => $bidang,
+        'golongan' => $golongan,
+        'jabatan' => $jabatan,
+        'pegawai' => $pegawai,
+        'role' => $role
     ]) ?>
 
 </div>

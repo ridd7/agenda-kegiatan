@@ -5,6 +5,8 @@ namespace app\models;
 use Yii;
 use yii\db\ActiveRecord;
 use yii\web\IdentityInterface;
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
 use yii\web\ForbiddenHttpException;
 
 /**
@@ -22,6 +24,7 @@ use yii\web\ForbiddenHttpException;
  */
 class User extends ActiveRecord implements IdentityInterface
 {
+    public $retypePassword;
     const STATUS_DELETED = 0;
     const STATUS_ACTIVE = 10;
 
@@ -33,16 +36,26 @@ class User extends ActiveRecord implements IdentityInterface
         return 'user';
     }
 
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+            BlameableBehavior::class,
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['username', 'auth_key', 'password_hash', 'email', 'created_at', 'updated_at'], 'required'],
+            [['username', 'auth_key', 'password_hash', 'email'], 'required'],
             [['status', 'id', 'created_at', 'updated_at'], 'integer'],
             [['username', 'auth_key'], 'string', 'max' => 32],
+            [['retypePassword'], 'compare', 'compareAttribute' => 'password_hash'],
             [['password_hash', 'password_reset_token', 'email'], 'string', 'max' => 255],
+            [['id_pegawai'], 'exist', 'skipOnError' => true, 'targetClass' => Pegawai::class, 'targetAttribute' => ['id_pegawai' => 'id']],
         ];
     }
 
@@ -86,7 +99,7 @@ class User extends ActiveRecord implements IdentityInterface
         return $this->hasMany(AuthItem::className(), ['name' => 'item_name'])->viaTable('auth_assignment', ['user_id' => 'id']);
     }
 
-    public function getPegawai()
+    public function getPegawaii()
     {
         return $this->hasOne(Pegawai::class, ['id' => 'id_pegawai']);
     }

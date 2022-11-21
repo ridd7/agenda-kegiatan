@@ -5,6 +5,8 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use kartik\grid\GridView;
+use yii\bootstrap4\Modal;
+use yii\web\View;
 
 /** @var yii\web\View $this */
 /** @var app\models\PegawaiBidangSearch $searchModel */
@@ -13,6 +15,37 @@ use kartik\grid\GridView;
 $this->title = 'Daftar Bidang';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
+<?php
+Modal::begin([
+    'title' => '<h3>Tambah Bidang</h3>',
+    'id' => 'modalsopen',
+    'size' => "modal-lg",
+]);
+echo "<div id='modalContent'></div>";
+Modal::end();
+
+?>
+<?php
+Modal::begin([
+    'title' => '<h3>Ubah Bidang</h3>',
+    'id' => 'openview',
+    'size' => "modal-lg",
+]);
+echo "<div id='modalContent'></div>";
+Modal::end();
+
+?>
+
+<?php
+Modal::begin([
+    'id' => 'viewdata',
+    'size' => "modal-lg",
+]);
+echo "<div id='modalContent'></div>";
+Modal::end();
+
+?>
+
 <div class="mx-auto">
     <div class="card shadow mb-4">
         <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
@@ -22,7 +55,7 @@ $this->params['breadcrumbs'][] = $this->title;
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::a('<i class="fa fa-pencil-alt"></i>&nbsp;&nbsp;Tambah Bidang', ['create'], ['class' => 'btn btn-primary']) ?>
+                        <?= Html::button('Tambah Bidang', ['value' => Url::to('index.php?r=pegawai-bidang/create'), 'class' => 'btn btn-primary', 'id' => 'modalButton']) ?>
                     </p>
                 </div>
             </div>
@@ -34,31 +67,71 @@ $this->params['breadcrumbs'][] = $this->title;
                         'class' => \yii\bootstrap4\LinkPager::class
                     ],
                     'columns' => [
-                        ['class' => 'kartik\grid\SerialColumn',
-                        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-                    ],
+                        [
+                            'class' => 'kartik\grid\SerialColumn',
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
                         [
                             'header' => 'Nama Bidang',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'attribute' =>'nama_bidang',
+                            'attribute' => 'nama_bidang',
                             'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
                             'class' => '\kartik\grid\ActionColumn',
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'deleteOptions' => ['title' => 'Hapus Data', 'class' => 'btn btn-sm btn-outline-danger'],
-                            'updateOptions' => ['title' => 'Ubah Data', 'class' => 'btn btn-sm btn-outline-success '],
-                            'viewOptions' => ['title' => 'Ubah Data', 'class' => 'btn btn-sm btn-outline-primary '],
+                            'buttons' => [
+                                'update' => function ($url, $model, $key) {
+                                    $t = 'index.php?r=pegawai-bidang/update&id=' . $model->id;
+                                    return Html::button('', ['value' => Url::to($t), 'title' => 'Ubah Bidang', 'class' => 'btn btn-outline-success btn-sm fa fa-edit editButton']);
+                                },
+                                'view' => function ($url, $model, $key) {
+                                    $t = 'index.php?r=pegawai-bidang/view&id=' . $model->id;
+                                    return Html::button('', ['value' => Url::to($t), 'title' => 'Lihat Detail', 'class' => 'btn btn-outline-primary btn-sm fa fa-eye viewButton']);
+                                },
+
+                            ],
                             'urlCreator' => function ($action, PegawaiBidang $model, $key, $index, $column) {
                                 return Url::toRoute([$action, 'id' => $model->id]);
                             }
                         ],
-  
+
                     ],
                 ]); ?>
             </div>
         </div>
     </div>
 </div>
+
+<?php
+$js = <<< JS
+    $('#modalButton').on('click', function () {
+        $('#modalsopen').modal('show')
+                .find('#modalContent')
+                .load($(this).attr('value'));
+    });
+
+    $('.changeButton').on('click', function () {
+        $('#changeopen').modal('show')
+                .find('#modalContent')
+                .load($(this).attr('value'));
+    });
+
+    $('.editButton').on('click', function () {
+        $('#openview').modal('show')
+                .find('#modalContent')
+                .load($(this).attr('value'));
+    });
+
+    $('.viewButton').on('click', function () {
+        $('#viewdata').modal('show')
+                .find('#modalContent')
+                .load($(this).attr('value'));
+    });
+JS;
+$this->registerJs($js, View::POS_END);
+
+?>

@@ -58,7 +58,7 @@ class PegawaiController extends Controller
      */
     public function actionView($id)
     {
-        return $this->render('view', [
+        return $this->renderAjax('view', [
             'model' => $this->findModel($id),
         ]);
     }
@@ -77,7 +77,7 @@ class PegawaiController extends Controller
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $bidang->load($this->request->post()) && $golongan->load($this->request->post()) && $jabatan->load($this->request->post())) {
-                $bidangmodel = PegawaiBidang::findOne(['nama_bidang' => $bidang->nama_bidang]); 
+                $bidangmodel = PegawaiBidang::findOne(['nama_bidang' => $bidang->nama_bidang]);
                 $model->id_bidang = $bidangmodel->id;
                 $jabatanmodel = PegawaiJabatan::findOne(['nama_jabatan' => $jabatan->nama_jabatan]);
                 $model->id_jabatan = $jabatanmodel->id;

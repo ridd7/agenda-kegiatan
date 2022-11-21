@@ -11,6 +11,7 @@ use app\models\User;
  */
 class UserSearch extends User
 {
+    public $nama_pegawai;
     /**
      * {@inheritdoc}
      */
@@ -18,7 +19,7 @@ class UserSearch extends User
     {
         return [
             [['id', 'status', 'created_at', 'updated_at', 'id_pegawai', 'created_by', 'updated_by'], 'integer'],
-            [['username', 'auth_key', 'password_hash', 'password_reset_token', 'email'], 'safe'],
+            [['username', 'auth_key', 'password_hash', 'password_reset_token', 'email', 'nama_pegawai'], 'safe'],
         ];
     }
 
@@ -41,6 +42,7 @@ class UserSearch extends User
     public function search($params)
     {
         $query = User::find();
+        $query->leftJoin('pegawai', 'user.id_pegawai = pegawai.id');
 
         // add conditions that should always apply here
 
@@ -71,7 +73,8 @@ class UserSearch extends User
             ->andFilterWhere(['like', 'auth_key', $this->auth_key])
             ->andFilterWhere(['like', 'password_hash', $this->password_hash])
             ->andFilterWhere(['like', 'password_reset_token', $this->password_reset_token])
-            ->andFilterWhere(['like', 'email', $this->email]);
+            ->andFilterWhere(['like', 'email', $this->email])
+            ->andFilterWhere(['like', 'pegawai.nama_pegawai', $this->nama_pegawai]);;
 
         return $dataProvider;
     }

@@ -1,7 +1,7 @@
 <?php
 
 use yii\helpers\Html;
-use yii\grid\GridView;
+use kartik\grid\GridView;
 use yii\widgets\Pjax;
 
 /* @var $this yii\web\View */
@@ -14,7 +14,8 @@ $this->params['breadcrumbs'][] = $this->title;
 <div class="menu-index">
 
     <h1><?= Html::encode($this->title) ?></h1>
-    <?php // echo $this->render('_search', ['model' => $searchModel]);  ?>
+    <?php // echo $this->render('_search', ['model' => $searchModel]);  
+    ?>
 
     <p>
         <?= Html::a(Yii::t('rbac-admin', 'Create Menu'), ['create'], ['class' => 'btn btn-success']) ?>
@@ -26,21 +27,43 @@ $this->params['breadcrumbs'][] = $this->title;
         'dataProvider' => $dataProvider,
         'filterModel' => $searchModel,
         'columns' => [
-            ['class' => 'yii\grid\SerialColumn'],
-            'name',
+            [
+                'class' => 'kartik\grid\SerialColumn',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
+            [
+                'attribute' => 'name',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
             [
                 'attribute' => 'menuParent.name',
                 'filter' => Html::activeTextInput($searchModel, 'parent_name', [
                     'class' => 'form-control', 'id' => null
                 ]),
                 'label' => Yii::t('rbac-admin', 'Parent'),
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
             ],
-            'route',
-            'order',
-            ['class' => 'yii\grid\ActionColumn'],
+            [
+                'attribute' => 'route',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
+            [
+                'attribute' => 'order',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
+            [
+                'class' => 'kartik\grid\ActionColumn',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+            ],
         ],
     ]);
     ?>
-<?php Pjax::end(); ?>
+    <?php Pjax::end(); ?>
 
 </div>

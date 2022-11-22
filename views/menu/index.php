@@ -35,31 +35,37 @@ $this->params['breadcrumbs'][] = $this->title;
             [
                 'attribute' => 'name',
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
             ],
             [
                 'attribute' => 'menuParent.name',
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                 'filter' => Html::activeTextInput($searchModel, 'parent_name', [
                     'class' => 'form-control', 'id' => null
                 ]),
                 'label' => Yii::t('rbac-admin', 'Parent'),
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
                 'attribute' => 'route',
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
                 'attribute' => 'order',
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
                 'class' => 'kartik\grid\ActionColumn',
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
         ],
     ]);

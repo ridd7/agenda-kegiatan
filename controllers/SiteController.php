@@ -9,6 +9,7 @@ use yii\web\Response;
 use yii\filters\VerbFilter;
 use app\models\LoginForm;
 use app\models\TodoList;
+use app\models\User;
 use app\models\Users;
 
 
@@ -64,8 +65,15 @@ class SiteController extends Controller
     public function actionIndex()
     {
         // $this->layout = 'main';
-
-        return $this->render('index');
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($role == "admin_sistem") {
+            $model_user = User::find()->count();
+            return $this->render('index-admin', [
+                'model_user' => $model_user,
+            ]);
+        } else {
+            return $this->render('index');
+        }
     }
 
     /**

@@ -33,18 +33,21 @@ unset($rules[RouteRule::RULE_NAME]);
                 'class' => 'kartik\grid\SerialColumn',
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
                 'attribute' => 'name',
                 'label' => Yii::t('rbac-admin', 'Name'),
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
                 'attribute' => 'ruleName',
                 'label' => Yii::t('rbac-admin', 'Rule Name'),
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                 'filter' => $rules
             ],
             [
@@ -52,11 +55,13 @@ unset($rules[RouteRule::RULE_NAME]);
                 'label' => Yii::t('rbac-admin', 'Description'),
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
                 'class' => 'kartik\grid\ActionColumn',
                 'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                 'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
         ],
     ])

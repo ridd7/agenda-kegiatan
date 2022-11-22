@@ -1,10 +1,17 @@
 <?php
 
+use app\models\Pegawai;
 use app\models\User;
 use mdm\admin\components\MenuHelper;
 
 
-$username = User::findOne(['id' => Yii::$app->user->identity->id]);
+$user = User::findOne(['id' => Yii::$app->user->identity->id]);
+$pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+if (!$user->id_pegawai) {
+    $username = $user->username;
+} else {
+    $username = $pegawai->nama_pegawai;
+}
 ?>
 
 <aside class="main-sidebar sidebar-dark-primary elevation-4" style="background-image: url('img/backgroundxx.png')">
@@ -20,7 +27,7 @@ $username = User::findOne(['id' => Yii::$app->user->identity->id]);
 
             <div class="info">
                 <a href="#" class="d-block"><b>
-                        <h5><?= $username->username ?></h5>
+                        <h5><?= $username ?></h5>
                     </b></a>
             </div>
         </div>

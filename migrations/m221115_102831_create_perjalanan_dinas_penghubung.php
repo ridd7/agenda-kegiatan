@@ -20,10 +20,10 @@ class m221115_102831_create_perjalanan_dinas_penghubung extends Migration
             'id_pengeluaran' => $this->integer()->notNull(),
             'id_file' => $this->integer(),
             'id_wilayah' => $this->integer(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

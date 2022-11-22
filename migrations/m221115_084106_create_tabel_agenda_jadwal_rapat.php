@@ -21,10 +21,10 @@ class m221115_084106_create_tabel_agenda_jadwal_rapat extends Migration
             'jumlah_peserta' => $this->integer()->notNull(),
             'catatan' => $this->text(),
             'status' => $this->integer(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

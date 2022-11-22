@@ -21,10 +21,10 @@ class m221115_102745_create_perjalanan_dinas extends Migration
             'jlh_hari' => $this->integer()->notNull(),
             'tgl_berangkat' => $this->integer()->notNull(),
             'tgl_kembali' => $this->integer()->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

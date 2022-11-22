@@ -2,6 +2,10 @@
 
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
+use kartik\widgets\DateTimePicker;
+use app\models\JadwalRapatTempat;
+use kartik\select2\Select2;
+use yii\helpers\ArrayHelper;
 
 /** @var yii\web\View $this */
 /** @var app\models\JadwalRapat $model */
@@ -15,14 +19,50 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'id_kegiatan')->textInput() ?>
 
     <?= $form->field($model, 'nama_rapat')->textInput(['maxlength' => true]) ?>
+    <div class="row">
+        <div class="col-md-6">
+            <?= $form->field($model, 'waktu_mulai')->widget(DateTimePicker::classname(), [
+                'options' => ['placeholder' => 'Jam Mulai Sewa'],
+                'pluginOptions' => [
+                    'autoclose' => true
+                    ]
+                    ])->label('Tanggal Mulai') ?>
 
-    <?= $form->field($model, 'waktu_mulai')->textInput() ?>
+       </div>
+        <div class="col-md-6">
+        <?= $form->field($model, 'waktu_selesai')->widget(DateTimePicker::classname(), [
+                'options' => ['placeholder' => 'Jam Selesai Sewa'],
+                'pluginOptions' => [
+                    'autoclose' => true
+                    ]
+                    ])->label('Tanggal Selesai') ?>
+       </div>
+    </div>
 
-    <?= $form->field($model, 'waktu_selesai')->textInput() ?>
+    <div class = 'row'>
+        <div class = "col-md-9">
+        <?= $form->field($tempat_rapat, 'nama_tempat')->widget(Select2::classname(), [
+        'name' => 'nama_tempat',
+        'data' => ArrayHelper::map(
+            JadwalRapatTempat::find()->all(),
+            'nama_tempat',
+            function ($model) {
+                return $model['nama_tempat'];
+            }
+        ),
+        'options' => ['placeholder' => 'Pilih Ruangan Rapat'],
 
-    <?= $form->field($model, 'id_tempat')->textInput() ?>
+    ])
+    ?>
+        </div>
 
-    <?= $form->field($model, 'jumlah_peserta')->textInput() ?>
+        <div class = "col-md-3">
+        <?= $form->field($model, 'jumlah_peserta')->textInput() ?>
+        </div>
+    </div>
+
+
+
 
     <?= $form->field($model, 'catatan')->textarea(['rows' => 6]) ?>
 

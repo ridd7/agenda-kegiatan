@@ -21,10 +21,10 @@ class m221115_102249_create_tabel_agenda_kegiatan extends Migration
             'asal_surat' => $this->text()->notNull(),
             'no_surat_bappeda' => $this->text()->notNull(),
             'catatan' => $this->text(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

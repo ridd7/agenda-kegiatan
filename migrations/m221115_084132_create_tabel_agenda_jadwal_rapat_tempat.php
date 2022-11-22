@@ -16,10 +16,10 @@ class m221115_084132_create_tabel_agenda_jadwal_rapat_tempat extends Migration
             'id' => $this->primaryKey(),
             'nama_tempat' => $this->string()->notNull(),
             'maks_peserta' => $this->integer()->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

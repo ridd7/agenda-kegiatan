@@ -15,10 +15,10 @@ class m221115_083842_create_tabel_data_golongan extends Migration
         $this->createTable('pegawai_golongan', [
             'id' => $this->primaryKey(),
             'nama_golongan' => $this->string(220)->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

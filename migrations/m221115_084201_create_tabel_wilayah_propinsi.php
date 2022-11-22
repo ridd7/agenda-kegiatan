@@ -16,10 +16,10 @@ class m221115_084201_create_tabel_wilayah_propinsi extends Migration
             'id' => $this->primaryKey()->notNull(),
             'kd_provinsi' => $this->tinyInteger()->notNull(),
             'provinsi' => $this->string(200)->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

@@ -78,7 +78,7 @@ Modal::end();
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'username',
-                            'contentOptions' => ['style' => 'width:40%;text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'width:30%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
                             'header' => 'Nama Pegawai',
@@ -92,7 +92,7 @@ Modal::end();
                                     return $model->pegawaii->nama_pegawai;
                                 }
                             },
-                            'contentOptions' => ['style' => 'width:40%;text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'width:30%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [

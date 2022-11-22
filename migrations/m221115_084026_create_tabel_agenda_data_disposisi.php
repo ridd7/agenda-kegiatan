@@ -15,10 +15,10 @@ class m221115_084026_create_tabel_agenda_data_disposisi extends Migration
         $this->createTable('agenda_data_disposisi', [
             'id' => $this->primaryKey(),
             'nama_disposisi' => $this->text()->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

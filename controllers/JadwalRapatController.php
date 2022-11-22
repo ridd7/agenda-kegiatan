@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\JadwalRapat;
 use app\models\JadwalRapatSearch;
+use app\models\JadwalRapatTempat;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -68,17 +69,24 @@ class JadwalRapatController extends Controller
     public function actionCreate()
     {
         $model = new JadwalRapat();
+        $tempat_rapat = new JadwalRapatTempat();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
+            if ($model->load($this->request->post()) && $tempat_rapat->load($this->request->post())) {
+                $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
+                $model->waktu_mulai = strtotime($model->waktu_mulai);
+                $model->waktu_selesai = strtotime($model->waktu_selesai);
+                $model->id_tempat = $tempat->id;
+                $model->save();
+                return $this->redirect(['index']);
             }
         } else {
             $model->loadDefaultValues();
         }
 
-        return $this->render('create', [
+        return $this->renderAjax('create', [
             'model' => $model,
+            'tempat_rapat' => $tempat_rapat,
         ]);
     }
 

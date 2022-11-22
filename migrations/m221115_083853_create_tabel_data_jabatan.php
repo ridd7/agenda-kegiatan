@@ -15,10 +15,10 @@ class m221115_083853_create_tabel_data_jabatan extends Migration
         $this->createTable('pegawai_jabatan', [
             'id' => $this->primaryKey(),
             'nama_jabatan' => $this->string(220)->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

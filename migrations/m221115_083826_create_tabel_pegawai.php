@@ -19,10 +19,10 @@ class m221115_083826_create_tabel_pegawai extends Migration
             'id_bidang' => $this->integer()->notNull(),
             'id_jabatan' => $this->integer()->notNull(),
             'id_golongan' => $this->integer()->notNull(),
-            'created_by' => $this->integer()->notNull(),
-            'updated_by' => $this->integer()->notNull(),
-            'created_at' => $this->integer()->notNull(),
-            'updated_at' => $this->integer()->notNull(),
+            'created_by' => $this->integer(),
+            'updated_by' => $this->integer(),
+            'created_at' => $this->integer(),
+            'updated_at' => $this->integer(),
         ]);
     }
 

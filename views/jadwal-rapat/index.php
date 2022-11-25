@@ -6,18 +6,24 @@ use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use kartik\grid\GridView;
 use yii\bootstrap4\Modal;
-
+use yii2ajaxcrud\ajaxcrud\CrudAsset;
 use yii\web\View;
+use yii\widgets\Pjax;
 
 /** @var yii\web\View $this */
 /** @var app\models\JadwalRapatSearch $searchModel */
 /** @var yii\data\ActiveDataProvider $dataProvider */
-
+CrudAsset::register($this);
 $this->title = 'Jadwal Penggunaan Ruang Rapat';
 $this->params['breadcrumbs'][] = $this->title;
 ?>
 
+<?php Pjax::begin() ?>
+
+
 <?php
+
+
 Modal::begin([
     'title' => '<h3>Sewa Ruang Rapat</h3>',
     'id' => 'modalsopen',
@@ -45,7 +51,6 @@ Modal::begin([
 ]);
 echo "<div id='modalContent'></div>";
 Modal::end();
-
 ?>
 
 <div class="jadwal-rapat-index">
@@ -60,7 +65,11 @@ Modal::end();
                 <div class="row">
                     <div class="col-sm-12 col-md-9 d-flex flex-row">
                         <p>
-                        <?= Html::button('Sewa Ruang Rapat', ['value' => Url::to('index.php?r=jadwal-rapat/create'),'class' => 'btn btn-primary  ', 'id' => 'modalButton']) ?>
+                        <?= Html::a('Sewa Ruang Rapat', Url::toRoute(['jadwal-rapat/create']) ,[
+                            'class' => 'btn btn-primary', 
+                            'title' => "Sewa Rapat",
+                            'role' => 'modal-remote',
+                            'data-toggle' => 'tooltip']) ?>
                         </p>
                     </div>
                 </div>
@@ -162,14 +171,20 @@ Modal::end();
             </div>
         </div>
     </div>
-
-<?php
+    <?php
+Modal::begin([
+    'id' => "ajaxCrudModal",
+    'footer' => '',
+    'size' => "modal-xl",
+]);
+Modal::end();
+Pjax::end();
 $js = <<< JS
-    $('#modalButton').on('click', function () {
-        $('#modalsopen').modal('show')
-                .find('#modalContent')
-                .load($(this).attr('value'));
-    });
+    // $('#modalButton').on('click', function () {
+    //     $('#modalsopen').modal('show')
+    //             .find('#modalContent')
+    //             .load($(this).attr('value'));
+    // });
 
     $('.changeButton').on('click', function () {
         $('#changeopen').modal('show')

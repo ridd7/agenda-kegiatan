@@ -1,7 +1,7 @@
 <?php
 return [
     // kartik bootstrap verison
-    'bsVersion' => '4.x',
+    'bsVersion' => '4',
 
     // common site parameters
     'adminEmail' => 'admin@example.com',

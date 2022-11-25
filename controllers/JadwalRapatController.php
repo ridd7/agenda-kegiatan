@@ -70,11 +70,29 @@ class JadwalRapatController extends Controller
      * If creation is successful, the browser will be redirected to the 'view' page.
      * @return string|\yii\web\Response
      */
+
+    public function actionUbahStatus()
+    {
+        $request = Yii::$app->request;
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+
+            if ($request->isGet) {
+                if ($role == "bidang_bappeda") {
+                    return [
+                        'forceReload' => '#crud-datatable-pjax',
+                        'title' => "Gagal",
+                        'content' => 'Anda Tidak Dapat Mengubah Status <i class="fa fa-times text-danger"></i>',
+                        'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                    ];
+                }
+            }
+        }
+    }
     public function actionCreate()
     {
         $request = Yii::$app->request;
-        $model_hidden = new \yii\base\DynamicModel(['input']);
-        $model_hidden->addRule(['input'], 'safe');
 
         $model_makanan = new \yii\base\DynamicModel(['makanan', 'harga']);
         $model_makanan->addRule(['makanan', 'harga'], 'safe');
@@ -82,13 +100,6 @@ class JadwalRapatController extends Controller
         $model = new JadwalRapat();
         $tempat_rapat = new JadwalRapatTempat();
 
-        $konsumsi = [new JadwalRapatKonsumsi()];
-        $form = 1;
-        if ($model_hidden->load($this->request->post())) {
-            $form = $model_hidden->input;
-        } else {
-            $model_hidden->input = $form;
-        }
 
 
         // if ($model->load($this->request->post()) && $tempat_rapat->load($this->request->post())) {
@@ -110,35 +121,65 @@ class JadwalRapatController extends Controller
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
-                        'konsumsi' => $konsumsi,
-                        'model_hidden' => $model_hidden,
                         'model_makanan' => $model_makanan,
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button("Submit", ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
-            } else if ($model_makanan->load($request->post())) {
-
-                if (is_array($model_makanan->makanan)) {
-                    for ($i = 0; $i < count($model_makanan->makanan); $i++) {
-                        echo $model_makanan->makanan[$i] . "  -  ";
-                        echo $model_makanan->harga[$i] . PHP_EOL;
+            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post())) {
+                $model->waktu_mulai = strtotime($model->waktu_mulai);
+                $model->waktu_selesai = strtotime($model->waktu_selesai);
+                $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
+                $model->id_tempat = $tempat->id;
+                if ($model->save()) {
+                    $rapat_id = $model->id;
+                    if (is_array($model_makanan->makanan)) {
+                        for ($i = 0; $i < count($model_makanan->makanan); $i++) {
+                            $model_makanans = new JadwalRapatKonsumsi();
+                            $model_makanans->id_rapat = $rapat_id;
+                            $model_makanans->nama_makanan = $model_makanan->makanan[$i];
+                            $model_makanans->harga_satuan = $model_makanan->harga[$i];
+                            $model_makanans->save();
+                        }
+                        return [
+                            'forceReload' => '#crud-datatable-pjax',
+                            'title' => "Data",
+                            'content' => 'Pemetaan bidang berhasil disimpan <i class="fa fa-check text-success"></i>',
+                            'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                        ];
+                    } else {
+                        $model_makanans = new JadwalRapatKonsumsi();
+                        $model_makanans->id_rapat = $rapat_id;
+                        $model_makanans->nama_makanan = $model_makanan->makanan;
+                        $model_makanans->harga_satuan = $model_makanan->harga;
+                        $model_makanans->save();
+                        return [
+                            'forceReload' => '#crud-datatable-pjax',
+                            'title' => "Data",
+                            'content' => 'Pemetaan bidang berhasil disimpan <i class="fa fa-check text-success"></i>',
+                            'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                        ];
                     }
-                } else {
                 }
 
-                return [
-                    'title' => "Sewa Rapat",
-                    'content' => "",
-                ];
+                // if (is_array($model_makanan->makanan)) {
+                //     for ($i = 0; $i < count($model_makanan->makanan); $i++) {
+                //         echo $model_makanan->makanan[$i] . "  -  ";
+                //         echo $model_makanan->harga[$i] . PHP_EOL;
+                //     }
+                // } else {
+                // }
+
+                // return [
+                //     'title' => "Sewa Rapat",
+                //     'content' => "",
+                // ];
             } else {
                 return [
                     'title' => "Sewa Rapat",
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
-                        'konsumsi' => $konsumsi,
-                        'model_hidden' => $model_hidden,
                         'model_makanan' => $model_makanan,
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .

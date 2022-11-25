@@ -4,7 +4,9 @@ use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use kartik\widgets\DateTimePicker;
 use app\models\JadwalRapatTempat;
+use kartik\widgets\FileInput;
 use kartik\select2\Select2;
+use kartik\widgets\FileInput as WidgetsFileInput;
 use yii\helpers\ArrayHelper;
 use yii\web\View;
 use yii\widgets\Pjax;
@@ -24,20 +26,20 @@ use yii\widgets\Pjax;
     <div class="row">
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_mulai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Jam Mulai Sewa'],
+                'options' => ['placeholder' => 'Waktu Mulai Sewa'],
                 'pluginOptions' => [
                     'autoclose' => true
                 ]
-            ])->label('Tanggal Mulai') ?>
+            ])->label('Waktu Mulai') ?>
 
         </div>
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_selesai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Jam Selesai Sewa'],
+                'options' => ['placeholder' => 'Waktu Selesai Sewa'],
                 'pluginOptions' => [
                     'autoclose' => true
                 ]
-            ])->label('Tanggal Selesai') ?>
+            ])->label('Waktu Selesai') ?>
         </div>
     </div>
 
@@ -62,20 +64,28 @@ use yii\widgets\Pjax;
             <?= $form->field($model, 'jumlah_peserta')->textInput() ?>
         </div>
     </div>
+
+
+
     <?php
 
     ?>
-    <?= Html::submitButton('Tambah', ['id' => 'tambah_form', 'class' => 'btn btn-success']) ?>
+    <?= Html::submitButton('Tambah Makanan', ['id' => 'tambah_form', 'class' => 'btn btn-success']) ?>
 
     <div id="field_makanan">
 
     </div>
 
-    <?= $form->field($model_hidden, 'input')->hiddenInput(['id' => 'jumlah_form', 'value' => $model_hidden->input])->label(false); ?>
 
-
+    <?php
+    // echo '<label class="control-label">Upload File Rapat</label>';
+    // echo FileInput::widget([
+    //     'model' => $model_file,
+    //     'attribute' => 'nama_file_asli[]',
+    //     'options' => ['multiple' => true]
+    // ]);
+    ?>
     <?= $form->field($model, 'catatan')->textarea(['rows' => 6]) ?>
-
     <?= $form->field($model, 'status')->textInput() ?>
 
 
@@ -88,7 +98,7 @@ use yii\widgets\Pjax;
 <?php
 
 // $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
-$field_m = '<div class="col-6  field-dynamicmodel-makanan"> <input placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"></div>';
+$field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
 
 $field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="text" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"><div class="input-group-append">';
 

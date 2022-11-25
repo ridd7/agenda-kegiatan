@@ -2,6 +2,8 @@
 
 namespace app\models;
 
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
 use Yii;
 
 /**
@@ -10,8 +12,6 @@ use Yii;
  * @property int $id
  * @property int|null $id_rapat
  * @property string $nama_makanan
- * @property string $jenis_makanan
- * @property string $satuan
  * @property int $harga_satuan
  * @property int $created_by
  * @property int $updated_by
@@ -30,6 +30,14 @@ class JadwalRapatKonsumsi extends \yii\db\ActiveRecord
         return 'jadwal_rapat_konsumsi';
     }
 
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+            BlameableBehavior::class,
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -37,9 +45,9 @@ class JadwalRapatKonsumsi extends \yii\db\ActiveRecord
     {
         return [
             [['id_rapat', 'harga_satuan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['nama_makanan', 'jenis_makanan', 'satuan', 'harga_satuan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'required'],
-            [['satuan'], 'string'],
-            [['nama_makanan', 'jenis_makanan'], 'string', 'max' => 100],
+            [['nama_makanan', 'harga_satuan'], 'required'],
+            [['created_by', 'updated_by', 'created_at', 'updated_at'], 'safe'],
+            [['nama_makanan'], 'string', 'max' => 100],
             [['id_rapat'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapat::class, 'targetAttribute' => ['id_rapat' => 'id']],
         ];
     }
@@ -53,8 +61,6 @@ class JadwalRapatKonsumsi extends \yii\db\ActiveRecord
             'id' => 'ID',
             'id_rapat' => 'Id Rapat',
             'nama_makanan' => 'Nama Makanan',
-            'jenis_makanan' => 'Jenis Makanan',
-            'satuan' => 'Satuan',
             'harga_satuan' => 'Harga Satuan',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',

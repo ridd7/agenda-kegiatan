@@ -1,0 +1,69 @@
+<?php
+use yii\helpers\Url;
+use yii\helpers\Html;
+use yii\bootstrap4\Modal;
+use kartik\grid\GridView;
+use yii2ajaxcrud\ajaxcrud\CrudAsset;
+use mdm\admin\components\Helper;
+use yii2ajaxcrud\ajaxcrud\BulkButtonWidget;
+
+/* @var $this yii\web\View */
+/* @var $searchModel app\models\AgendaKegiatanSearch */
+/* @var $dataProvider yii\data\ActiveDataProvider */
+
+$this->title = 'Agenda Kegiatan';
+$this->params['breadcrumbs'][] = $this->title;
+
+CrudAsset::register($this);
+
+?>
+<div class="agenda-kegiatan-index">
+
+<div class="card shadow mb-4">
+        <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
+            <h6 class="m-0 font-weight-bold" style="color: white;"><b><?= Html::encode($this->title) ?></b></h6>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-sm-12 col-md-9 d-flex flex-row">
+                    <p>
+                        <?= Html::a('<i class="fa fa-pencil-alt"></i> Tambah Agenda Kegiatan', Url::toRoute(['agenda-kegiatan/create']), [
+                            'class' => 'btn btn-primary',
+                            'title' => "Tambah Agenda Kegiatan",
+                            'role' => 'modal-remote',
+                            'data-toggle' => 'tooltip'
+                        ]) ?>
+                    </p>
+                </div>
+            </div>
+        
+    <div id="ajaxCrudDatatable">
+        <?=GridView::widget([
+            'id'=>'crud-datatable',
+            'dataProvider' => $dataProvider,
+            'filterModel' => $searchModel,
+            'pjax'=>true,
+            'columns' => require(__DIR__.'/_columns.php'),        
+            'striped' => true,
+            'condensed' => true,
+            'responsive' => true,          
+        ])?>
+        </div>
+    </div>
+</div>
+</div>
+</div>
+<?php Modal::begin([
+    "id" => "ajaxCrudModal",
+    'size' => "modal-lg",
+    "footer" => "", // always need it for jquery plugin
+    "clientOptions" => [
+        "tabindex" => false,
+        "backdrop" => "static",
+        "keyboard" => false,
+    ],
+    "options" => [
+        "tabindex" => false
+    ]
+])?>
+<?php Modal::end(); ?>

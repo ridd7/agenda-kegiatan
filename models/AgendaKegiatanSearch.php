@@ -2,27 +2,29 @@
 
 namespace app\models;
 
+use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\models\AgendaDisposisi;
+use app\models\AgendaKegiatan;
 
 /**
- * AgendaDisposisiSearch represents the model behind the search form of `app\models\AgendaDisposisi`.
+ * AgendaKegiatanSearch represents the model behind the search form about `app\models\AgendaKegiatan`.
  */
-class AgendaDisposisiSearch extends AgendaDisposisi
+class AgendaKegiatanSearch extends AgendaKegiatan
 {
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
     public function rules()
     {
         return [
-            [['id', 'id_disposisi', 'id_agenda', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['id', 'tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['nama_rapat', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'safe'],
         ];
     }
 
     /**
-     * {@inheritdoc}
+     * @inheritdoc
      */
     public function scenarios()
     {
@@ -39,9 +41,7 @@ class AgendaDisposisiSearch extends AgendaDisposisi
      */
     public function search($params)
     {
-        $query = AgendaDisposisi::find();
-
-        // add conditions that should always apply here
+        $query = AgendaKegiatan::find();
 
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
@@ -55,16 +55,21 @@ class AgendaDisposisiSearch extends AgendaDisposisi
             return $dataProvider;
         }
 
-        // grid filtering conditions
         $query->andFilterWhere([
             'id' => $this->id,
-            'id_disposisi' => $this->id_disposisi,
-            'id_agenda' => $this->id_agenda,
+            'tgl_kegiatan' => $this->tgl_kegiatan,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
+
+        $query->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
+            ->andFilterWhere(['like', 'tempat', $this->tempat])
+            ->andFilterWhere(['like', 'no_surat', $this->no_surat])
+            ->andFilterWhere(['like', 'asal_surat', $this->asal_surat])
+            ->andFilterWhere(['like', 'no_surat_bappeda', $this->no_surat_bappeda])
+            ->andFilterWhere(['like', 'catatan', $this->catatan]);
 
         return $dataProvider;
     }

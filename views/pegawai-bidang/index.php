@@ -55,7 +55,7 @@ Modal::end();
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::button('Tambah Bidang', ['value' => Url::to('index.php?r=pegawai-bidang/create'), 'class' => 'btn btn-primary', 'id' => 'modalButton']) ?>
+                        <?= Html::button('<i class="fa fa-pencil-alt"></i>Tambah Bidang', ['value' => Url::to('index.php?r=pegawai-bidang/create'), 'class' => 'btn btn-primary', 'id' => 'modalButton']) ?>
                     </p>
                 </div>
             </div>

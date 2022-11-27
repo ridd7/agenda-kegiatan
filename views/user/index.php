@@ -56,7 +56,7 @@ Modal::end();
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::button('Tambah Pengguna', ['value' => Url::to('index.php?r=user/create'), 'class' => 'btn btn-primary', 'id' => 'modalButton']) ?>
+                        <?= Html::button('<i class="fa fa-pencil-alt"></i>  Tambah Pengguna', ['value' => Url::to('index.php?r=user/create'), 'class' => 'btn btn-primary', 'id' => 'modalButton']) ?>
                     </p>
                 </div>
             </div>

@@ -1,7 +1,8 @@
 <?php
 
 namespace app\models;
-
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
 use Yii;
 
 /**
@@ -33,6 +34,13 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     {
         return 'agenda_kegiatan';
     }
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+            BlameableBehavior::class,
+        ];
+    }
 
     /**
      * {@inheritdoc}
@@ -40,7 +48,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['nama_rapat', 'tgl_kegiatan', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'required'],
+            [['nama_rapat', 'tgl_kegiatan', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda'], 'required'],
             [['nama_rapat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'string'],
             [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['tempat'], 'string', 'max' => 200],

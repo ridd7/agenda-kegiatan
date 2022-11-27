@@ -45,7 +45,7 @@ class AgendaDisposisi extends \yii\db\ActiveRecord
     {
         return [
             [['id_disposisi', 'id_agenda', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['id_agenda', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'required'],
+            [['id_agenda'], 'required'],
             [['id_disposisi'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaDataDisposisi::class, 'targetAttribute' => ['id_disposisi' => 'id']],
             [['id_agenda'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaKegiatan::class, 'targetAttribute' => ['id_agenda' => 'id']],
         ];

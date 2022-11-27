@@ -6,10 +6,11 @@ use kartik\widgets\DateTimePicker;
 use app\models\JadwalRapatTempat;
 use kartik\widgets\FileInput;
 use kartik\select2\Select2;
-use kartik\widgets\FileInput as WidgetsFileInput;
 use yii\helpers\ArrayHelper;
 use yii\web\View;
 use yii\widgets\Pjax;
+use kartik\number\NumberControl;
+use yii\helpers\Url;
 
 /** @var yii\web\View $this */
 /** @var app\models\JadwalRapat $model */
@@ -19,8 +20,6 @@ use yii\widgets\Pjax;
 <div class="jadwal-rapat-form">
     <?php Pjax::begin(['id' => 'hidden']) ?>
     <?php $form = ActiveForm::begin(['id' => 'form_agenda']); ?>
-
-    <?= $form->field($model, 'id_kegiatan')->textInput() ?>
 
     <?= $form->field($model, 'nama_rapat')->textInput(['maxlength' => true]) ?>
     <div class="row">
@@ -64,6 +63,14 @@ use yii\widgets\Pjax;
             <?= $form->field($model, 'jumlah_peserta')->textInput() ?>
         </div>
     </div>
+    <?php if (!$model->isNewRecord) {
+        $file = [];
+        $json_file = [];
+        $json_file[] = [
+            'filetype' => $model->mime_type, 'type' => ($model->mime_type == 'application/pdf') ? 'pdf' : (($model->mime_type == 'video/mp4' ||  $model->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $model->nama_file, 'key' =>  $model->id,
+        ];
+    }
+    ?>
 
 
 
@@ -76,17 +83,29 @@ use yii\widgets\Pjax;
 
     </div>
 
-
-    <?php
-    // echo '<label class="control-label">Upload File Rapat</label>';
-    // echo FileInput::widget([
-    //     'model' => $model_file,
-    //     'attribute' => 'nama_file_asli[]',
-    //     'options' => ['multiple' => true]
-    // ]);
-    ?>
     <?= $form->field($model, 'catatan')->textarea(['rows' => 6]) ?>
-    <?= $form->field($model, 'status')->textInput() ?>
+
+    <?= $form->field($model_file, 'nama_file_asli[]')->widget(FileInput::classname(), [
+        'options' => [
+            'multiple' => true,
+        ],
+        'pluginOptions' => [
+            'deleteUrl' => '?r=todo-list/hapus-berkas-ajax',
+            'initialPreview' => (!$model_file->isNewRecord  ? Url::base(TRUE) . '/uploads/' . $model->nama_file : []),
+            'initialPreviewConfig' => (!$model_file->isNewRecord  ? $json_file : []),
+            'showCancel' => false,
+            'overwriteInitial'=>false,
+            'maxFileCount' => 10,
+            'initialPreviewAsData' => true,
+            'overwriteInitial' => false,
+            'showUpload' => false,
+            'showRemove' => true,
+            'browseLabel' => 'Cari File',
+            'dropZoneTitle' => 'Search or Drops File Here'
+        ]
+    ])->label('Upload File');
+
+ ?>
 
 
     <?php ActiveForm::end(); ?>
@@ -99,15 +118,29 @@ use yii\widgets\Pjax;
 
 // $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
 $field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
+$field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="number" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">';
+$fieldx = $form->field($model_makanan, 'makanan[]')->dropDownList(
+            ['Nasi Kotak' => 'Nasi Kotak', 'Kue Kotak' => 'Kue Kotak'],
+            ['prompt' => 'Select']
+        )->label(false);
 
-$field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="text" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"><div class="input-group-append">';
+$fieldha = $form->field($model_makanan, 'harga[]')->widget(NumberControl::classname(), [
+    'maskedInputOptions' => [
+        'allowMinus' => false
+    ],
+]);
+
+$field= trim(preg_replace('/\s\s+/', ' ', $fieldx));
+$fields = str_replace(array("\r\n","\r", "\n"),"",$field);
+$fieldharg= trim(preg_replace('/\s\s+/', ' ', $fieldha));
+$fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
 
 $script = <<< JS
     var form = 0;
 
     $('#tambah_form').click((event) => {
         event.preventDefault();
-        console.log("Kepencet")
+        
         addMakanan();
 
     })
@@ -125,9 +158,10 @@ $script = <<< JS
         form++;
         var f = '<div class="row" id="form_'+form+'">' +    
                 '<div class="col-12"><hr></div>' +
-                '<div class="col-12"><label class="control-label">Makanan - <span class="nomor_makanan"></span></label    ></div>' +
-                '{$field_m}' +
-                '{$field_h}' + '<a data-value='+form+' href="javascript:void(0)" class="btn btn-danger delete_form"><i class="fas fa-trash"></i></a></div></div></div>' +
+                '<div class="col-12"><label class="control-label">Makanan - <span class="nomor_makanan"></span></label></div>' +
+                '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan_'+form+'" class="form-control model-makanan" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>' + 
+                '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="text" id="dynamicmodel-harga_'+form+'" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">' 
+                + '<a data-value='+form+' href="javascript:void(0)" class="btn btn-danger delete_form"><i class="fas fa-trash"></i></a></div></div></div>' +
                 '</div>';
 
         $('#field_makanan').append(f);
@@ -136,14 +170,29 @@ $script = <<< JS
     }
 
     $(document).on('click', '.delete_form', function(){ 
-        console.log("TEKAN");
-        console.log($(this).data('value'))
+        console.log('tekan')
         $('#form_' + $(this).data('value')).remove();
         nomorMakananReset();
         return false;    
-    }); 
+    });
+    
+ 
 
     addMakanan();
+
+    $(document).on('change', '.model-makanan',function(e) {
+        var id = $(this).attr('id')
+        var value = $(this).val()
+        var idNumber = id.split("_")[1]
+        if(value == "Nasi Kotak"){
+            $('#dynamicmodel-harga_' + idNumber).val("3,000")
+        }else if(value == "Kue Kotak"){
+            $('#dynamicmodel-harga_' + idNumber).val("40,000")
+        }else{
+            $('#dynamicmodel-harga_' + idNumber).val('')
+        }
+
+    })
 
  JS;
 $this->registerJs($script, View::POS_END);

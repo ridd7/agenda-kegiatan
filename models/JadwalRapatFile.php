@@ -1,7 +1,8 @@
 <?php
 
 namespace app\models;
-
+use yii\behaviors\BlameableBehavior;
+use yii\behaviors\TimestampBehavior;
 use Yii;
 
 /**
@@ -30,6 +31,14 @@ class JadwalRapatFile extends \yii\db\ActiveRecord
         return 'jadwal_rapat_file';
     }
 
+    public function behaviors()
+    {
+        return [
+            TimestampBehavior::class,
+            BlameableBehavior::class,
+        ];
+    }
+
     /**
      * {@inheritdoc}
      */
@@ -38,9 +47,9 @@ class JadwalRapatFile extends \yii\db\ActiveRecord
         return [
             [['jadwal_rapat_id'], 'required'],
             [['jadwal_rapat_id', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['keterangan'], 'string'],
             [['mime_type'], 'string', 'max' => 200],
             [['nama_file', 'nama_file_asli'], 'string', 'max' => 255],
+            [['nama_file_asli'], 'file', 'skipOnEmpty' => true],
             [['jadwal_rapat_id'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapat::class, 'targetAttribute' => ['jadwal_rapat_id' => 'id']],
         ];
     }
@@ -56,7 +65,6 @@ class JadwalRapatFile extends \yii\db\ActiveRecord
             'mime_type' => 'Mime Type',
             'nama_file' => 'Nama File',
             'nama_file_asli' => 'Nama File Asli',
-            'keterangan' => 'Keterangan',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
             'created_at' => 'Created At',

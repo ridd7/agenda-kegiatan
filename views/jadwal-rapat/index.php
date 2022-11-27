@@ -67,7 +67,7 @@ Modal::end();
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::a('Sewa Ruang Rapat', Url::toRoute(['jadwal-rapat/create']), [
+                        <?= Html::a('<i class="fa fa-pencil-alt"></i>Sewa Ruang Rapat', Url::toRoute(['jadwal-rapat/create']), [
                             'class' => 'btn btn-primary',
                             'title' => "Sewa Rapat",
                             'role' => 'modal-remote',
@@ -157,29 +157,44 @@ Modal::end();
                                 $role = Yii::$app->manajemen->getPenugasan();
                                 if ($role == 'subbag_umum') {
 
-                                    if ($model->status = 1) {
-                                        return Html::a('Diproses', ['#'], ['class' => 'btn btn-primary btn-xs', 'data-pjax' => 0,]);
-                                    } elseif ($model->status = 0) {
-                                        return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs', 'data-pjax' => 0]);
-                                    } else {
-                                        return Html::a('Ditolak', ['#'], ['class' => 'btn btn-danger btn-xs', 'data-pjax' => 0]);
+                                    if ($model->status == 1) {
+                                        return Html::a('Diproses', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
+                                            'class' => 'btn btn-primary btn-xs',
+                                            'title' => "Ubah Status",
+                                            'role' => 'modal-remote',
+                                            'data-toggle' => 'tooltip'
+                                        ]);
+                                    } else if ($model->status == 2) {
+                                        return Html::a('Ditolak', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
+                                            'class' => 'btn btn-danger btn-xs',
+                                            'title' => "Ubah Status",
+                                            'role' => 'modal-remote',
+                                            'data-toggle' => 'tooltip'
+                                        ]);
+                                    } else if ($model->status == 3){
+                                        return Html::a('Diterima', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
+                                            'class' => 'btn btn-success btn-xs',
+                                            'title' => "Ubah Status",
+                                            'role' => 'modal-remote',
+                                            'data-toggle' => 'tooltip'
+                                        ]);
                                     }
                                 } elseif ($role == 'bidang_bappeda') {
                                     if ($model->status = 1) {
                                         return Html::a(
                                             'Diproses',
-                                            Url::toRoute(['jadwal-rapat/ubah-status']),
+                                            Url::toRoute(['#']),
                                             [
-                                                'class' => 'btn btn-primary btn-xs',
+                                                'class' => 'btn btn-primary btn-xs disabled',
                                                 'title' => "Ubah Status",
                                                 'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip'
+                                                'data-toggle' => 'tooltip',
                                             ]
                                         );
                                     } elseif ($model->status = 0) {
-                                        return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs', 'data-pjax' => 0, 'disabled' => true]);
+                                        return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     } else {
-                                        return Html::a('Ditolak', ['#'], ['class' => 'btn btn-danger btn-xs', 'data-pjax' => 0, 'disabled' => true]);
+                                        return Html::a('Ditolak', ['#'], ['class' => 'btn btn-danger btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     }
                                 }
                             },
@@ -208,7 +223,7 @@ Modal::end();
 Modal::begin([
     'id' => "ajaxCrudModal",
     'footer' => '',
-    'size' => "modal-xl",
+    'size' => "modal-lg",
 ]);
 Modal::end();
 Pjax::end();

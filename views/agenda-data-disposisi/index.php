@@ -55,7 +55,7 @@ Modal::end();
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::button('Tambah Disposisi', ['value' => Url::to('index.php?r=agenda-data-disposisi/create'),'class' => 'btn btn-primary  ', 'id' => 'modalButton']) ?>
+                        <?= Html::button('<i class="fa fa-pencil-alt"></i>Tambah Disposisi', ['value' => Url::to('index.php?r=agenda-data-disposisi/create'),'class' => 'btn btn-primary  ', 'id' => 'modalButton']) ?>
                     </p>
                 </div>
             </div>

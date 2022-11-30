@@ -125,6 +125,8 @@ class JadwalRapatController extends Controller
     public function actionCreate()
     {
         $request = Yii::$app->request;
+        $model_catatan = new \yii\base\DynamicModel(['catatan']);
+        $model_catatan->addRule(['catatan'], 'safe');
         $model_makanan = new \yii\base\DynamicModel(['makanan', 'harga']);
         $model_makanan->addRule(['makanan'], 'safe');
         $model_makanan->addRule(['harga'], 'integer');
@@ -141,6 +143,7 @@ class JadwalRapatController extends Controller
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
+                        'model_catatan' => $model_catatan
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button("Submit", ['class' => 'btn btn-primary', 'id' => 'tambah-form','type' => "submit"])
@@ -185,6 +188,7 @@ class JadwalRapatController extends Controller
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
+                        'model_catatan' => $model_catatan
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button("Submit", ['class' => 'btn btn-primary', 'type' => "submit"])

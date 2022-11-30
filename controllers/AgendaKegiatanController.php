@@ -42,12 +42,14 @@ class AgendaKegiatanController extends Controller
      */
     public function actionIndex()
     {    
+        $role = Yii::$app->manajemen->getPenugasan();
         $searchModel = new AgendaKegiatanSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
 
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
+            'role' => $role
         ]);
     }
 
@@ -197,7 +199,7 @@ class AgendaKegiatanController extends Controller
                     'footer'=> Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class'=>'btn btn-default pull-left','data-dismiss'=>"modal"]).
                                 Html::button(Yii::t('yii2-ajaxcrud', 'Create'), ['class'=>'btn btn-primary','type'=>"submit"])
         
-                ];         
+                ];    
             }else if($model->load($request->post()) && $model2->load($request->post()))
             {
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);

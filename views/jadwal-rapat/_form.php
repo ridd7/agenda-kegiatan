@@ -16,7 +16,6 @@ use yii\helpers\Url;
 /** @var app\models\JadwalRapat $model */
 /** @var yii\widgets\ActiveForm $form */
 ?>
-
 <div class="jadwal-rapat-form">
     <?php Pjax::begin(['id' => 'hidden']) ?>
     <?php $form = ActiveForm::begin(['id' => 'form_agenda']); ?>
@@ -25,21 +24,26 @@ use yii\helpers\Url;
     <div class="row">
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_mulai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Waktu Mulai Sewa'],
+                'options' => ['placeholder' => 'Waktu Mulai Sewa','id' => 'waktu_mulai'],
                 'pluginOptions' => [
-                    'autoclose' => true
+                    'format' => 'd/m/yyyy hh:ii',
+                    'autoclose' => true,
+ 
                 ]
             ])->label('Waktu Mulai') ?>
 
         </div>
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_selesai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Waktu Selesai Sewa'],
+                'options' => ['placeholder' => 'Waktu Selesai Sewa','id' => 'waktu_selesai'],
                 'pluginOptions' => [
-                    'autoclose' => true
-                ]
+                    'format' => 'mm/dd/yyyy hh:ii',
+                    'autoclose' => true,                ]
             ])->label('Waktu Selesai') ?>
         </div>
+    </div>
+
+    <div class="row" id = 'alert'>
     </div>
 
     <div class='row'>
@@ -53,7 +57,7 @@ use yii\helpers\Url;
                         return $model['nama_tempat'];
                     }
                 ),
-                'options' => ['placeholder' => 'Pilih Ruangan Rapat'],
+                'options' => ['placeholder' => 'Pilih Ruangan Rapat', 'id' => 'tempat'],
 
             ])
             ?>
@@ -63,16 +67,6 @@ use yii\helpers\Url;
             <?= $form->field($model, 'jumlah_peserta')->textInput() ?>
         </div>
     </div>
-    <?php if (!$model->isNewRecord) {
-        $file = [];
-        $json_file = [];
-        $json_file[] = [
-            'filetype' => $model->mime_type, 'type' => ($model->mime_type == 'application/pdf') ? 'pdf' : (($model->mime_type == 'video/mp4' ||  $model->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $model->nama_file, 'key' =>  $model->id,
-        ];
-    }
-    ?>
-
-
 
     <?php
 
@@ -84,28 +78,6 @@ use yii\helpers\Url;
     </div>
 
     <?= $form->field($model, 'catatan')->textarea(['rows' => 6]) ?>
-
-    <?= $form->field($model_file, 'nama_file_asli[]')->widget(FileInput::classname(), [
-        'options' => [
-            'multiple' => true,
-        ],
-        'pluginOptions' => [
-            'deleteUrl' => '?r=todo-list/hapus-berkas-ajax',
-            'initialPreview' => (!$model_file->isNewRecord  ? Url::base(TRUE) . '/uploads/' . $model->nama_file : []),
-            'initialPreviewConfig' => (!$model_file->isNewRecord  ? $json_file : []),
-            'showCancel' => false,
-            'overwriteInitial'=>false,
-            'maxFileCount' => 10,
-            'initialPreviewAsData' => true,
-            'overwriteInitial' => false,
-            'showUpload' => false,
-            'showRemove' => true,
-            'browseLabel' => 'Cari File',
-            'dropZoneTitle' => 'Search or Drops File Here'
-        ]
-    ])->label('Upload File');
-
- ?>
 
 
     <?php ActiveForm::end(); ?>
@@ -119,21 +91,24 @@ use yii\helpers\Url;
 // $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
 $field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
 $field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="number" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">';
-$fieldx = $form->field($model_makanan, 'makanan[]')->dropDownList(
-            ['Nasi Kotak' => 'Nasi Kotak', 'Kue Kotak' => 'Kue Kotak'],
-            ['prompt' => 'Select']
-        )->label(false);
+$field_al = '<div class="col-md-6" id = "form_alert"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
+$field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
+// $fieldx = $form->field($model_makanan, 'makanan[]')->dropDownList(
+//             ['Nasi Kotak' => 'Nasi Kotak', 'Kue Kotak' => 'Kue Kotak'],
+//             ['prompt' => 'Select']
+//         )->label(false);
 
-$fieldha = $form->field($model_makanan, 'harga[]')->widget(NumberControl::classname(), [
-    'maskedInputOptions' => [
-        'allowMinus' => false
-    ],
-]);
+// $fieldha = $form->field($model_makanan, 'harga[]')->widget(NumberControl::classname(), [
+//     'maskedInputOptions' => [
+//         'allowMinus' => false
+//     ],
+// ]);
 
-$field= trim(preg_replace('/\s\s+/', ' ', $fieldx));
-$fields = str_replace(array("\r\n","\r", "\n"),"",$field);
-$fieldharg= trim(preg_replace('/\s\s+/', ' ', $fieldha));
-$fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
+// $field= trim(preg_replace('/\s\s+/', ' ', $fieldx));
+// $fields = str_replace(array("\r\n","\r", "\n"),"",$field);
+// $fieldharg= trim(preg_replace('/\s\s+/', ' ', $fieldha));
+// $fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
+$waktu = Url::toRoute(['jadwal-rapat/check-time']);
 
 $script = <<< JS
     var form = 0;
@@ -175,8 +150,6 @@ $script = <<< JS
         nomorMakananReset();
         return false;    
     });
-    
- 
 
     addMakanan();
 
@@ -192,6 +165,46 @@ $script = <<< JS
             $('#dynamicmodel-harga_' + idNumber).val('')
         }
 
+    })
+
+    function checkSelect(){
+        var f = '{$field_al}' + '{$field_alert}';
+        if($('#waktu_mulai').val()!= '' && $('#waktu_selesai').val()!= '' && $('#tempat').val()!= '') {
+            let data =  new FormData()
+            data.append('waktu_mulai', $('#waktu_mulai').val())
+            data.append('waktu_selesai', $('#waktu_selesai').val())
+            data.append('tempat', $('#tempat').val())
+            fetch(
+                "{$waktu}",{
+                    method:"POST",
+                    body : data
+                })
+                .then((response) => response.json())
+                .then((result) => {
+                    console.log(result.status)
+                    if(result.status == true){
+                        $('#tambah-form').prop('disabled',true)
+                        $('#alert').append(f);
+                    }else if(result.status == false){
+                        $('#tambah-form').prop('disabled',false)
+                        $('#form_alert').remove();
+                        $('#form_alerts').remove();
+
+                    }
+
+                })
+        }
+    }
+    $('#tempat').change(function(){
+        checkSelect()
+    })
+
+    $('#waktu_mulai').change(function(){
+        checkSelect()
+    })
+
+    $('#waktu_selesai').change(function(){
+        checkSelect()
     })
 
  JS;

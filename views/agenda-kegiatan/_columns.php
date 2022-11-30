@@ -28,7 +28,7 @@ return [
         'attribute'=>'tgl_kegiatan',
         'enableSorting' => false,
         'value' => function ($model) {
-            return date('Y-m-d H:i:s', $model->tgl_kegiatan);
+            return date('d/m/Y H:i:s', $model->tgl_kegiatan);
         },
         'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],

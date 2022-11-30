@@ -106,7 +106,7 @@ Modal::end();
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'waktu_mulai',
                             'value' => function ($model) {
-                                return date('Y-m-d H:i:s', $model->waktu_mulai);
+                                return date('d/m/Y H:i', $model->waktu_mulai);
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
@@ -117,7 +117,7 @@ Modal::end();
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'waktu_selesai',
                             'value' => function ($model) {
-                                return date('Y-m-d H:i:s', $model->waktu_selesai);
+                                return date('d/m/Y H:i', $model->waktu_selesai);
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
@@ -180,21 +180,12 @@ Modal::end();
                                         ]);
                                     }
                                 } elseif ($role == 'bidang_bappeda') {
-                                    if ($model->status = 1) {
-                                        return Html::a(
-                                            'Diproses',
-                                            Url::toRoute(['#']),
-                                            [
-                                                'class' => 'btn btn-primary btn-xs disabled',
-                                                'title' => "Ubah Status",
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                            ]
-                                        );
-                                    } elseif ($model->status = 0) {
-                                        return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
-                                    } else {
+                                    if ($model->status == 1) {
+                                        return Html::a('Diproses', ['#'], ['class' => 'btn btn-primary btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
+                                    } else if ($model->status == 2) {
                                         return Html::a('Ditolak', ['#'], ['class' => 'btn btn-danger btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
+                                    } else if($model->status == 3){
+                                        return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     }
                                 }
                             },

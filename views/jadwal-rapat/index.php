@@ -242,16 +242,7 @@ Modal::end();
                                             ]
                                         );
                                     } else {
-                                        return Html::a(
-                                            '<i class="fa fa-fas fa-eye"></i> ',
-                                            Url::toRoute(['jadwal-rapat/view', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-outline-success  disabled',
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                                'title' => Yii::t('yii2-ajaxcrud', 'View'),
-                                            ]
-                                        );
+                                        return '';
                                     }
                                 },
 
@@ -270,16 +261,7 @@ Modal::end();
                                             ]
                                         );
                                     } else {
-                                        return Html::a(
-                                            '<i class="fa fa-fas fa-pen"></i> ',
-                                            Url::toRoute(['jadwal-rapat/update', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-outline-primary  disabled',
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                                'title' => Yii::t('yii2-ajaxcrud', 'Update'),
-                                            ]
-                                        );
+                                        return '';
                                     }
                                 },
 
@@ -301,16 +283,7 @@ Modal::end();
                                             ]
                                         );
                                     } else {
-                                        return Html::a(
-                                            '<i class="fa fa-fas fa-trash"></i> ',
-                                            Url::toRoute(['jadwal-rapat/delete', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-outline-danger  disabled',
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                                'title' => Yii::t('yii2-ajaxcrud', 'Delete'),
-                                            ]
-                                        );
+                                        return '';
                                     }
                                 },
 

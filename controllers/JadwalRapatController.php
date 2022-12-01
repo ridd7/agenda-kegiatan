@@ -63,9 +63,22 @@ class JadwalRapatController extends Controller
      */
     public function actionView($id)
     {
-        return $this->render('view', [
-            'model' => $this->findModel($id),
-        ]);
+        $request = Yii::$app->request;
+        if ($request->isAjax) {
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            return [
+                'title' => "Jadwal Rapat #" . $id,
+                'content' => $this->renderAjax('view', [
+                    'model' => $this->findModel($id),
+                ]),
+                'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
+                    Html::a(Yii::t('yii2-ajaxcrud', 'Update'), ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+            ];
+        } else {
+            return $this->render('view', [
+                'model' => $this->findModel($id),
+            ]);
+        }
     }
 
     /**
@@ -78,20 +91,20 @@ class JadwalRapatController extends Controller
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
-        
+
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
 
             if ($request->isGet) {
                 return [
-                'title' => "Sewa Rapat",
-                'content' => $this->renderAjax('status', [
-                    'model' => $model,
-                ]),
-                'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                    Html::button("Submit", ['class' => 'btn btn-primary', 'type' => "submit"])
-            ];
-            }else if ($model->load($request->post())){
+                    'title' => "Sewa Rapat",
+                    'content' => $this->renderAjax('status', [
+                        'model' => $model,
+                    ]),
+                    'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
+                        Html::button("Submit", ['class' => 'btn btn-primary', 'type' => "submit"])
+                ];
+            } else if ($model->load($request->post())) {
                 $model->save();
             }
             return [
@@ -110,12 +123,11 @@ class JadwalRapatController extends Controller
         $tempat = $this->request->post('tempat');
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat]);
 
-        if(JadwalRapat::find()->where(['between', 'waktu_mulai',strtotime($waktu_mulai),strtotime($waktu_selesai)])->andWhere(['id_tempat' => $tempat->id])->count()>0 || JadwalRapat::find()->where(['between','waktu_selesai',strtotime($waktu_mulai),strtotime($waktu_selesai)])->andWhere(['id_tempat' => $tempat->id])->count()>0
-        || JadwalRapat::find()->where(['between','waktu_mulai','waktu_selesai', strtotime($waktu_mulai)])->andWhere(['id_tempat' => $tempat->id])->count()>0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
             ]);
-        }else{
+        } else {
             return $this->asJson([
                 'status' => false
             ]);
@@ -146,12 +158,15 @@ class JadwalRapatController extends Controller
                         'model_catatan' => $model_catatan
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::button("Submit", ['class' => 'btn btn-primary', 'id' => 'tambah-form','type' => "submit"])
+                        Html::button("Submit", ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
-            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post())) {
+            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post()) && $model_catatan->load($request->post())) {
+
                 $model->waktu_mulai = strtotime($model->waktu_mulai);
                 $model->waktu_selesai = strtotime($model->waktu_selesai);
                 $model->status = 1;
+                $catatan = implode(", ", $model_catatan->catatan);
+                $model->catatan = str_replace(', DLL', '', $catatan);
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
                 $model->id_tempat = $tempat->id;
                 if ($model->save()) {
@@ -161,27 +176,25 @@ class JadwalRapatController extends Controller
                             $model_makanans = new JadwalRapatKonsumsi();
                             $model_makanans->id_rapat = $rapat_id;
                             $model_makanans->nama_makanan = $model_makanan->makanan[$i];
-                            $model_makanans->harga_satuan = str_replace(',','',$model_makanan->harga[$i]);
+                            $model_makanans->harga_satuan = str_replace(',', '', $model_makanan->harga[$i]);
                             $model_makanans->save();
                         }
-
                     } else {
                         $model_makanans = new JadwalRapatKonsumsi();
                         $model_makanans->id_rapat = $rapat_id;
                         $model_makanans->nama_makanan = $model_makanan->makanan;
                         $model_makanans->harga_satuan = $model_makanan->harga;
                         $model_makanans->save();
-
                     }
                     return [
                         'forceReload' => '#crud-datatable-pjax',
                         'title' => "Data",
                         'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
-                            'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
-                        ];
+                        'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                    ];
                 }
-            
-                
+
+
                 return [
                     'title' => "Sewa Rapat",
                     'content' => $this->renderAjax('create', [

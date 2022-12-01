@@ -7,6 +7,7 @@ use yii\helpers\Html;
 use yii\bootstrap4\ActiveForm;
 use yii\bootstrap4\Modal;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Url;
 use yii\web\View;
 
 /* @var $this yii\web\View */
@@ -18,26 +19,32 @@ use yii\web\View;
 
     <?php $form = ActiveForm::begin(); ?>
 
-    <?= $form->field($model, 'nama_rapat')->textarea(['rows' => 1,'readonly'=> true]) ?>
+    <?= $form->field($model, 'nama_rapat')->textarea(['rows' => 1, 'readonly' => true]) ?>
 
     <div class="row">
-    <div class="col-md-6">
+        <div class="col-md-6">
             <?= $form->field($model2, 'waktu_mulai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Waktu Mulai Sewa'],
+                'options' => ['placeholder' => 'Waktu Mulai Sewa', 'id' => 'waktu_mulai'],
                 'pluginOptions' => [
-                    'autoclose' => true
+                    'format' => 'd-m-yyyy hh:ii',
+                    'autoclose' => true,
+
                 ]
             ])->label('Waktu Mulai') ?>
 
         </div>
         <div class="col-md-6">
             <?= $form->field($model2, 'waktu_selesai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Waktu Selesai Sewa'],
+                'options' => ['placeholder' => 'Waktu Selesai Sewa', 'id' => 'waktu_selesai'],
                 'pluginOptions' => [
-                    'autoclose' => true
+                    'format' => 'd-m-yyyy hh:ii',
+                    'autoclose' => true,
                 ]
             ])->label('Waktu Selesai') ?>
         </div>
+    </div>
+    <div class="row" id='alert'>
+
     </div>
 
     <div class='row'>
@@ -51,7 +58,7 @@ use yii\web\View;
                         return $model['nama_tempat'];
                     }
                 ),
-                'options' => ['placeholder' => 'Pilih Ruangan Rapat'],
+                'options' => ['placeholder' => 'Pilih Ruangan Rapat', 'id' => 'tempat'],
 
             ])
             ?>
@@ -61,22 +68,68 @@ use yii\web\View;
             <?= $form->field($model2, 'jumlah_peserta')->textInput() ?>
         </div>
     </div>
-    
+
     <?= Html::submitButton('Tambah Makanan', ['id' => 'tambah_form', 'class' => 'btn btn-success']) ?>
-    
+
     <div id="field_makanan">
 
 
     </div>
-    
-    <?= $form->field($model2, 'catatan')->textarea(['rows' => 6]) ?>
-    
+
+    <?= $form->field($model_catatan, 'catatan')->widget(Select2::classname(), [
+        'data' => [
+            'Membutuhkan Infocus' => 'Membutuhkan Infocus',
+            'Membutuhkan Operator' => 'Membutuhkan Operator',
+            'Membutuhkan WebCam' => 'Membutuhkan WebCam',
+            'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
+            'DLL' => 'DLL'
+        ],
+        'theme' => Select2::THEME_KRAJEE,
+        'options' => [
+            'placeholder' => 'Pilih Catatan...',
+            'id' => 'catatan',
+            'multiple' => true
+        ],
+        'pluginOptions' => [
+            'tags' => true,
+            'tokenSeparators' => [',', ' '],
+        ],
+    ]) ?>
+
+    <div id="in_catatan">
+
+
+    </div>
+
     <?php ActiveForm::end(); ?>
-    
+
 </div>
 
 
 <?php
+$field_catatan =  $form->field($model_catatan, 'catatan[]')->textarea(['placeholder' => 'Silakan Isi Catatan Lainnya...', 'rows' => 3, 'id' => 'form_catat'])->label(false);
+// $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
+$field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
+$field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="number" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">';
+$field_al = '<div class="col-md-6" id = "form_alert"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
+$field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
+// $fieldx = $form->field($model_makanan, 'makanan[]')->dropDownList(
+//             ['Nasi Kotak' => 'Nasi Kotak', 'Kue Kotak' => 'Kue Kotak'],
+//             ['prompt' => 'Select']
+//         )->label(false);
+
+// $fieldha = $form->field($model_makanan, 'harga[]')->widget(NumberControl::classname(), [
+//     'maskedInputOptions' => [
+//         'allowMinus' => false
+//     ],
+// ]);
+
+$field = trim(preg_replace('/\s\s+/', ' ', $field_catatan));
+$fields = str_replace(array("\r\n", "\r", "\n"), "", $field);
+// $fieldharg= trim(preg_replace('/\s\s+/', ' ', $fieldha));
+// $fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
+$waktu = Url::toRoute(['agenda-kegiatan/check-time']);
+
 $script = <<< JS
     var form = 0;
 
@@ -112,13 +165,10 @@ $script = <<< JS
     }
 
     $(document).on('click', '.delete_form', function(){ 
-        console.log('tekan')
         $('#form_' + $(this).data('value')).remove();
         nomorMakananReset();
         return false;    
     });
-    
- 
 
     addMakanan();
 
@@ -134,6 +184,62 @@ $script = <<< JS
             $('#dynamicmodel-harga_' + idNumber).val('')
         }
 
+    })
+
+    function checkSelect(){
+        var f = '{$field_al}' + '{$field_alert}';
+        if($('#waktu_mulai').val()!= '' && $('#waktu_selesai').val()!= '' && $('#tempat').val()!= '') {
+            let data =  new FormData()
+            data.append('waktu_mulai', $('#waktu_mulai').val())
+            data.append('waktu_selesai', $('#waktu_selesai').val())
+            data.append('tempat', $('#tempat').val())
+            fetch(
+                "{$waktu}",{
+                    method:"POST",
+                    body : data
+                })
+                .then((response) => response.json())
+                .then((result) => {
+                    console.log(result.status)
+                    if(result.status == true){
+                        $('#tambah-form').prop('disabled',true)
+                        $('#form_alert').remove();
+                        $('#form_alerts').remove();
+                        $('#alert').append(f);
+                    }else if(result.status == false){
+                        $('#tambah-form').prop('disabled',false)
+                        $('#form_alert').remove();
+                        $('#form_alerts').remove();
+
+                    }
+
+                })
+        }
+    }
+    $('#tempat').change(function(){
+        console.log('tekan')
+        checkSelect()
+    })
+
+    $('#waktu_mulai').change(function(){
+        console.log('tekan')
+        checkSelect()
+    })
+
+    $('#waktu_selesai').change(function(){
+        console.log('tekan')
+        checkSelect()
+    })
+
+    $('#catatan').change(function(){
+        var value = $(this).val()
+        var f = '{$fields}'
+        if(value.includes('DLL')){
+            $('#form_catat').remove();
+            $('#in_catatan').append(f);
+        }else{
+            $('#form_catat').remove();
+        }
     })
 
  JS;

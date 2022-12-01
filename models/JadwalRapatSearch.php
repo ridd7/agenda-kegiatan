@@ -11,14 +11,15 @@ use app\models\JadwalRapat;
  */
 class JadwalRapatSearch extends JadwalRapat
 {
+    public $nama_tempat;
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id', 'id_kegiatan', 'waktu_mulai', 'waktu_selesai', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['catatan', 'nama_rapat'], 'safe'],
+            [['id', 'id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['catatan', 'nama_rapat', 'nama_tempat', 'waktu_mulai', 'waktu_selesai'], 'safe'],
         ];
     }
 
@@ -41,6 +42,7 @@ class JadwalRapatSearch extends JadwalRapat
     public function search($params)
     {
         $query = JadwalRapat::find();
+        $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
 
         // add conditions that should always apply here
 
@@ -60,8 +62,8 @@ class JadwalRapatSearch extends JadwalRapat
         $query->andFilterWhere([
             'id' => $this->id,
             'id_kegiatan' => $this->id_kegiatan,
-            'waktu_mulai' => $this->waktu_mulai,
-            'waktu_selesai' => $this->waktu_selesai,
+            'waktu_mulai' => ($this->waktu_mulai ? strtotime($this->waktu_mulai) : ''),
+            'waktu_selesai' => ($this->waktu_selesai ? strtotime($this->waktu_selesai) : ''),
             'id_tempat' => $this->id_tempat,
             'jumlah_peserta' => $this->jumlah_peserta,
             'status' => $this->status,
@@ -72,7 +74,8 @@ class JadwalRapatSearch extends JadwalRapat
         ]);
 
         $query->andFilterWhere(['like', 'catatan', $this->catatan])
-            ->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat]);
+            ->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
+            ->andFilterWhere(['like', 'jadwal_rapat_tempat.nama_tempat', $this->nama_tempat]);
 
         return $dataProvider;
     }

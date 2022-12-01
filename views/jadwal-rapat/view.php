@@ -1,6 +1,7 @@
 <?php
 
 use yii\helpers\Html;
+use yii\helpers\Url;
 use yii\widgets\DetailView;
 
 /** @var yii\web\View $this */
@@ -13,35 +14,59 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <div class="jadwal-rapat-view">
 
-    <h1><?= Html::encode($this->title) ?></h1>
-
-    <p>
-        <?= Html::a('Update', ['update', 'id' => $model->id], ['class' => 'btn btn-primary']) ?>
-        <?= Html::a('Delete', ['delete', 'id' => $model->id], [
-            'class' => 'btn btn-danger',
-            'data' => [
-                'confirm' => 'Are you sure you want to delete this item?',
-                'method' => 'post',
-            ],
-        ]) ?>
-    </p>
-
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
-            'id',
-            'id_kegiatan',
-            'waktu_mulai',
-            'waktu_selesai',
-            'id_tempat',
-            'jumlah_peserta',
-            'catatan:ntext',
-            'status',
-            'created_by',
-            'updated_by',
-            'created_at',
-            'updated_at',
             'nama_rapat',
+            [
+                'attribute' => 'waktu_mulai',
+                'value' => function ($model) {
+                    return date('Y-m-d H:i:s', $model->waktu_mulai);
+                }
+            ],
+            [
+                'attribute' => 'waktu_selesai',
+                'value' => function ($model) {
+                    return date('Y-m-d H:i:s', $model->waktu_selesai);
+                }
+            ],
+            'id_tempat',
+            [
+                'attribute' => 'jumlah_peserta',
+                'value' => function ($model) {
+                    return $model->jumlah_peserta . ' Orang';
+                }
+            ],
+            'catatan:ntext',
+            [
+                'attribute' => 'status',
+                'format' => 'raw',
+                'value' => function ($model) {
+                    if ($model->status == 1) {
+                        return Html::a('Diproses', Url::toRoute(['#']), [
+                            'class' => 'btn btn-primary btn-xs disabled',
+                            'title' => "Ubah Status",
+                            'role' => 'modal-remote',
+                            'data-toggle' => 'tooltip'
+                        ]);
+                    } else if ($model->status == 2) {
+                        return Html::a('Ditolak', Url::toRoute(['#']), [
+                            'class' => 'btn btn-danger btn-xs disabled',
+                            'title' => "Ubah Status",
+                            'role' => 'modal-remote',
+                            'data-toggle' => 'tooltip'
+                        ]);
+                    } else if ($model->status == 3) {
+                        return Html::a('Diterima', Url::toRoute(['#']), [
+                            'class' => 'btn btn-success btn-xs disabled',
+                            'title' => "Ubah Status",
+                            'role' => 'modal-remote',
+                            'data-toggle' => 'tooltip'
+                        ]);
+                    }
+                }
+            ],
+
         ],
     ]) ?>
 

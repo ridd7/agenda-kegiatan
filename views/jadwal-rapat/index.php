@@ -1,14 +1,17 @@
 <?php
 
 use app\models\JadwalRapat;
+use app\models\JadwalRapatTempat;
 use app\models\Pegawai;
 use app\models\User;
 use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use kartik\grid\GridView;
+use kartik\widgets\DateTimePicker;
 use yii\bootstrap4\Modal;
 use yii2ajaxcrud\ajaxcrud\CrudAsset;
+use yii\helpers\ArrayHelper;
 use yii\web\View;
 use yii\widgets\Pjax;
 
@@ -104,9 +107,17 @@ Modal::end();
                             'header' => 'Waktu Mulai',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'attribute' => 'waktu_mulai',
+                            'filter' => DateTimePicker::widget([
+                                'model' => $searchModel,
+                                'attribute' => 'waktu_mulai',
+                                'pluginOptions' => [
+                                    'format' => 'd-m-yyyy hh:ii',
+                                    'autoclose' => true,
+
+                                ]
+                            ]),
                             'value' => function ($model) {
-                                return date('d/m/Y H:i', $model->waktu_mulai);
+                                return date('l, d/m/Y H:i', $model->waktu_mulai);
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
@@ -114,10 +125,19 @@ Modal::end();
                         [
                             'header' => 'Waktu Selesai',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'filter' => DateTimePicker::widget([
+                                'model' => $searchModel,
+                                'attribute' => 'waktu_selesai',
+                                'pluginOptions' => [
+                                    'format' => 'd-m-yyyy hh:ii',
+                                    'autoclose' => true,
+
+                                ]
+                            ]),
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'waktu_selesai',
                             'value' => function ($model) {
-                                return date('d/m/Y H:i', $model->waktu_selesai);
+                                return date('l, d/m/Y H:i', $model->waktu_selesai);
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
@@ -126,31 +146,37 @@ Modal::end();
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'jumlah_peserta',
+                            'value' => function ($model) {
+                                return $model->jumlah_peserta . " Orang";
+                            },
                             'contentOptions' => ['style' => 'width:10%; text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
                             'header' => 'Lokasi Rapat',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'filter' => ArrayHelper::map(JadwalRapatTempat::find()->asArray()->all(), 'nama_tempat', 'nama_tempat'),
+                            'filterType' => GridView::FILTER_SELECT2,
+                            'filterWidgetOptions' => [
+                                'options' => ['prompt' => ''],
+                                'pluginOptions' => ['allowClear' => true],
+                            ],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'attribute' => 'tempat.nama_tempat',
-                            'contentOptions' => ['style' => 'width:10%;text-align: center !important;background-image: url("img/background2.png")'],
-                        ],
-                        [
-                            'header' => 'Pemohon',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'attribute' => 'created_by',
+                            'attribute' => 'nama_tempat',
                             'value' => function ($model) {
-                                $user = User::findOne(['id' => $model->created_by]);
-                                $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
-                                return $pegawai->nama_pegawai;
+                                return $model->tempat->nama_tempat;
                             },
-                            'contentOptions' => ['style' => 'width:10%;text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
                             'header' => 'status',
                             'format' => 'raw',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'filterType' => GridView::FILTER_SELECT2,
+                            'filterWidgetOptions' => [
+                                'data' => [1 => 'Diproses', 2 => 'Ditolak', 3 => 'Diterima'],
+                                'options' => ['prompt' => ''],
+                                'pluginOptions' => ['allowClear' => true],
+                            ],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'status',
                             'value' => function ($model) {
@@ -171,7 +197,7 @@ Modal::end();
                                             'role' => 'modal-remote',
                                             'data-toggle' => 'tooltip'
                                         ]);
-                                    } else if ($model->status == 3){
+                                    } else if ($model->status == 3) {
                                         return Html::a('Diterima', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
                                             'class' => 'btn btn-success btn-xs',
                                             'title' => "Ubah Status",
@@ -184,24 +210,112 @@ Modal::end();
                                         return Html::a('Diproses', ['#'], ['class' => 'btn btn-primary btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     } else if ($model->status == 2) {
                                         return Html::a('Ditolak', ['#'], ['class' => 'btn btn-danger btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
-                                    } else if($model->status == 3){
+                                    } else if ($model->status == 3) {
                                         return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     }
                                 }
                             },
-                            'contentOptions' => ['style' => 'width:5%; text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'width:10%; text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [
                             'class' => '\kartik\grid\ActionColumn',
                             'headerOptions' => ['style' => 'width:10%; text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'deleteOptions' => ['title' => 'Hapus Data', 'class' => 'btn btn-sm btn-outline-danger'],
-                            'viewOptions' => ['title' => 'Hapus Data', 'class' => 'btn btn-sm btn-outline-primary'],
-                            'updateOptions' => ['title' => 'Hapus Data', 'class' => 'btn btn-sm btn-outline-success'],
                             'contentOptions' => ['style' => ' text-align: center !important;background-image: url("img/background2.png")'],
                             'urlCreator' => function ($action, JadwalRapat $model, $key, $index, $column) {
                                 return Url::toRoute([$action, 'id' => $model->id]);
-                            }
+                            },
+
+                            'buttons' => [
+                                'view' => function ($url, $model, $key) {
+                                    $id = Yii::$app->user->id;
+                                    $role = Yii::$app->manajemen->getPenugasan();
+                                    if ($id == $model->created_by || $role == 'subbag_umum') {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-eye"></i> ',
+                                            Url::toRoute(['jadwal-rapat/view', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-success ',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => Yii::t('yii2-ajaxcrud', 'View'),
+                                            ]
+                                        );
+                                    } else {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-eye"></i> ',
+                                            Url::toRoute(['jadwal-rapat/view', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-success  disabled',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => Yii::t('yii2-ajaxcrud', 'View'),
+                                            ]
+                                        );
+                                    }
+                                },
+
+                                'update' => function ($url, $model, $key) {
+                                    $id = Yii::$app->user->id;
+                                    $role = Yii::$app->manajemen->getPenugasan();
+                                    if ($id == $model->created_by || $role == 'subbag_umum') {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-pen"></i> ',
+                                            Url::toRoute(['jadwal-rapat/update', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-primary ',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => Yii::t('yii2-ajaxcrud', 'Update'),
+                                            ]
+                                        );
+                                    } else {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-pen"></i> ',
+                                            Url::toRoute(['jadwal-rapat/update', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-primary  disabled',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => Yii::t('yii2-ajaxcrud', 'Update'),
+                                            ]
+                                        );
+                                    }
+                                },
+
+                                'delete' => function ($url, $model, $key) {
+                                    $id = Yii::$app->user->id;
+                                    $role = Yii::$app->manajemen->getPenugasan();
+                                    if ($id == $model->created_by || $role == 'subbag_umum') {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-trash"></i> ',
+                                            Url::toRoute(['jadwal-rapat/delete', 'id' => $model->id]),
+                                            [
+                                                'role' => 'modal-remote', 'title' => Yii::t('yii2-ajaxcrud', 'Delete'), 'class' => 'btn btn-sm btn-outline-danger',
+                                                'data-confirm' => false,
+                                                'data-method' => false, // for overide yii data api
+                                                'data-request-method' => 'post',
+                                                'data-toggle' => 'tooltip',
+                                                'data-confirm-title' => Yii::t('yii2-ajaxcrud', 'Delete'),
+                                                'data-confirm-message' => Yii::t('yii2-ajaxcrud', 'Delete Confirm')
+                                            ]
+                                        );
+                                    } else {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-trash"></i> ',
+                                            Url::toRoute(['jadwal-rapat/delete', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-danger  disabled',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => Yii::t('yii2-ajaxcrud', 'Delete'),
+                                            ]
+                                        );
+                                    }
+                                },
+
+                            ],
+
                         ],
 
                     ],

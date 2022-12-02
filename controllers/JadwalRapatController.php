@@ -137,8 +137,6 @@ class JadwalRapatController extends Controller
     public function actionCreate()
     {
         $request = Yii::$app->request;
-        $model_catatan = new \yii\base\DynamicModel(['catatan']);
-        $model_catatan->addRule(['catatan'], 'safe');
         $model_makanan = new \yii\base\DynamicModel(['makanan', 'harga']);
         $model_makanan->addRule(['makanan'], 'safe');
         $model_makanan->addRule(['harga'], 'integer');
@@ -155,18 +153,15 @@ class JadwalRapatController extends Controller
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
-                        'model_catatan' => $model_catatan
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button("Submit", ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
-            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post()) && $model_catatan->load($request->post())) {
+            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post())) {
 
                 $model->waktu_mulai = strtotime($model->waktu_mulai);
                 $model->waktu_selesai = strtotime($model->waktu_selesai);
                 $model->status = 1;
-                $catatan = implode(", ", $model_catatan->catatan);
-                $model->catatan = str_replace(', DLL', '', $catatan);
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
                 $model->id_tempat = $tempat->id;
                 if ($model->save()) {
@@ -201,7 +196,6 @@ class JadwalRapatController extends Controller
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
-                        'model_catatan' => $model_catatan
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button("Submit", ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -219,19 +213,61 @@ class JadwalRapatController extends Controller
      */
     public function actionUpdate($id)
     {
+        $request = Yii::$app->request;
         $model = $this->findModel($id);
-        $model->waktu_mulai = date('d/m/Y H:i:s', $model->waktu_mulai);
-        $model->waktu_selesai = date('d/m/Y H:i:s', $model->waktu_selesai);
+        $model->waktu_mulai = date('d-m-Y H:i', $model->waktu_mulai);
+        $model->waktu_selesai = date('d-m-Y H:i', $model->waktu_selesai);
         $tempat_rapat = JadwalRapatTempat::findOne(['id' => $model->id_tempat]);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
+        if ($request->isAjax) {
+            /*
+            *   Process for ajax request
+            */
+            Yii::$app->response->format = Response::FORMAT_JSON;
+            if ($request->isGet) {
+                return [
+                    'title' => Yii::t('yii2-ajaxcrud', 'Update') . " AgendaKegiatan #" . $id,
+                    'content' => $this->renderAjax('update', [
+                        'model' => $model,
+                        'tempat_rapat' => $tempat_rapat
+                    ]),
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
+                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
+                ];
+            } else if ($model->load($request->post()) && $model->save()) {
+                return [
+                    'forceReload' => '#crud-datatable-pjax',
+                    'title' => "AgendaKegiatan #" . $id,
+                    'content' => $this->renderAjax('view', [
+                        'model' => $model,
+                        'tempat_rapat' => $tempat_rapat
+                    ]),
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
+                        Html::a(Yii::t('yii2-ajaxcrud', 'Update'), ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+                ];
+            } else {
+                return [
+                    'title' => Yii::t('yii2-ajaxcrud', 'Update') . " AgendaKegiatan #" . $id,
+                    'content' => $this->renderAjax('update', [
+                        'model' => $model,
+                        'tempat_rapat' => $tempat_rapat
+                    ]),
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
+                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
+                ];
+            }
+        } else {
+            /*
+            *   Process for non-ajax request
+            */
+            if ($model->load($request->post()) && $model->save()) {
+                return $this->redirect(['view', 'id' => $model->id]);
+            } else {
+                return $this->render('update', [
+                    'model' => $model,
+                    'tempat_rapat' => $tempat_rapat
+                ]);
+            }
         }
-
-        return $this->render('update', [
-            'model' => $model,
-            'tempat_rapat' => $tempat_rapat
-        ]);
     }
 
     /**

@@ -78,26 +78,26 @@ use yii\helpers\Url;
     <div id="field_makanan">
 
     </div>
+    
+    <hr>
+    <?php echo '<label class="control-label">Catatan</label>';?>
 
-    <?= $form->field($model_catatan, 'catatan')->widget(Select2::classname(), [
-        'data' => [
-            'Membutuhkan Infocus' => 'Membutuhkan Infocus',
-            'Membutuhkan Operator' => 'Membutuhkan Operator',
-            'Membutuhkan WebCam' => 'Membutuhkan WebCam',
-            'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
-            'DLL' => 'DLL'
-        ],
-        'theme' => Select2::THEME_KRAJEE,
-        'options' => [
-            'placeholder' => 'Pilih Catatan...',
-            'id' => 'catatan',
-            'multiple' => true
-        ],
-        'pluginOptions' => [
-            'tags' => true,
-            'tokenSeparators' => [',', ' '],
-        ],
-    ]) ?>
+    <?= Select2::widget([
+    'name' => 'state_10',
+    'data' => [
+        'Membutuhkan Infocus' => 'Membutuhkan Infocus',
+        'Membutuhkan Operator' => 'Membutuhkan Operator',
+        'Membutuhkan WebCam' => 'Membutuhkan WebCam',
+        'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
+    ],
+    'options' => [
+        'placeholder' => 'Pilih Catatan...',
+        'id' => 'catatans'
+
+    ],
+    ])?>
+
+    <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat'])->label('Hasil Pilihan'); ?>
 
     <div id="in_catatan">
 
@@ -108,11 +108,11 @@ use yii\helpers\Url;
     <?php ActiveForm::end(); ?>
     <?php Pjax::end() ?>
 
+    
 </div>
 
-
 <?php
-$field_catatan =  $form->field($model_catatan, 'catatan[]')->textarea(['placeholder' => 'Silakan Isi Catatan Lainnya...', 'rows' => 3, 'id' => 'form_catat'])->label(false);
+
 // $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
 $field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
 $field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="number" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">';
@@ -129,8 +129,8 @@ $field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-p
 //     ],
 // ]);
 
-$field = trim(preg_replace('/\s\s+/', ' ', $field_catatan));
-$fields = str_replace(array("\r\n", "\r", "\n"), "", $field);
+// $field = trim(preg_replace('/\s\s+/', ' ', $field_catatan));
+// $fields = str_replace(array("\r\n", "\r", "\n"), "", $field);
 // $fieldharg= trim(preg_replace('/\s\s+/', ' ', $fieldha));
 // $fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
 $waktu = Url::toRoute(['jadwal-rapat/check-time']);
@@ -232,14 +232,14 @@ $script = <<< JS
         checkSelect()
     })
 
-    $('#catatan').change(function(){
+    $('#catatans').change(function(){
         var value = $(this).val()
-        var f = '{$fields}'
-        if(value.includes('DLL')){
-            $('#form_catat').remove();
-            $('#in_catatan').append(f);
+        console.log(value)
+        if( $('#form_catat').html() != ""){
+            $('#form_catat').append(', ' + value)
         }else{
-            $('#form_catat').remove();
+            $('#form_catat').append(value)
+
         }
     })
 

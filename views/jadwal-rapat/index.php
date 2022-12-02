@@ -1,6 +1,7 @@
 <?php
 
 use app\models\JadwalRapat;
+use app\models\JadwalRapatFile;
 use app\models\JadwalRapatTempat;
 use app\models\Pegawai;
 use app\models\User;
@@ -167,6 +168,31 @@ Modal::end();
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
+
+                        [
+                            'header' => 'Nama File',
+                            'headerOptions' => ['style' => 'width:10%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'format' => 'raw',
+                            'attribute' => 'File',
+                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'value' => function ($model) {
+                                $file_ = '';
+                                $file = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $model->id])->all();
+                                if ($file) {
+                                    foreach ($file as $file) {
+                                        $file_ .= Html::a(
+                                            $file->nama_file_asli,
+                                            ['todo-list/download',  'id' => $model->id],
+                                            ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
+                                        ) . "<br>";
+                                    }
+                                    return $file_;
+                                } else {
+                                    return 'Tidak Ada File';
+                                }
+                            },
+                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
                         [
                             'header' => 'status',
                             'format' => 'raw',
@@ -225,7 +251,7 @@ Modal::end();
                             'urlCreator' => function ($action, JadwalRapat $model, $key, $index, $column) {
                                 return Url::toRoute([$action, 'id' => $model->id]);
                             },
-
+                            'template' => '{view} {update} {delete} {file}',
                             'buttons' => [
                                 'view' => function ($url, $model, $key) {
                                     $id = Yii::$app->user->id;
@@ -280,6 +306,25 @@ Modal::end();
                                                 'data-toggle' => 'tooltip',
                                                 'data-confirm-title' => Yii::t('yii2-ajaxcrud', 'Delete'),
                                                 'data-confirm-message' => Yii::t('yii2-ajaxcrud', 'Delete Confirm')
+                                            ]
+                                        );
+                                    } else {
+                                        return '';
+                                    }
+                                },
+
+                                'file' => function ($url, $model, $key) {
+                                    $id = Yii::$app->user->id;
+                                    $role = Yii::$app->manajemen->getPenugasan();
+                                    if ($id == $model->created_by || $role == 'subbag_umum') {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-file"></i> ',
+                                            Url::toRoute(['jadwal-rapat/upload-file', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-warning ',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => Yii::t('yii2-ajaxcrud', 'Update'),
                                             ]
                                         );
                                     } else {

@@ -12,11 +12,11 @@ $this->params['breadcrumbs'][] = 'Update';
 ?>
 <div class="jadwal-rapat-update">
 
-    <h1><?= Html::encode($this->title) ?></h1>
 
     <?= $this->render('_form', [
         'model' => $model,
-        'tempat_rapat' => $tempat_rapat
+        'tempat_rapat' => $tempat_rapat,
+        'model_makanan' => $model_makanan,
     ]) ?>
 
 </div>

@@ -1,5 +1,6 @@
 <?php
 
+use app\models\JadwalRapatKonsumsi;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use kartik\widgets\DateTimePicker;
@@ -44,6 +45,23 @@ use yii\helpers\Url;
         </div>
     </div>
 
+
+    <?php if (!$model->isNewRecord) {
+        $model_makan = JadwalRapatKonsumsi::find()->where(['id_rapat' => $model->id])->all();
+        $arrMakanan = [];
+        foreach ($model_makan as $mod) {
+            $temp = [];
+            $temp['makanan'] = $mod->nama_makanan;
+            $temp['harga'] = $mod->harga_satuan;
+            array_push($arrMakanan, $temp);
+        }
+        $arrMakananJson = json_encode($arrMakanan);
+    } else {
+        $arrMakanan = [];
+        $arrMakananJson = json_encode($arrMakanan);
+    }
+    ?>
+
     <div class="row">
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_mulai')->widget(DateTimePicker::classname(), [
@@ -78,24 +96,24 @@ use yii\helpers\Url;
     <div id="field_makanan">
 
     </div>
-    
+
     <hr>
-    <?php echo '<label class="control-label">Catatan</label>';?>
+    <?php echo '<label class="control-label">Catatan</label>'; ?>
 
     <?= Select2::widget([
-    'name' => 'state_10',
-    'data' => [
-        'Membutuhkan Infocus' => 'Membutuhkan Infocus',
-        'Membutuhkan Operator' => 'Membutuhkan Operator',
-        'Membutuhkan WebCam' => 'Membutuhkan WebCam',
-        'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
-    ],
-    'options' => [
-        'placeholder' => 'Pilih Catatan...',
-        'id' => 'catatans'
+        'name' => 'state_10',
+        'data' => [
+            'Membutuhkan Infocus' => 'Membutuhkan Infocus',
+            'Membutuhkan Operator' => 'Membutuhkan Operator',
+            'Membutuhkan WebCam' => 'Membutuhkan WebCam',
+            'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
+        ],
+        'options' => [
+            'placeholder' => 'Pilih Catatan...',
+            'id' => 'catatans'
 
-    ],
-    ])?>
+        ],
+    ]) ?>
 
     <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat'])->label('Hasil Pilihan'); ?>
 
@@ -108,7 +126,7 @@ use yii\helpers\Url;
     <?php ActiveForm::end(); ?>
     <?php Pjax::end() ?>
 
-    
+
 </div>
 
 <?php
@@ -135,9 +153,11 @@ $field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-p
 // $fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
 $waktu = Url::toRoute(['jadwal-rapat/check-time']);
 
+
 $script = <<< JS
     var form = 0;
-
+    var makananModel = {$arrMakananJson} 
+    console.log(makananModel)
     $('#tambah_form').click((event) => {
         event.preventDefault();
         
@@ -145,6 +165,7 @@ $script = <<< JS
 
     })
 
+    
     function nomorMakananReset(){
         var nomor = 1;
         $('.nomor_makanan').each(function() {
@@ -153,6 +174,8 @@ $script = <<< JS
             nomor++;
         })
     }
+
+    
 
     function addMakanan(){
         form++;
@@ -166,8 +189,30 @@ $script = <<< JS
 
         $('#field_makanan').append(f);
         nomorMakananReset();
+
         // removeLastMakanan()
     }
+    
+    ans = Array.isArray(makananModel)
+    if(!ans){
+        addMakanan()
+    }else{
+    for (let makans in makananModel) {
+        form++;
+        var f = '<div class="row" id="form_'+form+'">' +    
+                '<div class="col-12"><hr></div>' +
+                '<div class="col-12"><label class="control-label">Makanan - <span class="nomor_makanan"></span></label></div>' +
+                '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan_'+form+'" class="form-control model-makanan" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>' + 
+                '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="text" id="dynamicmodel-harga_'+form+'" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">' 
+                + '<a data-value='+form+' href="javascript:void(0)" class="btn btn-danger delete_form"><i class="fas fa-trash"></i></a></div></div></div>' +
+                '</div>';
+            $('#field_makanan').append(f);
+            $('#dynamicmodel-makanan_' + form).val((makananModel[makans].makanan))
+            $('#dynamicmodel-harga_' + form).val((addCommas(makananModel[makans].harga)))
+        }
+    }
+
+
 
     $(document).on('click', '.delete_form', function(){ 
         $('#form_' + $(this).data('value')).remove();
@@ -182,9 +227,9 @@ $script = <<< JS
         var value = $(this).val()
         var idNumber = id.split("_")[1]
         if(value == "Nasi Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val("3,000")
+            $('#dynamicmodel-harga_' + idNumber).val(addCommas(45000))
         }else if(value == "Kue Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val("40,000")
+            $('#dynamicmodel-harga_' + idNumber).val(addCommas(35000))
         }else{
             $('#dynamicmodel-harga_' + idNumber).val('')
         }
@@ -220,6 +265,19 @@ $script = <<< JS
                 })
         }
     }
+    
+    function addCommas(nStr){
+        nStr += '';
+        x = nStr.split('.');
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while (rgx.test(x1)) {
+            x1 = x1.replace(rgx, '$1' + ',' + '$2');
+        }
+        return x1 + x2
+    }
+
     $('#tempat').change(function(){
         checkSelect()
     })

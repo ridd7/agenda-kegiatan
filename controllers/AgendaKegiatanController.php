@@ -65,7 +65,7 @@ class AgendaKegiatanController extends Controller
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
             return [
-                'title' => "AgendaKegiatan #" . $id,
+                'title' => "Agenda Kegiatan #" . $id,
                 'content' => $this->renderAjax('view', [
                     'model' => $this->findModel($id),
                 ]),

@@ -21,6 +21,28 @@ use yii\web\View;
 
     <?= $form->field($model, 'nama_rapat')->textarea(['rows' => 1, 'readonly' => true]) ?>
 
+    <div class='row'>
+        <div class="col-md-9 col-12">
+            <?= $form->field($tempat_rapat, 'nama_tempat')->widget(Select2::classname(), [
+                'name' => 'nama_tempat',
+                'data' => ArrayHelper::map(
+                    JadwalRapatTempat::find()->all(),
+                    'nama_tempat',
+                    function ($model) {
+                        return $model['nama_tempat'];
+                    }
+                ),
+                'options' => ['placeholder' => 'Pilih Ruangan Rapat', 'id' => 'tempat'],
+
+            ])
+            ?>
+        </div>
+
+        <div class="col-md-3 col-12">
+            <?= $form->field($model2, 'jumlah_peserta')->textInput() ?>
+        </div>
+    </div>
+
     <div class="row">
         <div class="col-md-6">
             <?= $form->field($model2, 'waktu_mulai')->widget(DateTimePicker::classname(), [
@@ -47,28 +69,6 @@ use yii\web\View;
 
     </div>
 
-    <div class='row'>
-        <div class="col-md-9 col-12">
-            <?= $form->field($tempat_rapat, 'nama_tempat')->widget(Select2::classname(), [
-                'name' => 'nama_tempat',
-                'data' => ArrayHelper::map(
-                    JadwalRapatTempat::find()->all(),
-                    'nama_tempat',
-                    function ($model) {
-                        return $model['nama_tempat'];
-                    }
-                ),
-                'options' => ['placeholder' => 'Pilih Ruangan Rapat', 'id' => 'tempat'],
-
-            ])
-            ?>
-        </div>
-
-        <div class="col-md-3 col-12">
-            <?= $form->field($model2, 'jumlah_peserta')->textInput() ?>
-        </div>
-    </div>
-
     <?= Html::submitButton('Tambah Makanan', ['id' => 'tambah_form', 'class' => 'btn btn-success']) ?>
 
     <div id="field_makanan">
@@ -76,25 +76,24 @@ use yii\web\View;
 
     </div>
 
-    <?= $form->field($model_catatan, 'catatan')->widget(Select2::classname(), [
+    <hr>
+    <?php echo '<label class="control-label">Catatan</label>'; ?>
+    <?= Select2::widget([
+        'name' => 'state_10',
         'data' => [
             'Membutuhkan Infocus' => 'Membutuhkan Infocus',
             'Membutuhkan Operator' => 'Membutuhkan Operator',
             'Membutuhkan WebCam' => 'Membutuhkan WebCam',
             'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
-            'DLL' => 'DLL'
         ],
-        'theme' => Select2::THEME_KRAJEE,
         'options' => [
             'placeholder' => 'Pilih Catatan...',
-            'id' => 'catatan',
-            'multiple' => true
-        ],
-        'pluginOptions' => [
-            'tags' => true,
-            'tokenSeparators' => [',', ' '],
+            'id' => 'catatans'
+
         ],
     ]) ?>
+
+    <?= $form->field($model2, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat'])->label('Hasil Pilihan'); ?>
 
     <div id="in_catatan">
 
@@ -177,9 +176,9 @@ $script = <<< JS
         var value = $(this).val()
         var idNumber = id.split("_")[1]
         if(value == "Nasi Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val("3,000")
+            $('#dynamicmodel-harga_' + idNumber).val(addCommas(45000))
         }else if(value == "Kue Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val("40,000")
+            $('#dynamicmodel-harga_' + idNumber).val(addCommas(50000))
         }else{
             $('#dynamicmodel-harga_' + idNumber).val('')
         }
@@ -239,6 +238,29 @@ $script = <<< JS
             $('#in_catatan').append(f);
         }else{
             $('#form_catat').remove();
+        }
+    })
+
+    function addCommas(nStr){
+        nStr += '';
+        x = nStr.split('.');
+        x1 = x[0];
+        x2 = x.length > 1 ? '.' + x[1] : '';
+        var rgx = /(\d+)(\d{3})/;
+        while (rgx.test(x1)) {
+            x1 = x1.replace(rgx, '$1' + ',' + '$2');
+        }
+        return x1 + x2
+    }
+
+    $('#catatans').change(function(){
+        var value = $(this).val()
+        console.log(value)
+        if( $('#form_catat').html() != ""){
+            $('#form_catat').append(', ' + value)
+        }else{
+            $('#form_catat').append(value)
+
         }
     })
 

@@ -2,6 +2,7 @@
 
 use app\models\JadwalRapatTempat;
 use kartik\widgets\DateTimePicker;
+use kartik\widgets\FileInput;
 use kartik\widgets\Select2;
 use yii\helpers\Html;
 use yii\bootstrap4\ActiveForm;
@@ -99,6 +100,28 @@ use yii\web\View;
 
 
     </div>
+
+    <?php echo '<label class="control-label">Upload File</label>';
+    echo FileInput::widget([
+    'model' => $file_rapat,
+    'attribute' => 'nama_file_asli[]',
+    'name' => 'nama_file_asli[]',
+    'options' => ['multiple' => true],
+    'pluginOptions' => [
+    'deleteUrl' => '?r=jadwal-rapat/hapus-berkas-ajax',
+    'showCancel' => false,
+    'maxFileCount' => 10,
+    'initialPreviewAsData' => true,
+    'overwriteInitial' => false,
+    'showUpload' => false,
+    'showRemove' => true,
+    'browseLabel' => 'Cari File',
+    'dropZoneTitle' => 'Search or Drops File Here'
+]
+    
+
+]);
+?>
 
     <?php ActiveForm::end(); ?>
 

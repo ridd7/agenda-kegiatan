@@ -16,7 +16,7 @@ $this->params['breadcrumbs'][] = $this->title;
         'model' => $model,
         'tempat_rapat' => $tempat_rapat,
         'model_makanan' => $model_makanan,
-        'arrMakananJson' => $arrMakananJson
+        'file_rapat' => $file_rapat,
     ]) ?>
 
 </div>

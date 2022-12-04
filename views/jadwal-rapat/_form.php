@@ -1,5 +1,6 @@
 <?php
 
+use app\models\JadwalRapatFile;
 use app\models\JadwalRapatKonsumsi;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
@@ -121,6 +122,49 @@ use yii\helpers\Url;
 
 
     </div>
+
+    <?php if (!$model->isNewRecord) {
+        $file = [];
+        $jsonfile = [];
+
+        if (isset($file_rapat)) {
+            if (!empty($file_rapat)) {
+                foreach ($file_rapat as $file_rapats) {
+                    $file[] = $file_rapats->nama_file ? Url::base(TRUE) . '/uploads/' . $file_rapats->nama_file : [];
+                    // $proposal_dasar[] = (Yii::$app->storageUsulan->has($proposal_usulan->nama_file)) ? Url::base().'/data/usulan/'.$proposal_usulan->nama_file : $proposal_usulan->nama_file_asli;
+                    $jsonfile[] = [
+                        'filetype' => $file_rapats->mime_type, 'type' => ($file_rapats->mime_type == 'application/pdf') ? 'pdf' : (($file_rapats->mime_type == 'video/mp4' || $file_rapats->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' => $file_rapats->nama_file_asli, 'key' => $file_rapats->mime_type,
+                    ];
+                }
+            }
+        }
+    }
+    ?>
+
+    <?php echo '<label class="control-label">Upload File</label>';
+    echo FileInput::widget([
+    'model' => $file_rapat,
+    'attribute' => 'nama_file_asli[]',
+    'name' => 'nama_file_asli[]',
+    'options' => ['multiple' => true],
+    'pluginOptions' => [
+            'deleteUrl' => '?r=jadwal-rapat/hapus-berkas-ajax',
+    'initialPreview' => (!$model->isNewRecord? $file: []),
+    'initialPreviewConfig' => (!$model->isNewRecord? $jsonfile: []),
+    'showCancel' => false,
+    'maxFileCount' => 10,
+    'initialPreviewAsData' => true,
+    'overwriteInitial' => false,
+    'showUpload' => false,
+    'showRemove' => true,
+    'browseLabel' => 'Cari File',
+    'dropZoneTitle' => 'Search or Drops File Here'
+]
+    
+
+]);
+?>
+
 
 
     <?php ActiveForm::end(); ?>

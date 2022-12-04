@@ -2,18 +2,23 @@
 
 namespace app\controllers;
 
+use yii\web\UploadedFile;
 use app\models\AgendaDisposisi;
+use app\models\AgendaFile;
 use Yii;
 use app\models\AgendaKegiatan;
 use app\models\AgendaKegiatanSearch;
 use app\models\JadwalRapat;
+use app\models\JadwalRapatFile;
 use app\models\JadwalRapatKonsumsi;
 use app\models\JadwalRapatTempat;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
 use \yii\web\Response;
 use yii\helpers\Html;
+use yii\helpers\Json;
 
 /**
  * AgendaKegiatanController implements the CRUD actions for AgendaKegiatan model.
@@ -114,6 +119,7 @@ class AgendaKegiatanController extends Controller
         $model_makanan->addRule(['makanan'], 'safe');
         $model_makanan->addRule(['harga'], 'integer');
         $tempat_rapat = new JadwalRapatTempat();
+        $file_rapat = new JadwalRapatFile();
 
         if ($request->isAjax) {
             /*
@@ -128,18 +134,17 @@ class AgendaKegiatanController extends Controller
                         'model2' => $model2,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
-                        'model_catatan' => $model_catatan
+                        'model_catatan' => $model_catatan,
+                        'file_rapat' => $file_rapat,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
-            } else if ($model->load($request->post()) && $model2->load($request->post()) && $tempat_rapat->load($request->post()) && $model_makanan->load($request->post()) && $model_catatan->load($request->post())) {
+            } else if ($model->load($request->post()) && $model2->load($request->post()) && $tempat_rapat->load($request->post()) && $model_makanan->load($request->post()) && $file_rapat->load($request->post())) {
                 $model2->nama_rapat = $model->nama_rapat;
                 $model2->waktu_mulai = strtotime($model2->waktu_mulai);
                 $model2->waktu_selesai = strtotime($model2->waktu_selesai);
                 $model2->status = 1;
-                $catatan = implode(", ", $model_catatan->catatan);
-                $model->catatan = str_replace(', DLL', '', $catatan);
                 $model2->id_kegiatan = $model->id;
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
                 $model2->id_tempat = $tempat->id;
@@ -160,6 +165,19 @@ class AgendaKegiatanController extends Controller
                         $model_makanans->harga_satuan = $model_makanan->harga;
                         $model_makanans->save();
                     }
+                    if($file_rapat){
+                        $file = UploadedFile::getInstances($file_rapat, 'nama_file_asli');
+                        foreach ($file as $files) {
+                        $model_files = new JadwalRapatFile();
+                        $eks = $files->extension;
+                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                        $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                        $model_files->nama_file = $nama_file_asli . '.' . $eks;
+                        $model_files->jadwal_rapat_id = $model->id;
+                        $model_files->mime_type = $files->type;
+                        $model_files->nama_file_asli = $files->name;
+                        $model_files->save();
+                    }
                 }
                 return [
                     'forceReload' => '#crud-datatable-pjax',
@@ -167,13 +185,16 @@ class AgendaKegiatanController extends Controller
                     'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
                 ];
+                }
+
             } else {
                 return [
                     'title' => 'Gunakan Ruang Rapat',
                     'content' => $this->renderAjax('change', [
                         'model' => $model,
                         'model2' => $model2,
-                        'model_catatan' => $model_catatan
+                        'model_catatan' => $model_catatan,
+                        'file_rapat' => $file_rapat,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
@@ -203,6 +224,7 @@ class AgendaKegiatanController extends Controller
         $model2 = new \yii\base\DynamicModel(['disposisi', 'tgl_kegiatan']);
         $model2->addRule(['disposisi', 'tgl_kegiatan'], 'safe');
         $model2->addRule(['tgl_kegiatan'], 'required');
+        $file_agenda = new AgendaFile();
 
 
         if ($request->isAjax) {
@@ -215,13 +237,14 @@ class AgendaKegiatanController extends Controller
                     'title' => Yii::t('yii2-ajaxcrud', 'Create New') . " Agenda Kegiatan",
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
-                        'model2' => $model2
+                        'model2' => $model2,
+                        'file_agenda' => $file_agenda
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Create'), ['class' => 'btn btn-primary', 'type' => "submit"])
 
                 ];
-            } else if ($model->load($request->post()) && $model2->load($request->post())) {
+            } else if ($model->load($request->post()) && $model2->load($request->post()) && $file_agenda->load($request->post())) {
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
                 if ($model->save()) {
                     $agenda_id = $model->id;
@@ -232,22 +255,35 @@ class AgendaKegiatanController extends Controller
                             $model_disposisi->id_disposisi = $disposisi;
                             $model_disposisi->save();
                         }
-                        return [
-                            'forceReload' => '#crud-datatable-pjax',
-                            'title' => Yii::t('yii2-ajaxcrud', 'Create New') . " Agenda Kegiatan",
-                            'content' => '<span class="text-success">' . Yii::t('yii2-ajaxcrud', 'Create') . ' AgendaKegiatan ' . Yii::t('yii2-ajaxcrud', 'Success') . '</span>',
-                            'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                                Html::a(Yii::t('yii2-ajaxcrud', 'Create More'), ['create'], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
-
-                        ];
+                    }
+                    if($file_agenda){
+                        $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
+                        $eks = $file->extension;
+                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                        $file->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                        $file_agenda->nama_file = $nama_file_asli . '.' . $eks;
+                        $file_agenda->id_kegiatan = $agenda_id;
+                        $file_agenda->mime_type = $file->type;
+                        $file_agenda->nama_file_asli = $file->name;
+                        $file_agenda->save();
+    
                     }
                 }
+                return [
+                    'forceReload' => '#crud-datatable-pjax',
+                    'title' => Yii::t('yii2-ajaxcrud', 'Create New') . " Agenda Kegiatan",
+                    'content' => '<span class="text-success">' . Yii::t('yii2-ajaxcrud', 'Create') . ' AgendaKegiatan ' . Yii::t('yii2-ajaxcrud', 'Success') . '</span>',
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
+                        Html::a(Yii::t('yii2-ajaxcrud', 'Create More'), ['create'], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+
+                ];
             } else {
                 return [
                     'title' => Yii::t('yii2-ajaxcrud', 'Create New') . " Agenda Kegiatan",
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
-                        'model2' => $model2
+                        'model2' => $model2,
+                        'file_agenda' => $file_agenda
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -279,6 +315,16 @@ class AgendaKegiatanController extends Controller
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        $model2 = new \yii\base\DynamicModel(['disposisi', 'tgl_kegiatan']);
+        $model2->addRule(['disposisi', 'tgl_kegiatan'], 'safe');
+        $model2->addRule(['tgl_kegiatan'], 'required');
+        $model2->tgl_kegiatan = date('d-m-Y H:i', $model->tgl_kegiatan);
+        $model_disposisi = AgendaDisposisi::find()->andWhere(['id_agenda' => $model->id])->asArray()->all();
+        $model2->disposisi = ArrayHelper::getColumn($model_disposisi,'id_disposisi');
+        $file_agenda = AgendaFile::findOne(['id_kegiatan' => $model->id]);
+        if(!$file_agenda){
+            $file_agenda = new AgendaFile();
+        }
 
         if ($request->isAjax) {
             /*
@@ -290,25 +336,41 @@ class AgendaKegiatanController extends Controller
                     'title' => Yii::t('yii2-ajaxcrud', 'Update') . " AgendaKegiatan #" . $id,
                     'content' => $this->renderAjax('update', [
                         'model' => $model,
+                        'model2' => $model2,
+                        'file_agenda' => $file_agenda
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
-            } else if ($model->load($request->post()) && $model->save()) {
+            } else if ($model->load($request->post()) && $model2->load($request->post())) {
+                $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
+                if($model->save()){
+                    $agenda_id = $model->id;
+                    AgendaDisposisi::deleteAll(['id_agenda' => $agenda_id]);
+                    if (is_array($model2->disposisi)) {
+                        foreach ($model2->disposisi as $disposisi) {
+                            $model_disposisi = new AgendaDisposisi();
+                            $model_disposisi->id_agenda = $agenda_id;
+                            $model_disposisi->id_disposisi = $disposisi;
+                            $model_disposisi->save();
+                        }
+                    }
+
+                }
+
                 return [
                     'forceReload' => '#crud-datatable-pjax',
-                    'title' => "AgendaKegiatan #" . $id,
-                    'content' => $this->renderAjax('view', [
-                        'model' => $model,
-                    ]),
-                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::a(Yii::t('yii2-ajaxcrud', 'Update'), ['update', 'id' => $id], ['class' => 'btn btn-primary', 'role' => 'modal-remote'])
+                    'title' => "Data",
+                    'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
                 ];
             } else {
                 return [
                     'title' => Yii::t('yii2-ajaxcrud', 'Update') . " AgendaKegiatan #" . $id,
                     'content' => $this->renderAjax('update', [
                         'model' => $model,
+                        'model2' => $model2,
+                        'file_agenda' => $file_agenda
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -323,6 +385,8 @@ class AgendaKegiatanController extends Controller
             } else {
                 return $this->render('update', [
                     'model' => $model,
+                    'model2' => $model2,
+                    'file_agenda' => $file_agenda
                 ]);
             }
         }
@@ -382,6 +446,8 @@ class AgendaKegiatanController extends Controller
             */
             return $this->redirect(['index']);
         }
+
+
     }
 
     /**
@@ -397,6 +463,22 @@ class AgendaKegiatanController extends Controller
             return $model;
         } else {
             throw new NotFoundHttpException('The requested page does not exist.');
+        }
+    }
+
+    public function actionHapusBerkasAjax()
+    {
+        if (isset($_POST['key'])) {
+            $id = $_POST['key'];
+            if ($id != null) {
+                $file = AgendaFile::findOne(['id' => $id]);
+                if ($file) {
+                    $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+                    unlink($path);
+                    $file->delete();
+                }
+                return Json::encode(['message' => 'Berkas berhasil dihapus.']);
+            }
         }
     }
 }

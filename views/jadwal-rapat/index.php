@@ -142,16 +142,7 @@ Modal::end();
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
-                        [
-                            'header' => 'Jumlah Peserta',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'attribute' => 'jumlah_peserta',
-                            'value' => function ($model) {
-                                return $model->jumlah_peserta . " Orang";
-                            },
-                            'contentOptions' => ['style' => 'width:10%; text-align: center !important;background-image: url("img/background2.png")'],
-                        ],
+
                         [
                             'header' => 'Lokasi Rapat',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
@@ -169,30 +160,7 @@ Modal::end();
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
-                        [
-                            'header' => 'Nama File',
-                            'headerOptions' => ['style' => 'width:10%;text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'format' => 'raw',
-                            'attribute' => 'File',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'value' => function ($model) {
-                                $file_ = '';
-                                $file = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $model->id])->all();
-                                if ($file) {
-                                    foreach ($file as $file) {
-                                        $file_ .= Html::a(
-                                            $file->nama_file_asli,
-                                            ['todo-list/download',  'id' => $model->id],
-                                            ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
-                                        ) . "<br>";
-                                    }
-                                    return $file_;
-                                } else {
-                                    return 'Tidak Ada File';
-                                }
-                            },
-                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-                        ],
+
                         [
                             'header' => 'status',
                             'format' => 'raw',

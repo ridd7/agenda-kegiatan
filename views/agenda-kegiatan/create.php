@@ -10,6 +10,8 @@ use yii\helpers\Html;
 <div class="agenda-kegiatan-create">
     <?= $this->render('_form', [
         'model' => $model,
-        'model2' => $model2
+        'model2' => $model2,
+        'file_agenda' => $file_agenda
+
     ]) ?>
 </div>

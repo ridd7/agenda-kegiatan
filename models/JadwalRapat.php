@@ -97,7 +97,7 @@ class JadwalRapat extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getJadwalRapatKonsumsis()
+    public function getKonsumsi()
     {
         return $this->hasMany(JadwalRapatKonsumsi::class, ['id_rapat' => 'id']);
     }

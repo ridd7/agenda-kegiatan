@@ -22,13 +22,20 @@ use yii\helpers\Url;
     <?php if (is_array($model)) {
         $file = [];
         $json_file = [];
-        foreach ($model as $model) {
-            $json_file[] = [
-                'filetype' => $model->mime_type, 'type' => ($model->mime_type == 'application/pdf') ? 'pdf' : (($model->mime_type == 'video/mp4' ||  $model->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $model->nama_file, 'key' =>  $model->id,
-            ];
+
+        if (isset($model)) {
+            if (!empty($model)) {
+                foreach ($model as $model) {
+                    $file[] = ($model->nama_file ? Url::base(TRUE) . '/uploads/' . $model->nama_file : []);
+                    // $proposal_dasar[] = (Yii::$app->storageUsulan->has($proposal_usulan->nama_file)) ? Url::base().'/data/usulan/'.$proposal_usulan->nama_file : $proposal_usulan->nama_file_asli;
+                    $json_file[] = [
+                            'filetype' => $model->mime_type, 'type' => ($model->mime_type == 'application/pdf') ? 'pdf' : (($model->mime_type == 'video/mp4' ||  $model->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $model->nama_file, 'key' =>  $model->id,
+                        ];
+        
+                }
+            }
         }
     }
-
 
     ?>
 
@@ -37,11 +44,10 @@ use yii\helpers\Url;
         'multiple' => true,
     ],
     'pluginOptions' => [
-        'deleteUrl' => '?r=todo-list/hapus-berkas-ajax',
-        'initialPreview' => ($model->nama_file_asli ? Url::base(TRUE) . '/uploads/' . $model->nama_file_asli : []),
+        'deleteUrl' => '?r=jadwal-rapat/hapus-berkas-ajax',
+        'initialPreview' => (!$model->isNewRecord ? $file : []),
         'initialPreviewConfig' => (!$model->isNewRecord  ? $json_file : []),
         'showCancel' => false,
-        'overwriteInitial' => false,
         'maxFileCount' => 10,
         'initialPreviewAsData' => true,
         'overwriteInitial' => false,

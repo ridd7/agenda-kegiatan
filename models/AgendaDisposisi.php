@@ -82,7 +82,7 @@ class AgendaDisposisi extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getDisposisi()
+    public function getDisposisis()
     {
         return $this->hasOne(AgendaDataDisposisi::class, ['id' => 'id_disposisi']);
     }

@@ -1,7 +1,11 @@
 <?php
 
+use app\models\AgendaDataDisposisi;
 use app\models\AgendaDisposisi;
+use kartik\grid\GridView;
+use kartik\widgets\DateTimePicker;
 use mdm\admin\components\Helper;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\helpers\Url;
 
@@ -25,10 +29,22 @@ return [
     ],
     [
         'class' => '\kartik\grid\DataColumn',
+        'header' => 'Tanggal Kegiatan',
         'attribute' => 'tgl_kegiatan',
+        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filter' => DateTimePicker::widget([
+            'model' => $searchModel,
+            'attribute' => 'tgl_kegiatan',
+            'pluginOptions' => [
+                'format' => 'd-m-yyyy hh:ii',
+                'autoclose' => true,
+                'disabled' => true,
+
+            ]
+        ]),
         'enableSorting' => false,
         'value' => function ($model) {
-            return date('d/m/Y H:i:s', $model->tgl_kegiatan);
+            return date('l, d/m/Y H:i', $model->tgl_kegiatan);
         },
         'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
@@ -69,19 +85,25 @@ return [
 
     [
         'class' => '\kartik\grid\DataColumn',
-        'attribute' => 'Disposisi',
         'enableSorting' => false,
+        'attribute' => 'disposisi',
+        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filter' => ArrayHelper::map(AgendaDataDisposisi::find()->asArray()->all(), 'nama_disposisi', 'nama_disposisi'),
+        'filterType' => GridView::FILTER_SELECT2,
+        'filterWidgetOptions' => [
+            'options' => ['prompt' => ''],
+            'pluginOptions' => ['allowClear' => true],
+        ],
         'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
         'value' => function ($model) {
-            $disposisi_ = '';
             $disposisi = AgendaDisposisi::findAll(['id_agenda' =>  $model->id]);
             if ($disposisi) {
-                foreach ($disposisi as $disposisi) {
-                    $disposisi_ .= "- " . $disposisi->disposisi->nama_disposisi;
+                foreach ($model->disposisi as $disposisi) {
+                    $disposisi_[] = $disposisi->disposisis->nama_disposisi;
                 }
-                return $disposisi_;
+                return implode(', ', $disposisi_);
             } else {
                 return 'Tidak Ada Disposisi';
             }
@@ -126,10 +148,10 @@ return [
         'buttons' => [
             'change' => function ($url, $model, $key) {
                 return Html::a(
-                    '<i class="fas fa-eye"></i> ',
+                    '<i class="fas fa-paper-plane"></i> ',
                     Url::toRoute(['agenda-kegiatan/ubah', 'id' => $model->id]),
                     [
-                        'class' => ' btn btn-sm btn-outline-warning',
+                        'class' => ' btn btn-sm btn-outline-info',
                         'title' => "Gunakan Ruang Rapat",
                         'role' => 'modal-remote',
                         'data-toggle' => 'tooltip'

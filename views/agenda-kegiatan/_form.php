@@ -1,10 +1,12 @@
 <?php
 
 use kartik\widgets\DateTimePicker;
+use kartik\widgets\FileInput;
 use kartik\widgets\Select2;
 use yii\helpers\Html;
 use yii\bootstrap4\ActiveForm;
 use yii\helpers\ArrayHelper;
+use yii\helpers\Url;
 
 /* @var $this yii\web\View */
 /* @var $model app\models\AgendaKegiatan */
@@ -54,6 +56,34 @@ use yii\helpers\ArrayHelper;
     <?= $form->field($model, 'no_surat_bappeda')->textarea(['rows' => 1]) ?>
 
     <?= $form->field($model, 'catatan')->textarea(['rows' => 1]) ?>
+
+    <?php if (!$model->isNewRecord ) {
+                $file = [];
+                $json_file = [];
+                $json_file[] = [
+                    'filetype' => $file_agenda->mime_type, 'type' => ($file_agenda->mime_type == 'application/pdf') ? 'pdf' : (($file_agenda->mime_type == 'video/mp4' ||  $file_agenda->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $file_agenda->nama_file_asli, 'key' =>  $file_agenda->id,
+                ];
+            }
+
+
+            ?>
+
+    <?= $form->field($file_agenda, 'nama_file_asli')->widget(FileInput::classname(), [
+                'options' => ['accept' => 'application/pdf'],
+                'pluginOptions' => [
+                    'deleteUrl' => '?r=agenda-kegiatan/hapus-berkas-ajax',
+                    'initialPreview' => (!$model->isNewRecord && $file_agenda->nama_file ? Url::base(TRUE) . '/uploads/' . $file_agenda->nama_file : []),
+                    'initialPreviewConfig' => (!$model->isNewRecord && $file_agenda->nama_file ? $json_file : []),
+                    'showCancel' => false,
+                    'initialPreviewAsData' => true,
+                    'overwriteInitial' => false,
+                    'showUpload' => false,
+                    'showRemove' => true,
+                    'browseLabel' => 'Cari File',
+                ]
+            ])->label('Upload File');
+            ?>
+
 
 
     <?php if (!Yii::$app->request->isAjax) { ?>

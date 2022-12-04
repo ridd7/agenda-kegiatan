@@ -69,4 +69,9 @@ class AgendaDataDisposisi extends \yii\db\ActiveRecord
     {
         return $this->hasMany(AgendaDisposisi::class, ['id_disposisi' => 'id']);
     }
+
+    public function getKegiatan()
+    {
+        return $this->hasMany(AgendaKegiatan::class, ['id' => 'id_agenda'])->viaTable('agenda_disposisi',['id_disposisi' => 'id']);
+    }
 }

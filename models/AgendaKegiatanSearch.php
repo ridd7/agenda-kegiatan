@@ -12,6 +12,7 @@ use app\models\AgendaKegiatan;
  */
 class AgendaKegiatanSearch extends AgendaKegiatan
 {
+    public $disposisi;
     /**
      * @inheritdoc
      */
@@ -19,7 +20,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
     {
         return [
             [['id', 'tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['nama_rapat', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'safe'],
+            [['nama_rapat', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan','disposisi'], 'safe'],
         ];
     }
 
@@ -41,8 +42,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
      */
     public function search($params)
     {
-        $query = AgendaKegiatan::find();
-
+        $query = AgendaKegiatan::find()->innerJoinWith('data',true);
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
@@ -57,7 +57,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
 
         $query->andFilterWhere([
             'id' => $this->id,
-            'tgl_kegiatan' => $this->tgl_kegiatan,
+            'tgl_kegiatan' => ($this->tgl_kegiatan ? strtotime($this->tgl_kegiatan) : ''),
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
@@ -69,7 +69,8 @@ class AgendaKegiatanSearch extends AgendaKegiatan
             ->andFilterWhere(['like', 'no_surat', $this->no_surat])
             ->andFilterWhere(['like', 'asal_surat', $this->asal_surat])
             ->andFilterWhere(['like', 'no_surat_bappeda', $this->no_surat_bappeda])
-            ->andFilterWhere(['like', 'catatan', $this->catatan]);
+            ->andFilterWhere(['like', 'catatan', $this->catatan])
+            ->andFilterWhere(['like', 'nama_disposisi', $this->disposisi]);
 
         return $dataProvider;
     }

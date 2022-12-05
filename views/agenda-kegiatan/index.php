@@ -1,4 +1,5 @@
 <?php
+
 use yii\helpers\Url;
 use yii\helpers\Html;
 use yii\bootstrap4\Modal;
@@ -6,6 +7,7 @@ use kartik\grid\GridView;
 use yii2ajaxcrud\ajaxcrud\CrudAsset;
 use mdm\admin\components\Helper;
 use yii2ajaxcrud\ajaxcrud\BulkButtonWidget;
+use yii\web\View;
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\models\AgendaKegiatanSearch */
@@ -19,7 +21,7 @@ CrudAsset::register($this);
 ?>
 <div class="agenda-kegiatan-index">
 
-<div class="card shadow mb-4">
+    <div class="card shadow mb-4">
         <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
             <h6 class="m-0 font-weight-bold" style="color: white;"><b><?= Html::encode($this->title) ?></b></h6>
         </div>
@@ -27,34 +29,34 @@ CrudAsset::register($this);
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?php if($role == 'subbag_umum'){?>
-                        <?= Html::a('<i class="fa fa-pencil-alt"></i> Tambah Agenda Kegiatan', Url::toRoute(['agenda-kegiatan/create']), [
-                            'class' => 'btn btn-primary',
-                            'title' => "Tambah Agenda Kegiatan",
-                            'role' => 'modal-remote',
-                            'data-toggle' => 'tooltip'
-                        ]) ?>
-                        <?php }else if ($role == 'bidang_bappeda'){ ?>
-                            
-                            <?php } ?>
+                        <?php if ($role == 'subbag_umum') { ?>
+                            <?= Html::a('<i class="fa fa-pencil-alt"></i> Tambah Agenda Kegiatan', Url::toRoute(['agenda-kegiatan/create']), [
+                                'class' => 'btn btn-primary',
+                                'title' => "Tambah Agenda Kegiatan",
+                                'role' => 'modal-remote',
+                                'data-toggle' => 'tooltip'
+                            ]) ?>
+                        <?php } else if ($role == 'bidang_bappeda') { ?>
+
+                        <?php } ?>
                     </p>
                 </div>
             </div>
-        
-    <div id="ajaxCrudDatatable">
-        <?=GridView::widget([
-            'id'=>'crud-datatable',
-            'dataProvider' => $dataProvider,
-            'filterModel' => $searchModel,
-            'pjax'=>true,
-            'columns' => require(__DIR__.'/_columns.php'),        
-            'striped' => true,
-            'condensed' => true,
-            'responsive' => true,          
-        ])?>
+
+            <div id="ajaxCrudDatatable">
+                <?= GridView::widget([
+                    'id' => 'crud-datatable',
+                    'dataProvider' => $dataProvider,
+                    'filterModel' => $searchModel,
+                    'pjax' => true,
+                    'columns' => require(__DIR__ . '/_columns.php'),
+                    'striped' => true,
+                    'condensed' => true,
+                    'responsive' => true,
+                ]) ?>
+            </div>
         </div>
     </div>
-</div>
 </div>
 </div>
 <?php Modal::begin([
@@ -69,5 +71,5 @@ CrudAsset::register($this);
     "options" => [
         "tabindex" => false
     ]
-])?>
+]) ?>
 <?php Modal::end(); ?>

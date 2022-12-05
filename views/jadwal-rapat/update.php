@@ -17,7 +17,8 @@ $this->params['breadcrumbs'][] = 'Update';
         'model' => $model,
         'tempat_rapat' => $tempat_rapat,
         'model_makanan' => $model_makanan,
-        'file_rapat' => $file_rapat
+        'file_rapat' => $file_rapat,
+        'file_rapats' => $file_rapats,
 
     ]) ?>
 

@@ -65,8 +65,8 @@ $this->params['breadcrumbs'][] = $this->title;
                 'attribute' => 'konsumsi',
                 'value' => function ($model) {
                     $konsum_ = '';
-                    foreach($model->konsumsi as $konsum){
-                        $konsum_ .= $konsum->nama_makanan .' = '.$konsum->harga_satuan . '<br>';
+                    foreach ($model->konsumsi as $konsum) {
+                        $konsum_ .= $konsum->nama_makanan . ' = ' . $konsum->harga_satuan . '<br>';
                     }
                     return $konsum_;
                 },
@@ -78,13 +78,12 @@ $this->params['breadcrumbs'][] = $this->title;
                 'format' => ['currency', 'IDR'],
                 'value' => function ($model) {
                     $konsum_ = 0;
-                    $harga = 1 ; 
-                    foreach($model->konsumsi as $konsum){
+                    $harga = 1;
+                    foreach ($model->konsumsi as $konsum) {
                         $harga = $konsum->harga_satuan * $model->jumlah_peserta;
                         $konsum_ += $harga;
                     }
                     return $konsum_;
-
                 },
                 'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
@@ -99,7 +98,7 @@ $this->params['breadcrumbs'][] = $this->title;
                         foreach ($file as $file) {
                             $file_ .= Html::a(
                                 $file->nama_file_asli,
-                                ['todo-list/download',  'id' => $model->id],
+                                ['jadwal-rapat/open-file',  'id' => $file->id],
                                 ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
                             ) . "<br>";
                         }

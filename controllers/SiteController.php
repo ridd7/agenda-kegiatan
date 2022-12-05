@@ -2,6 +2,8 @@
 
 namespace app\controllers;
 
+use app\models\AgendaKegiatan;
+use app\models\JadwalRapat;
 use Yii;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -68,11 +70,20 @@ class SiteController extends Controller
         $role = Yii::$app->manajemen->getPenugasan();
         if ($role == "admin_sistem") {
             $model_user = User::find()->count();
+            $agenda = AgendaKegiatan::find()->count();
+            $rapat = JadwalRapat::find()->count();
             return $this->render('index-admin', [
                 'model_user' => $model_user,
+                'agenda' => $agenda,
+                'rapat' => $rapat,
             ]);
         } else {
-            return $this->render('index');
+            $agenda = AgendaKegiatan::find()->count();
+            $rapat = JadwalRapat::find()->count();
+            return $this->render('index', [
+                'agenda' => $agenda,
+                'rapat' => $rapat,
+            ]);
         }
     }
 

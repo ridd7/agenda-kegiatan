@@ -72,7 +72,8 @@ class JadwalRapatController extends Controller
                 'content' => $this->renderAjax('view', [
                     'model' => $this->findModel($id),
                 ]),
-                'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])];
+                'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+            ];
         } else {
             return $this->render('view', [
                 'model' => $this->findModel($id),
@@ -122,7 +123,7 @@ class JadwalRapatController extends Controller
         $tempat = $this->request->post('tempat');
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat]);
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 2])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 2])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
             ]);
@@ -141,24 +142,24 @@ class JadwalRapatController extends Controller
         $model_makanan->addRule(['harga'], 'integer');
         $model = new JadwalRapat();
         $tempat_rapat = new JadwalRapatTempat();
-        $file_rapat = new JadwalRapatFile();
+        $file_rapats = new JadwalRapatFile();
 
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
 
             if ($request->isGet) {
                 return [
-                    'title' => "Sewa Rapat",
+                    'title' => "Jadwalkan Ruang Rapat",
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
-                        'file_rapat' => $file_rapat,
+                        'file_rapats' => $file_rapats,
                     ]),
                     'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button("Submit", ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
-            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post()) && $file_rapat->load($request->post())) {
+            } else if ($model_makanan->load($request->post()) && $model->load($request->post()) && $tempat_rapat->load($request->post()) && $file_rapats->load($request->post())) {
 
                 $model->waktu_mulai = strtotime($model->waktu_mulai);
                 $model->waktu_selesai = strtotime($model->waktu_selesai);
@@ -182,28 +183,28 @@ class JadwalRapatController extends Controller
                         $model_makanans->harga_satuan = $model_makanan->harga;
                         $model_makanans->save();
                     }
-                    
-                    if($file_rapat){
-                        $file = UploadedFile::getInstances($file_rapat, 'nama_file_asli');
+
+                    if ($file_rapats) {
+                        $file = UploadedFile::getInstances($file_rapats, 'nama_file_asli');
                         foreach ($file as $files) {
-                        $model_files = new JadwalRapatFile();
-                        $eks = $files->extension;
-                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                        $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                        $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                        $model_files->jadwal_rapat_id = $model->id;
-                        $model_files->mime_type = $files->type;
-                        $model_files->nama_file_asli = $files->name;
-                        $model_files->save();
+                            $model_files = new JadwalRapatFile();
+                            $eks = $files->extension;
+                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                            $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                            $model_files->nama_file = $nama_file_asli . '.' . $eks;
+                            $model_files->jadwal_rapat_id = $model->id;
+                            $model_files->mime_type = $files->type;
+                            $model_files->nama_file_asli = $files->name;
+                            $model_files->save();
+                        }
                     }
-                    }
-                    return [
-                        'forceReload' => '#crud-datatable-pjax',
-                        'title' => "Data",
-                        'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
-                        'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
-                    ];
                 }
+                return [
+                    'forceReload' => '#crud-datatable-pjax',
+                    'title' => "Data",
+                    'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                ];
             }
         }
     }
@@ -226,9 +227,7 @@ class JadwalRapatController extends Controller
         $model->waktu_selesai = date('d-m-Y H:i', $model->waktu_selesai);
         $tempat_rapat = JadwalRapatTempat::findOne(['id' => $model->id_tempat]);
         $file_rapat = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $model->id])->all();
-        var_dump($file_rapat);
-        die;
-
+        $file_rapats = new JadwalRapatFile();
         if ($request->isAjax) {
             /*
             *   Process for ajax request
@@ -241,12 +240,13 @@ class JadwalRapatController extends Controller
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
-                        'file_rapat' => $file_rapat
+                        'file_rapat' => $file_rapat,
+                        'file_rapats' => $file_rapats
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
                 ];
-            } else if ($model->load($request->post()) && $tempat_rapat->load($request->post())  && $model_makanan->load($request->post()) && JadwalRapatFile::loadMultiple($file_rapat,$this->request->post()) ) {
+            } else if ($model->load($request->post()) && $tempat_rapat->load($request->post())  && $model_makanan->load($request->post()) && $file_rapats->load($request->post())) {
                 $model->waktu_mulai = strtotime($model->waktu_mulai);
                 $model->waktu_selesai = strtotime($model->waktu_selesai);
                 $model->status = 1;
@@ -258,7 +258,6 @@ class JadwalRapatController extends Controller
                     foreach ($modelk as $modelk) {
                         $modelk->delete();
                     }
-                    $modelk->delete();
                     if (is_array($model_makanan->makanan)) {
                         for ($i = 0; $i < count($model_makanan->makanan); $i++) {
                             $model_makanans = new JadwalRapatKonsumsi();
@@ -274,20 +273,28 @@ class JadwalRapatController extends Controller
                         $model_makanans->harga_satuan = $model_makanan->harga;
                         $model_makanans->save();
                     }
-
-                    if($file_rapat){
-
+                    if ($file_rapats) {
+                        $file = UploadedFile::getInstances($file_rapats, 'nama_file_asli');
+                        foreach ($file as $files) {
+                            $model_files = new JadwalRapatFile();
+                            $eks = $files->extension;
+                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                            $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                            $model_files->nama_file = $nama_file_asli . '.' . $eks;
+                            $model_files->jadwal_rapat_id = $model->id;
+                            $model_files->mime_type = $files->type;
+                            $model_files->nama_file_asli = $files->name;
+                            $model_files->save();
+                        }
                     }
-
-
-
-                    return [
-                        'forceReload' => '#crud-datatable-pjax',
-                        'title' => "Data",
-                        'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
-                        'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
-                    ];
                 }
+
+                return [
+                    'forceReload' => '#crud-datatable-pjax',
+                    'title' => "Data",
+                    'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                ];
             } else {
                 return [
                     'title' => Yii::t('yii2-ajaxcrud', 'Update') . " AgendaKegiatan #" . $id,
@@ -295,7 +302,8 @@ class JadwalRapatController extends Controller
                         'model' => $model,
                         'tempat_rapat' => $tempat_rapat,
                         'model_makanan' => $model_makanan,
-                        'file_rapat' => $file_rapat
+                        'file_rapat' => $file_rapat,
+                        'file_rapats' => $file_rapats
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -312,7 +320,8 @@ class JadwalRapatController extends Controller
                     'model' => $model,
                     'tempat_rapat' => $tempat_rapat,
                     'model_makanan' => $model_makanan,
-                    'file_rapat' => $file_rapat
+                    'file_rapat' => $file_rapat,
+                    'file_rapats' => $file_rapats
                 ]);
             }
         }
@@ -326,101 +335,40 @@ class JadwalRapatController extends Controller
      * @throws NotFoundHttpException if the model cannot be found
      */
 
-    public function actionUploadFile($id)
+    public function actionDelete($id)
     {
-        $model = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $id])->all();
-        var_dump($model);
-        die;
-        if (!$model) {
-            $model = new JadwalRapatFile();
-        }
         $request = Yii::$app->request;
+        $file = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $id])->all();
+        if ($file) {
+            foreach ($file as $file) {
+                $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+                unlink($path);
+                $file->delete();
+            }
+        }
+        JadwalRapatKonsumsi::deleteAll(['id_rapat' => $id]);
+        JadwalRapatFile::deleteAll(['jadwal_rapat_id' => $id]);
+
+        $this->findModel($id)->delete();
+
 
         if ($request->isAjax) {
             /*
             *   Process for ajax request
             */
             Yii::$app->response->format = Response::FORMAT_JSON;
-            if ($request->isGet) {
-                return [
-                    'title' => 'Upload File',
-                    'content' => $this->renderAjax('upload', [
-                        'model' => $model,
-                    ]),
-                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
-                ];
-            } else if ($this->request->isPost) {
-                if(JadwalRapatFile::loadMultiple($model,$this->request->post())){
-                    $file = UploadedFile::getInstances($model, 'nama_file_asli');
-                    foreach ($file as $files) {
-                        $model_files = new JadwalRapatFile();
-                        $eks = $files->extension;
-                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                        $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                        $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                        $model_files->jadwal_rapat_id = $id;
-                        $model_files->mime_type = $files->type;
-                        $model_files->nama_file_asli = $files->name;
-                        $model_files->save();
-                    }
-                    return [
-                        'forceReload' => '#crud-datatable-pjax',
-                        'title' => "Berhasil Menyimpan",
-                        'content' => 'File Berhasil Diupload <i class="fa fa-check text-success"></i>',
-                        'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                            Html::button(Yii::t('yii2-ajaxcrud', 'Update'), ['class' => 'btn btn-primary', 'type' => "submit"])
-                    ];
-                }else{
-                    $file = UploadedFile::getInstances($model, 'nama_file_asli');
-                    foreach ($file as $files) {
-                        $model_files = new JadwalRapatFile();
-                        $eks = $files->extension;
-                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                        $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                        $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                        $model_files->jadwal_rapat_id = $id;
-                        $model_files->mime_type = $files->type;
-                        $model_files->nama_file_asli = $files->name;
-                        $model_files->save();
-                }
-                return [
-                    'forceReload' => '#crud-datatable-pjax',
-                    'title' => "Berhasil Menyimpan",
-                    'content' => 'File Berhasil Diupload <i class="fa fa-check text-success"></i>',
-                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::button(Yii::t('yii2-ajaxcrud', 'Update'), ['class' => 'btn btn-primary', 'type' => "submit"])
-                ];
-            }
-            } else {
-                return [
-                    'title' => Yii::t('yii2-ajaxcrud', 'Update') . " AgendaKegiatan #" . $id,
-                    'content' => $this->renderAjax('upload', [
-                        'model' => $model,
-                    ]),
-                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
-                ];
-            }
+            return [
+                'forceClose' => true,
+                'title' => "Data",
+                'content' => 'Data Berhasil Dihapus <i class="fa fa-check text-success"></i>',
+                'forceReload' => '#crud-datatable-pjax'
+            ];
         } else {
             /*
             *   Process for non-ajax request
             */
-            if ($model->load($request->post()) && $model->save()) {
-                return $this->redirect(['view', 'id' => $model->id]);
-            } else {
-                return $this->render('upload', [
-                    'model' => $model,
-                ]);
-            }
+            return $this->redirect(['index']);
         }
-    }
-
-    public function actionDelete($id)
-    {
-        $this->findModel($id)->delete();
-
-        return $this->redirect(['index']);
     }
 
     /**
@@ -449,10 +397,26 @@ class JadwalRapatController extends Controller
                     $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
                     unlink($path);
                     $file->delete();
-                    return Json::encode(['message' => 'Berkas berhasil dihapus.']);
                 }
+                return Json::encode(['message' => 'Berkas berhasil dihapus.']);
             }
         }
     }
 
+    public function actionOpenFile($id)
+    {
+        $file = JadwalRapatFile::findOne($id);
+        $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+
+        if (file_exists($path)) {
+            // return Yii::$app->response->sendContentAsFile(
+            //     $path,
+            //     $file->nama_file,
+            //     ['inline' => true, 'mimeType' => $file->mime_type]
+            // );
+            header('Content-type: application/pdf');
+            header("Content-Length: " . filesize($path));
+            return readfile($path);
+        }
+    }
 }

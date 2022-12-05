@@ -2,6 +2,9 @@
 
 namespace app\console;
 
+use app\models\AgendaDataDisposisi;
+use app\models\JadwalRapatTempat;
+use app\models\PegawaiBidang;
 use app\models\TodoList;
 use app\models\User;
 use Yii;
@@ -261,6 +264,21 @@ class ConfigController extends Controller
         foreach ($model5 as $value) {
             $value->disposisi5 = '';
             $value->save();
+        }
+    }
+
+    public function actionTambahBidang()
+    {
+        $data = array('Sekretaris', 'Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah', 'Pemerintahan dan Pembangunan Manusia', 'Infrastruktur dan Kewilayahan', 'Perekonomian dan Sumber Daya Alam');
+
+        foreach ($data as $datax) {
+            $model = new PegawaiBidang();
+            $model->nama_bidang = $datax;
+            $model->created_at = time();
+            $model->updated_at = time();
+            $model->created_by = null;
+            $model->updated_by = 1;
+            $model->save();
         }
     }
 }

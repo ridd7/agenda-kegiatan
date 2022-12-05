@@ -97,7 +97,7 @@ class AgendaKegiatanController extends Controller
         $tempat = $this->request->post('tempat');
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat]);
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
             ]);
@@ -165,18 +165,19 @@ class AgendaKegiatanController extends Controller
                         $model_makanans->harga_satuan = $model_makanan->harga;
                         $model_makanans->save();
                     }
-                    if($file_rapat){
+                    if ($file_rapat) {
                         $file = UploadedFile::getInstances($file_rapat, 'nama_file_asli');
                         foreach ($file as $files) {
-                        $model_files = new JadwalRapatFile();
-                        $eks = $files->extension;
-                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                        $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                        $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                        $model_files->jadwal_rapat_id = $model->id;
-                        $model_files->mime_type = $files->type;
-                        $model_files->nama_file_asli = $files->name;
-                        $model_files->save();
+                            $model_files = new JadwalRapatFile();
+                            $eks = $files->extension;
+                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                            $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                            $model_files->nama_file = $nama_file_asli . '.' . $eks;
+                            $model_files->jadwal_rapat_id = $model2->id;
+                            $model_files->mime_type = $files->type;
+                            $model_files->nama_file_asli = $files->name;
+                            $model_files->save();
+                        }
                     }
                 }
                 return [
@@ -185,8 +186,6 @@ class AgendaKegiatanController extends Controller
                     'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
                 ];
-                }
-
             } else {
                 return [
                     'title' => 'Gunakan Ruang Rapat',
@@ -256,17 +255,18 @@ class AgendaKegiatanController extends Controller
                             $model_disposisi->save();
                         }
                     }
-                    if($file_agenda){
+                    if ($file_agenda) {
                         $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
-                        $eks = $file->extension;
-                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                        $file->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                        $file_agenda->nama_file = $nama_file_asli . '.' . $eks;
-                        $file_agenda->id_kegiatan = $agenda_id;
-                        $file_agenda->mime_type = $file->type;
-                        $file_agenda->nama_file_asli = $file->name;
-                        $file_agenda->save();
-    
+                        if ($file) {
+                            $eks = $file->extension;
+                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                            $file->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                            $file_agenda->nama_file = $nama_file_asli . '.' . $eks;
+                            $file_agenda->id_kegiatan = $agenda_id;
+                            $file_agenda->mime_type = $file->type;
+                            $file_agenda->nama_file_asli = $file->name;
+                            $file_agenda->save();
+                        }
                     }
                 }
                 return [
@@ -320,9 +320,9 @@ class AgendaKegiatanController extends Controller
         $model2->addRule(['tgl_kegiatan'], 'required');
         $model2->tgl_kegiatan = date('d-m-Y H:i', $model->tgl_kegiatan);
         $model_disposisi = AgendaDisposisi::find()->andWhere(['id_agenda' => $model->id])->asArray()->all();
-        $model2->disposisi = ArrayHelper::getColumn($model_disposisi,'id_disposisi');
+        $model2->disposisi = ArrayHelper::getColumn($model_disposisi, 'id_disposisi');
         $file_agenda = AgendaFile::findOne(['id_kegiatan' => $model->id]);
-        if(!$file_agenda){
+        if (!$file_agenda) {
             $file_agenda = new AgendaFile();
         }
 
@@ -344,7 +344,7 @@ class AgendaKegiatanController extends Controller
                 ];
             } else if ($model->load($request->post()) && $model2->load($request->post())) {
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
-                if($model->save()){
+                if ($model->save()) {
                     $agenda_id = $model->id;
                     AgendaDisposisi::deleteAll(['id_agenda' => $agenda_id]);
                     if (is_array($model2->disposisi)) {
@@ -355,7 +355,19 @@ class AgendaKegiatanController extends Controller
                             $model_disposisi->save();
                         }
                     }
-
+                }
+                if ($file_agenda) {
+                    $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
+                    if ($file) {
+                        $eks = $file->extension;
+                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
+                        $file->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
+                        $file_agenda->nama_file = $nama_file_asli . '.' . $eks;
+                        $file_agenda->id_kegiatan = $agenda_id;
+                        $file_agenda->mime_type = $file->type;
+                        $file_agenda->nama_file_asli = $file->name;
+                        $file_agenda->save();
+                    }
                 }
 
                 return [
@@ -402,14 +414,31 @@ class AgendaKegiatanController extends Controller
     public function actionDelete($id)
     {
         $request = Yii::$app->request;
+        $file = AgendaFile::find()->where(['id_kegiatan' => $id])->all();
+        if ($file) {
+            foreach ($file as $file) {
+                $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+                unlink($path);
+                $file->delete();
+            }
+        }
+        AgendaDisposisi::deleteAll(['id_agenda' => $id]);
+        AgendaFile::deleteAll(['id_kegiatan' => $id]);
+
         $this->findModel($id)->delete();
+
 
         if ($request->isAjax) {
             /*
             *   Process for ajax request
             */
             Yii::$app->response->format = Response::FORMAT_JSON;
-            return ['forceClose' => true, 'forceReload' => '#crud-datatable-pjax'];
+            return [
+                'forceClose' => true,
+                'title' => "Data",
+                'content' => 'Data Berhasil Dihapus <i class="fa fa-check text-success"></i>',
+                'forceReload' => '#crud-datatable-pjax'
+            ];
         } else {
             /*
             *   Process for non-ajax request
@@ -446,8 +475,6 @@ class AgendaKegiatanController extends Controller
             */
             return $this->redirect(['index']);
         }
-
-
     }
 
     /**
@@ -479,6 +506,23 @@ class AgendaKegiatanController extends Controller
                 }
                 return Json::encode(['message' => 'Berkas berhasil dihapus.']);
             }
+        }
+    }
+
+    public function actionOpenFile($id)
+    {
+        $file = AgendaFile::findOne($id);
+        $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
+
+        if (file_exists($path)) {
+            // return Yii::$app->response->sendContentAsFile(
+            //     $path,
+            //     $file->nama_file,
+            //     ['inline' => true, 'mimeType' => $file->mime_type]
+            // );
+            header('Content-type: application/pdf');
+            header("Content-Length: " . filesize($path));
+            return readfile($path);
         }
     }
 }

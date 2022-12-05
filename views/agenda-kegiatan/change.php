@@ -101,27 +101,18 @@ use yii\web\View;
 
     </div>
 
-    <?php echo '<label class="control-label">Upload File</label>';
-    echo FileInput::widget([
-    'model' => $file_rapat,
-    'attribute' => 'nama_file_asli[]',
-    'name' => 'nama_file_asli[]',
-    'options' => ['multiple' => true],
-    'pluginOptions' => [
-    'deleteUrl' => '?r=jadwal-rapat/hapus-berkas-ajax',
-    'showCancel' => false,
-    'maxFileCount' => 10,
-    'initialPreviewAsData' => true,
-    'overwriteInitial' => false,
-    'showUpload' => false,
-    'showRemove' => true,
-    'browseLabel' => 'Cari File',
-    'dropZoneTitle' => 'Search or Drops File Here'
-]
-    
-
-]);
-?>
+    <?= $form->field($file_rapat, 'nama_file_asli[]')->widget(FileInput::classname(), [
+        'options' => ['accept' => 'application/pdf', 'multiple' => true],
+        'pluginOptions' => [
+            'deleteUrl' => '?r=agenda-kegiatan/hapus-berkas-ajax',
+            'showCancel' => false,
+            'overwriteInitial' => false,
+            'showUpload' => false,
+            'showRemove' => true,
+            'browseLabel' => 'Cari File',
+        ]
+    ])->label('Upload File');
+    ?>
 
     <?php ActiveForm::end(); ?>
 

@@ -1,12 +1,14 @@
 <?php
 
+use app\models\AgendaFile;
+use yii\helpers\Html;
 use yii\widgets\DetailView;
 
 /* @var $this yii\web\View */
 /* @var $model app\models\AgendaKegiatan */
 ?>
 <div class="agenda-kegiatan-view">
- 
+
     <?= DetailView::widget([
         'model' => $model,
         'attributes' => [
@@ -27,6 +29,27 @@ use yii\widgets\DetailView;
             ],
             [
                 'attribute' => 'no_surat',
+                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+            ],
+            [
+                'format' => 'raw',
+                'attribute' => 'File',
+                'value' => function ($model) {
+                    $file_ = '';
+                    $file = AgendaFile::find()->where(['id_kegiatan' => $model->id])->all();
+                    if ($file) {
+                        foreach ($file as $file) {
+                            $file_ .= Html::a(
+                                $file->nama_file_asli,
+                                ['agenda-kegiatan/open-file',  'id' => $file->id],
+                                ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
+                            ) . "<br>";
+                        }
+                        return $file_;
+                    } else {
+                        return 'Tidak Ada File';
+                    }
+                },
                 'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [

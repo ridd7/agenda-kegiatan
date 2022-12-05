@@ -71,7 +71,7 @@ Modal::end();
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::a('<i class="fa fa-pencil-alt"></i>Sewa Ruang Rapat', Url::toRoute(['jadwal-rapat/create']), [
+                        <?= Html::a('<i class="fa fa-pencil-alt"></i>Jadwalkan Ruang Rapat', Url::toRoute(['jadwal-rapat/create']), [
                             'class' => 'btn btn-primary',
                             'title' => "Sewa Rapat",
                             'role' => 'modal-remote',
@@ -274,25 +274,6 @@ Modal::end();
                                                 'data-toggle' => 'tooltip',
                                                 'data-confirm-title' => Yii::t('yii2-ajaxcrud', 'Delete'),
                                                 'data-confirm-message' => Yii::t('yii2-ajaxcrud', 'Delete Confirm')
-                                            ]
-                                        );
-                                    } else {
-                                        return '';
-                                    }
-                                },
-
-                                'file' => function ($url, $model, $key) {
-                                    $id = Yii::$app->user->id;
-                                    $role = Yii::$app->manajemen->getPenugasan();
-                                    if ($id == $model->created_by || $role == 'subbag_umum') {
-                                        return Html::a(
-                                            '<i class="fa fa-fas fa-file"></i> ',
-                                            Url::toRoute(['jadwal-rapat/upload-file', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-outline-warning ',
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                                'title' => Yii::t('yii2-ajaxcrud', 'Update'),
                                             ]
                                         );
                                     } else {

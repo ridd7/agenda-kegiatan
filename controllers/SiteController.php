@@ -68,23 +68,16 @@ class SiteController extends Controller
     {
         // $this->layout = 'main';
         $role = Yii::$app->manajemen->getPenugasan();
-        if ($role == "admin_sistem") {
-            $model_user = User::find()->count();
-            $agenda = AgendaKegiatan::find()->count();
-            $rapat = JadwalRapat::find()->count();
-            return $this->render('index-admin', [
-                'model_user' => $model_user,
-                'agenda' => $agenda,
-                'rapat' => $rapat,
-            ]);
-        } else {
-            $agenda = AgendaKegiatan::find()->count();
-            $rapat = JadwalRapat::find()->count();
-            return $this->render('index', [
-                'agenda' => $agenda,
-                'rapat' => $rapat,
-            ]);
-        }
+
+        $model_user = User::find()->count();
+        $agenda = AgendaKegiatan::find()->count();
+        $rapat = JadwalRapat::find()->count();
+        return $this->render('index-admin', [
+            'model_user' => $model_user,
+            'agenda' => $agenda,
+            'rapat' => $rapat,
+            'role' => $role
+        ]);
     }
 
     /**

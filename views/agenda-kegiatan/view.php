@@ -39,9 +39,10 @@ use yii\widgets\DetailView;
                     $file = AgendaFile::find()->where(['id_kegiatan' => $model->id])->all();
                     if ($file) {
                         foreach ($file as $file) {
+                            $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
                             $file_ .= Html::a(
                                 $file->nama_file_asli,
-                                ['agenda-kegiatan/open-file',  'id' => $file->id],
+                                $url,
                                 ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
                             ) . "<br>";
                         }

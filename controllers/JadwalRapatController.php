@@ -187,15 +187,10 @@ class JadwalRapatController extends Controller
                     if ($file_rapats) {
                         $file = UploadedFile::getInstances($file_rapats, 'nama_file_asli');
                         foreach ($file as $files) {
-                            $model_files = new JadwalRapatFile();
-                            $eks = $files->extension;
-                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                            $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                            $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                            $model_files->jadwal_rapat_id = $model->id;
-                            $model_files->mime_type = $files->type;
-                            $model_files->nama_file_asli = $files->name;
-                            $model_files->save();
+                            $file_mime_type = [$files->type];
+                            $file_extension = ['.' . $files->extension];
+                            $field = ["jadwal_rapat_id" => $rapat_id];
+                            Yii::$app->saveFile->saveFile($files, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'JadwalRapatFile', 'FileAgenda');
                         }
                     }
                 }
@@ -276,15 +271,10 @@ class JadwalRapatController extends Controller
                     if ($file_rapats) {
                         $file = UploadedFile::getInstances($file_rapats, 'nama_file_asli');
                         foreach ($file as $files) {
-                            $model_files = new JadwalRapatFile();
-                            $eks = $files->extension;
-                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                            $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                            $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                            $model_files->jadwal_rapat_id = $model->id;
-                            $model_files->mime_type = $files->type;
-                            $model_files->nama_file_asli = $files->name;
-                            $model_files->save();
+                            $file_mime_type = [$files->type];
+                            $file_extension = ['.' . $files->extension];
+                            $field = ["jadwal_rapat_id" => $rapat_id];
+                            Yii::$app->saveFile->saveFile($files, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'JadwalRapatFile', 'FileAgenda');
                         }
                     }
                 }
@@ -341,17 +331,13 @@ class JadwalRapatController extends Controller
         $file = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $id])->all();
         if ($file) {
             foreach ($file as $file) {
-                $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
-                unlink($path);
-                $file->delete();
+                Yii::$app->FileAgenda->delete($file->nama_file);
             }
         }
         JadwalRapatKonsumsi::deleteAll(['id_rapat' => $id]);
         JadwalRapatFile::deleteAll(['jadwal_rapat_id' => $id]);
 
         $this->findModel($id)->delete();
-
-
         if ($request->isAjax) {
             /*
             *   Process for ajax request
@@ -394,29 +380,11 @@ class JadwalRapatController extends Controller
             if ($id != null) {
                 $file = JadwalRapatFile::findOne(['id' => $id]);
                 if ($file) {
-                    $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
-                    unlink($path);
+                    Yii::$app->FileAgenda->delete($file->nama_file);
                     $file->delete();
                 }
                 return Json::encode(['message' => 'Berkas berhasil dihapus.']);
             }
-        }
-    }
-
-    public function actionOpenFile($id)
-    {
-        $file = JadwalRapatFile::findOne($id);
-        $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
-
-        if (file_exists($path)) {
-            // return Yii::$app->response->sendContentAsFile(
-            //     $path,
-            //     $file->nama_file,
-            //     ['inline' => true, 'mimeType' => $file->mime_type]
-            // );
-            header('Content-type: application/pdf');
-            header("Content-Length: " . filesize($path));
-            return readfile($path);
         }
     }
 }

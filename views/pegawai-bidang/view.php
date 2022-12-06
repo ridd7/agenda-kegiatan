@@ -22,25 +22,35 @@ $this->params['breadcrumbs'][] = $this->title;
             'nama_bidang',
             [
                 'attribute' => 'created_by',
+                'label' => 'Dibuat Oleh',
                 'value' => function ($model) {
                     $user = User::findOne(['id' => $model->created_by]);
-                    if ($user->id_pegawai) {
-                        $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
-                        return $pegawai->nama_pegawai;
+                    if ($user) {
+                        if ($user->id_pegawai) {
+                            $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+                            return $pegawai->nama_pegawai;
+                        } else {
+                            return $user->username;
+                        }
                     } else {
-                        return $user->username;
+                        return '';
                     }
                 }
             ],
             [
                 'attribute' => 'updated_by',
+                'label' => 'Diperbarui Oleh',
                 'value' => function ($model) {
                     $user = User::findOne(['id' => $model->updated_by]);
-                    if ($user->id_pegawai) {
-                        $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
-                        return $pegawai->nama_pegawai;
+                    if ($user) {
+                        if ($user->id_pegawai) {
+                            $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+                            return $pegawai->nama_pegawai;
+                        } else {
+                            return $user->username;
+                        }
                     } else {
-                        return $user->username;
+                        return '';
                     }
                 }
             ],

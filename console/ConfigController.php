@@ -267,18 +267,49 @@ class ConfigController extends Controller
         }
     }
 
-    public function actionTambahBidang()
+    public function actionTambahDataBidang($file)
     {
-        $data = array('Sekretaris', 'Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah', 'Pemerintahan dan Pembangunan Manusia', 'Infrastruktur dan Kewilayahan', 'Perekonomian dan Sumber Daya Alam');
+        $json = file_get_contents(Yii::getAlias('@app/console/file/' . $file . '.json'));
 
-        foreach ($data as $datax) {
-            $model = new PegawaiBidang();
-            $model->nama_bidang = $datax;
+        foreach (json_decode($json) as $index => $data) {
+            $model = \app\models\PegawaiBidang::findOne(['nama_bidang' => $data->nama_bidang]);
+
+            if (!$model) {
+                $model = new \app\models\PegawaiBidang();
+            }
+
+            $model->nama_bidang = $data->nama_bidang;
             $model->created_at = time();
             $model->updated_at = time();
-            $model->created_by = null;
-            $model->updated_by = 1;
-            $model->save();
+
+            if ($model->save()) {
+                var_dump($model->nama_bidang . 'done');
+            } else {
+                var_dump($model->errors);
+            }
+        }
+    }
+
+    public function actionTambahDataJabatan($file)
+    {
+        $json = file_get_contents(Yii::getAlias('@app/console/file/' . $file . '.json'));
+
+        foreach (json_decode($json) as $index => $data) {
+            $model = \app\models\PegawaiJabatan::findOne(['nama_jabatan' => $data->nama_jabatan]);
+
+            if (!$model) {
+                $model = new \app\models\PegawaiJabatan();
+            }
+
+            $model->nama_jabatan = $data->nama_jabatan;
+            $model->created_at = time();
+            $model->updated_at = time();
+
+            if ($model->save()) {
+                var_dump($model->nama_jabatan . 'done');
+            } else {
+                var_dump($model->errors);
+            }
         }
     }
 }

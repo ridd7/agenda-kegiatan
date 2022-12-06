@@ -96,9 +96,10 @@ $this->params['breadcrumbs'][] = $this->title;
                     $file = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $model->id])->all();
                     if ($file) {
                         foreach ($file as $file) {
+                            $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
                             $file_ .= Html::a(
                                 $file->nama_file_asli,
-                                ['jadwal-rapat/open-file',  'id' => $file->id],
+                                $url,
                                 ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
                             ) . "<br>";
                         }

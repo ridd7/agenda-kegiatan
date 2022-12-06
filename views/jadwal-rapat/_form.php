@@ -130,7 +130,7 @@ use yii\helpers\Url;
             if (isset($file_rapat)) {
                 if (($file_rapat)) {
                     foreach ($file_rapat as $file_rapats) {
-                        $file[] = $file_rapats->nama_file ? Url::base(TRUE) . '/uploads/' . $file_rapats->nama_file : [];
+                        $file[] = $file_rapats->nama_file ? Yii::$app->FileAgenda->getPresignedUrl($file_rapats->nama_file) : [];
                         // $proposal_dasar[] = (Yii::$app->storageUsulan->has($proposal_usulan->nama_file)) ? Url::base().'/data/usulan/'.$proposal_usulan->nama_file : $proposal_usulan->nama_file_asli;
                         $jsonfile[] = [
                             'filetype' => $file_rapats->mime_type, 'type' => ($file_rapats->mime_type == 'application/pdf') ? 'pdf' : (($file_rapats->mime_type == 'video/mp4' || $file_rapats->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' => $file_rapats->nama_file_asli, 'key' => $file_rapats->mime_type, 'key' =>  $file_rapats->id,

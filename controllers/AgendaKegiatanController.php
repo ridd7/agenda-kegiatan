@@ -257,16 +257,14 @@ class AgendaKegiatanController extends Controller
                     }
                     if ($file_agenda) {
                         $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
-                        if ($file) {
-                            $eks = $file->extension;
-                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                            $file->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                            $file_agenda->nama_file = $nama_file_asli . '.' . $eks;
-                            $file_agenda->id_kegiatan = $agenda_id;
-                            $file_agenda->mime_type = $file->type;
-                            $file_agenda->nama_file_asli = $file->name;
-                            $file_agenda->save();
-                        }
+                        if (!empty($file))
+
+                            if ($file) {
+                                $file_mime_type = [$file->type];
+                                $file_extension = ['.' . $file->extension];
+                                $field = ["id_kegiatan" => $agenda_id];
+                                Yii::$app->saveFile->saveFile($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                            }
                     }
                 }
                 return [
@@ -358,16 +356,14 @@ class AgendaKegiatanController extends Controller
                 }
                 if ($file_agenda) {
                     $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
-                    if ($file) {
-                        $eks = $file->extension;
-                        $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                        $file->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                        $file_agenda->nama_file = $nama_file_asli . '.' . $eks;
-                        $file_agenda->id_kegiatan = $agenda_id;
-                        $file_agenda->mime_type = $file->type;
-                        $file_agenda->nama_file_asli = $file->name;
-                        $file_agenda->save();
-                    }
+                    if (!empty($file))
+
+                        if ($file) {
+                            $file_mime_type = [$file->type];
+                            $file_extension = ['.' . $file->extension];
+                            $field = ["id_kegiatan" => $agenda_id];
+                            Yii::$app->saveFile->saveFile($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                        }
                 }
 
                 return [
@@ -417,9 +413,7 @@ class AgendaKegiatanController extends Controller
         $file = AgendaFile::find()->where(['id_kegiatan' => $id])->all();
         if ($file) {
             foreach ($file as $file) {
-                $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
-                unlink($path);
-                $file->delete();
+                Yii::$app->FileAgenda->delete($file->nama_file);
             }
         }
         AgendaDisposisi::deleteAll(['id_agenda' => $id]);
@@ -500,29 +494,11 @@ class AgendaKegiatanController extends Controller
             if ($id != null) {
                 $file = AgendaFile::findOne(['id' => $id]);
                 if ($file) {
-                    $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
-                    unlink($path);
+                    Yii::$app->FileAgenda->delete($file->nama_file);
                     $file->delete();
                 }
                 return Json::encode(['message' => 'Berkas berhasil dihapus.']);
             }
-        }
-    }
-
-    public function actionOpenFile($id)
-    {
-        $file = AgendaFile::findOne($id);
-        $path = Yii::getAlias('@app/web/uploads/' . $file->nama_file);
-
-        if (file_exists($path)) {
-            // return Yii::$app->response->sendContentAsFile(
-            //     $path,
-            //     $file->nama_file,
-            //     ['inline' => true, 'mimeType' => $file->mime_type]
-            // );
-            header('Content-type: application/pdf');
-            header("Content-Length: " . filesize($path));
-            return readfile($path);
         }
     }
 }

@@ -41,6 +41,7 @@ return [
         'errorHandler' => [
             'errorAction' => 'site/error',
         ],
+
         'manajemen' => [
             'class' => 'app\helpers\Manajemen',
         ],

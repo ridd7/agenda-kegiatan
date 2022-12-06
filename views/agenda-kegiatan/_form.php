@@ -43,7 +43,7 @@ use yii\helpers\Url;
         'data' => ArrayHelper::map(\app\models\AgendaDataDisposisi::find()->All(), 'id', 'nama_disposisi'),
         'theme' => Select2::THEME_KRAJEE,
         'options' => [
-            'placeholder' => 'Pilih Disposisi..',
+            'placeholder' => 'Disposisi',
             'id' => 'disposisi',
             'multiple' => true
         ],
@@ -68,7 +68,7 @@ use yii\helpers\Url;
         'options' => ['accept' => 'application/pdf'],
         'pluginOptions' => [
             'deleteUrl' => '?r=agenda-kegiatan/hapus-berkas-ajax',
-            'initialPreview' => (!$model->isNewRecord && $file_agenda->nama_file ? Url::base(TRUE) . '/uploads/' . $file_agenda->nama_file : ''),
+            'initialPreview' => (!$model->isNewRecord && $file_agenda->nama_file ? Yii::$app->FileAgenda->getPresignedUrl($file_agenda->nama_file) : ''),
             'initialPreviewConfig' => (!$model->isNewRecord && $file_agenda->nama_file ? $json_file : []),
             'showCancel' => false,
             'initialPreviewAsData' => true,

@@ -36,7 +36,8 @@
         "kartik-v/yii2-widget-switchinput": "dev-master",
         "kartik-v/yii2-widget-datetimepicker": "dev-master",
         "biladina/yii2-ajaxcrud-bs4": "~2.0",
-        "kartik-v/yii2-number": "dev-master"
+        "kartik-v/yii2-number": "dev-master",
+        "bevin1984/yii2-minio": "0.0.1"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

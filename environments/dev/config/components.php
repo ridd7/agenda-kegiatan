@@ -12,6 +12,15 @@ return [
             'password' => '',
             'charset' => 'utf8',
         ],
+        'FileAgenda' => [
+            'class' => 'bevin1984\MinioClient',
+            'key' => '',
+            'secret' => '',
+            'bucket' => 'test-data',
+            'region' => '',
+            'endpoint' => 'http://127.0.0.1:9000',
+
+        ],
         'mailer' => [
             /*
                 change from swiftmailer to symphony mailer

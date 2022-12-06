@@ -47,7 +47,7 @@ class AgendaFile extends \yii\db\ActiveRecord
         return [
             [['id_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_file', 'nama_file_asli'], 'string', 'max' => 255],
-            [['mime_type', 'keterangan'], 'string', 'max' => 20],
+            [['mime_type'], 'string', 'max' => 20],
             [['id_kegiatan'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaKegiatan::class, 'targetAttribute' => ['id_kegiatan' => 'id']],
         ];
     }
@@ -63,7 +63,6 @@ class AgendaFile extends \yii\db\ActiveRecord
             'nama_file' => 'Nama File',
             'nama_file_asli' => 'Nama File Asli',
             'mime_type' => 'Mime Type',
-            'keterangan' => 'Keterangan',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
             'created_at' => 'Created At',

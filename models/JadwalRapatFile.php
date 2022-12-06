@@ -49,7 +49,6 @@ class JadwalRapatFile extends \yii\db\ActiveRecord
             [['jadwal_rapat_id', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['mime_type'], 'string', 'max' => 200],
             [['nama_file', 'nama_file_asli'], 'string', 'max' => 255],
-            [['nama_file_asli'], 'file', 'skipOnEmpty' => true],
             [['jadwal_rapat_id'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapat::class, 'targetAttribute' => ['jadwal_rapat_id' => 'id']],
         ];
     }

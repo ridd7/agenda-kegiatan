@@ -52,9 +52,8 @@ class Pegawai extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['nip', 'nama_pegawai', 'id_bidang', 'id_jabatan', 'id_golongan'], 'required'],
-            [['id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['nip'], 'string', 'max' => 100],
+            [['nip', 'id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['nama_pegawai', 'id_bidang', 'id_jabatan', 'id_golongan'], 'required'],
             [['nama_pegawai'], 'string', 'max' => 150],
             [['id_bidang'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiBidang::class, 'targetAttribute' => ['id_bidang' => 'id']],
             [['id_golongan'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiGolongan::class, 'targetAttribute' => ['id_golongan' => 'id']],

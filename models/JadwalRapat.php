@@ -51,11 +51,11 @@ class JadwalRapat extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at','id_kegiatan'], 'integer'],
+            [['id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['waktu_mulai', 'waktu_selesai', 'id_tempat', 'jumlah_peserta'], 'required'],
             [['catatan'], 'string'],
-            [['waktu_mulai', 'waktu_selesai','created_by', 'updated_by', 'created_at', 'updated_at'], 'safe'],
             [['nama_rapat'], 'string', 'max' => 220],
+            [['id_kegiatan'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaKegiatan::class, 'targetAttribute' => ['id_kegiatan' => 'id']],
             [['id_tempat'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapatTempat::class, 'targetAttribute' => ['id_tempat' => 'id']],
         ];
     }

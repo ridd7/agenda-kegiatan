@@ -46,7 +46,6 @@ class JadwalRapatKonsumsi extends \yii\db\ActiveRecord
         return [
             [['id_rapat', 'harga_satuan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_makanan', 'harga_satuan'], 'required'],
-            [['created_by', 'updated_by', 'created_at', 'updated_at'], 'safe'],
             [['nama_makanan'], 'string', 'max' => 100],
             [['id_rapat'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapat::class, 'targetAttribute' => ['id_rapat' => 'id']],
         ];

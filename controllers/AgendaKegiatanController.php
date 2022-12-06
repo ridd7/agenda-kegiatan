@@ -168,15 +168,10 @@ class AgendaKegiatanController extends Controller
                     if ($file_rapat) {
                         $file = UploadedFile::getInstances($file_rapat, 'nama_file_asli');
                         foreach ($file as $files) {
-                            $model_files = new JadwalRapatFile();
-                            $eks = $files->extension;
-                            $nama_file_asli = Yii::$app->getSecurity()->generateRandomString(32);
-                            $files->saveAs('@app/web/uploads/' . $nama_file_asli . '.' . $eks);
-                            $model_files->nama_file = $nama_file_asli . '.' . $eks;
-                            $model_files->jadwal_rapat_id = $model2->id;
-                            $model_files->mime_type = $files->type;
-                            $model_files->nama_file_asli = $files->name;
-                            $model_files->save();
+                            $file_mime_type = [$files->type];
+                            $file_extension = ['.' . $files->extension];
+                            $field = ["jadwal_rapat_id" => $rapat_id];
+                            Yii::$app->saveFile->saveFile($files, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'JadwalRapatFile', 'FileAgenda');
                         }
                     }
                 }

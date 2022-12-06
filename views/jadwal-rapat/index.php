@@ -160,6 +160,30 @@ Modal::end();
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
+                        [
+                            'header' => 'Pengusul Rapat',
+                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'attribute' => 'created_by',
+                            'value' => function ($model) {
+                                $user = User::findOne(['id' => $model->created_by]);
+                                return $user->pegawaii->nama_pegawai;
+                            },
+                            'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
+
+                        [
+                            'header' => 'Bidang Pengusul',
+                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'attribute' => 'created_by',
+                            'value' => function ($model) {
+                                $user = User::findOne(['id' => $model->created_by]);
+                                return $user->pegawaii->bidang->nama_bidang;
+                            },
+                            'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
+
 
                         [
                             'header' => 'status',
@@ -219,6 +243,7 @@ Modal::end();
                             'urlCreator' => function ($action, JadwalRapat $model, $key, $index, $column) {
                                 return Url::toRoute([$action, 'id' => $model->id]);
                             },
+                            'noWrap' => 'true',
                             'template' => '{view} {update} {delete} {file}',
                             'buttons' => [
                                 'view' => function ($url, $model, $key) {

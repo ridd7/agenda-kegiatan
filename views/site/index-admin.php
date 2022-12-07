@@ -105,7 +105,7 @@ $this->title = 'Beranda'; ?>
                             'value' => function ($model) {
                                 return date('l, d/m/Y H:i', $model->waktu_mulai);
                             },
-                            'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [
@@ -124,7 +124,7 @@ $this->title = 'Beranda'; ?>
                             'value' => function ($model) {
                                 return date('l, d/m/Y H:i', $model->waktu_selesai);
                             },
-                            'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [
@@ -140,7 +140,7 @@ $this->title = 'Beranda'; ?>
                             'value' => function ($model) {
                                 return $model->tempat->nama_tempat;
                             },
-                            'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
+                            'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
 

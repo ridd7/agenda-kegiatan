@@ -58,7 +58,7 @@ $this->title = 'Beranda'; ?>
     </div>
 
     <div class="card">
-        <div class="card-header" style="background-color: #F06292;">
+        <div class="card-header" style="background-color: #000000;">
             <h3 class=" card-title text-white"><b>Sekretariat</b></h3>
             <div class="card-tools">
                 <!-- Collapse Button -->
@@ -80,21 +80,19 @@ $this->title = 'Beranda'; ?>
                     'columns' => [
                         [
                             'class' => 'kartik\grid\SerialColumn',
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/background.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: black;'],
                             'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [
                             'header' => 'Nama Rapat',
-                            'filterOptions' => ['style' => 'background-image: url("img/background.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/background.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: black;'],
                             'attribute' => 'nama_rapat',
                             'contentOptions' => ['style' => ' text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
                             'header' => 'Waktu Mulai',
-                            'filterOptions' => ['style' => 'background-image: url("img/background.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/background.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: black;'],
                             'filter' => DateTimePicker::widget([
                                 'model' => $searchModel,
                                 'attribute' => 'waktu_mulai',
@@ -112,7 +110,6 @@ $this->title = 'Beranda'; ?>
 
                         [
                             'header' => 'Waktu Selesai',
-                            'filterOptions' => ['style' => 'background-image: url("img/background.png")'],
                             'filter' => DateTimePicker::widget([
                                 'model' => $searchModel,
                                 'attribute' => 'waktu_selesai',
@@ -122,7 +119,7 @@ $this->title = 'Beranda'; ?>
 
                                 ]
                             ]),
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/background.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: black'],
                             'attribute' => 'waktu_selesai',
                             'value' => function ($model) {
                                 return date('l, d/m/Y H:i', $model->waktu_selesai);
@@ -132,14 +129,13 @@ $this->title = 'Beranda'; ?>
 
                         [
                             'header' => 'Lokasi Rapat',
-                            'filterOptions' => ['style' => 'background-image: url("img/background.png")'],
                             'filter' => ArrayHelper::map(JadwalRapatTempat::find()->asArray()->all(), 'nama_tempat', 'nama_tempat'),
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'options' => ['prompt' => ''],
                                 'pluginOptions' => ['allowClear' => true],
                             ],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/background.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: black'],
                             'attribute' => 'nama_tempat',
                             'value' => function ($model) {
                                 return $model->tempat->nama_tempat;
@@ -151,14 +147,13 @@ $this->title = 'Beranda'; ?>
                         [
                             'header' => 'status',
                             'format' => 'raw',
-                            'filterOptions' => ['style' => 'background-image: url("img/background.png")'],
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'data' => [1 => 'Diproses', 2 => 'Ditolak', 3 => 'Diterima'],
                                 'options' => ['prompt' => ''],
                                 'pluginOptions' => ['allowClear' => true],
                             ],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/background.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: black;'],
                             'attribute' => 'status',
                             'value' => function ($model) {
                                 $role = Yii::$app->manajemen->getPenugasan();
@@ -216,7 +211,7 @@ $this->title = 'Beranda'; ?>
         <!-- /.card-body -->
     </div>
     <div class="card">
-        <div class="card-header" style="background-color: #10A19D;">
+        <div class="card-header" style="background-color: #000000;">
             <h3 class=" card-title text-white"><b>Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah</b></h3>
             <div class="card-tools">
                 <!-- Collapse Button -->
@@ -231,7 +226,7 @@ $this->title = 'Beranda'; ?>
         <!-- /.card-body -->
     </div>
     <div class="card">
-        <div class="card-header" style="background-color: #62B6B7;">
+        <div class="card-header" style="background-color: #000000;">
             <h3 class=" card-title text-white"><b>Pemerintahan dan Pembangunan Manusia</b></h3>
             <div class="card-tools">
                 <!-- Collapse Button -->
@@ -246,7 +241,7 @@ $this->title = 'Beranda'; ?>
         <!-- /.card-body -->
     </div>
     <div class="card">
-        <div class="card-header" style="background-color: #62B6B7;">
+        <div class="card-header" style="background-color: #000000;">
             <h3 class=" card-title text-white"><b>Infrastruktur dan Kewilayahan</b></h3>
             <div class="card-tools">
                 <!-- Collapse Button -->
@@ -262,7 +257,7 @@ $this->title = 'Beranda'; ?>
     </div>
 
     <div class="card">
-        <div class="card-header" style="background-color: #62B6B7;">
+        <div class="card-header" style="background-color: #000000;">
             <h3 class=" card-title text-white"><b>Perekonomian dan Sumber Daya Alam</b></h3>
             <div class="card-tools">
                 <!-- Collapse Button -->

@@ -184,7 +184,6 @@ Modal::end();
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
-
                         [
                             'header' => 'status',
                             'format' => 'raw',
@@ -200,7 +199,6 @@ Modal::end();
                             'value' => function ($model) {
                                 $role = Yii::$app->manajemen->getPenugasan();
                                 if ($role == 'subbag_umum') {
-
                                     if ($model->status == 1) {
                                         return Html::a('Diproses', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
                                             'class' => 'btn btn-primary btn-xs',
@@ -222,6 +220,13 @@ Modal::end();
                                             'role' => 'modal-remote',
                                             'data-toggle' => 'tooltip'
                                         ]);
+                                    } else if ($model->status == 4) {
+                                        return Html::a('Selesai Dilaksanakan', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
+                                            'class' => 'btn btn-info btn-xs',
+                                            'title' => "Ubah Status",
+                                            'role' => 'modal-remote',
+                                            'data-toggle' => 'tooltip'
+                                        ]);
                                     }
                                 } elseif ($role == 'bidang_bappeda') {
                                     if ($model->status == 1) {
@@ -230,6 +235,8 @@ Modal::end();
                                         return Html::a('Ditolak', ['#'], ['class' => 'btn btn-danger btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     } else if ($model->status == 3) {
                                         return Html::a('Diterima', ['#'], ['class' => 'btn btn-success btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
+                                    } else if ($model->status == 4) {
+                                        return Html::a('Selesai Dilaksanakan', ['#'], ['class' => 'btn btn-info btn-xs disabled', 'data-pjax' => 0, 'disabled' => true]);
                                     }
                                 }
                             },
@@ -268,7 +275,7 @@ Modal::end();
                                 'update' => function ($url, $model, $key) {
                                     $id = Yii::$app->user->id;
                                     $role = Yii::$app->manajemen->getPenugasan();
-                                    if ($id == $model->created_by || $role == 'subbag_umum') {
+                                    if ($id == $model->created_by && $model->status != 4 || $role == 'subbag_umum' && $model->status != 4) {
                                         return Html::a(
                                             '<i class="fa fa-fas fa-pen"></i> ',
                                             Url::toRoute(['jadwal-rapat/update', 'id' => $model->id]),
@@ -287,7 +294,7 @@ Modal::end();
                                 'delete' => function ($url, $model, $key) {
                                     $id = Yii::$app->user->id;
                                     $role = Yii::$app->manajemen->getPenugasan();
-                                    if ($id == $model->created_by || $role == 'subbag_umum') {
+                                    if ($id == $model->created_by && $model->status != 4 || $role == 'subbag_umum' && $model->status != 4) {
                                         return Html::a(
                                             '<i class="fa fa-fas fa-trash"></i> ',
                                             Url::toRoute(['jadwal-rapat/delete', 'id' => $model->id]),
@@ -305,6 +312,26 @@ Modal::end();
                                         return '';
                                     }
                                 },
+
+                                'file' => function ($url, $model, $Key) {
+                                    $x = $model->status;
+                                    $id = Yii::$app->user->id;
+                                    $role = Yii::$app->manajemen->getPenugasan();
+                                    if ($id == $model->created_by && $x == 4 || $role == 'subbag_umum' && $x == 4) {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-file"></i> Tambah File Pendukung',
+                                            Url::toRoute(['jadwal-rapat/upload', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-info ',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => 'Tambah File Pendukung',
+                                            ]
+                                        );
+                                    } else {
+                                        return '';
+                                    }
+                                }
 
                             ],
 
@@ -325,29 +352,8 @@ Modal::begin([
 Modal::end();
 Pjax::end();
 $js = <<< JS
-    // $('#modalButton').on('click', function () {
-    //     $('#modalsopen').modal('show')
-    //             .find('#modalContent')
-    //             .load($(this).attr('value'));
-    // });
 
-    $('.changeButton').on('click', function () {
-        $('#changeopen').modal('show')
-                .find('#modalContent')
-                .load($(this).attr('value'));
-    });
 
-    $('.editButton').on('click', function () {
-        $('#openview').modal('show')
-                .find('#modalContent')
-                .load($(this).attr('value'));
-    });
-
-    $('.viewButton').on('click', function () {
-        $('#viewdata').modal('show')
-                .find('#modalContent')
-                .load($(this).attr('value'));
-    });
 JS;
 $this->registerJs($js, View::POS_END);
 

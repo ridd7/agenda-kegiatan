@@ -5,6 +5,7 @@ namespace app\models;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\JadwalRapat;
+use Yii;
 
 /**
  * JadwalRapatSearch represents the model behind the search form of `app\models\JadwalRapat`.
@@ -41,8 +42,22 @@ class JadwalRapatSearch extends JadwalRapat
      */
     public function search($params)
     {
-        $query = JadwalRapat::find();
-        $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($role == "bidang_bappeda") {
+            $user = User::findOne(['id' => Yii::$app->user->identity->id]);
+            $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+            $query = JadwalRapat::find()->where(['pegawai.id_bidang' => $pegawai->id_bidang]);
+            $query->leftJoin('user', 'jadwal_rapat.created_by = user.id');
+            $query->leftJoin('pegawai', 'user.id_pegawai = pegawai.id');
+            $query->leftJoin('pegawai_bidang', 'pegawai.id_bidang = pegawai_bidang.id');
+            $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
+        } else if ($role == "subbag_umum") {
+            $query = JadwalRapat::find();
+            $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
+        } else {
+            $query = JadwalRapat::find();
+            $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
+        }
 
         // add conditions that should always apply here
 

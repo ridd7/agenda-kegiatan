@@ -1,6 +1,7 @@
 <?php
 
 namespace app\models;
+
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
 use Yii;

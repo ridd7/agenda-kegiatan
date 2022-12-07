@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\AgendaKegiatan;
 use app\models\JadwalRapat;
+use app\models\JadwalRapatSearch;
 use Yii;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -66,9 +67,10 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
+        $searchModel = new JadwalRapatSearch();
+        $dataProvider = $searchModel->search($this->request->queryParams);
         // $this->layout = 'main';
         $role = Yii::$app->manajemen->getPenugasan();
-
         $model_user = User::find()->count();
         $agenda = AgendaKegiatan::find()->count();
         $rapat = JadwalRapat::find()->count();
@@ -76,7 +78,9 @@ class SiteController extends Controller
             'model_user' => $model_user,
             'agenda' => $agenda,
             'rapat' => $rapat,
-            'role' => $role
+            'role' => $role,
+            'searchModel' => $searchModel,
+            'dataProvider' => $dataProvider,
         ]);
     }
 

@@ -16,9 +16,6 @@ $this->params['breadcrumbs'][] = 'Update';
     <?= $this->render('_form', [
         'model' => $model,
         'tempat_rapat' => $tempat_rapat,
-        'model_makanan' => $model_makanan,
-        'file_rapat' => $file_rapat,
-        'file_rapats' => $file_rapats,
 
     ]) ?>
 

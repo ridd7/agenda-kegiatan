@@ -89,7 +89,7 @@ class UserController extends Controller
                 $pegawai->nip = $model->username;
                 $pegawai->id_golongan = $modelgolongan->id;
                 $pegawai->id_jabatan = $modeljabatan->id;
-                $pegawai->save();
+                $pegawai->save(false);
                 $model->id_pegawai = $pegawai->id;
                 $model->generateAuthKey();
                 $model->setPassword($model->password_hash);
@@ -144,6 +144,9 @@ class UserController extends Controller
     {
         $model = $this->findModel($id);
         $pegawai = Pegawai::findOne(['id' => $model->id_pegawai]);
+        if(!$pegawai){
+            $pegawai = new Pegawai();
+        }
         if ($pegawai->id_bidang) {
             $bidang = PegawaiBidang::findOne(['id' => $pegawai->id_bidang]);
         } else {
@@ -200,7 +203,9 @@ class UserController extends Controller
      */
     public function actionDelete($id)
     {
+        
         $this->findModel($id)->delete();
+
 
         return $this->redirect(['index']);
     }

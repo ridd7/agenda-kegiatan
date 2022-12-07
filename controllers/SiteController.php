@@ -68,19 +68,28 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $searchModel = new JadwalRapatSearch();
-        $dataProvider = $searchModel->search($this->request->queryParams);
+        $datasekretaris = $searchModel->searchsekretaris($this->request->queryParams);
+        $datadata = $searchModel->searchdata($this->request->queryParams);
+        $datafisik = $searchModel->searchfisik($this->request->queryParams);
+        $datasosbud = $searchModel->searchsosbud($this->request->queryParams);
+        $dataekonomi = $searchModel->searchekonomi($this->request->queryParams);
         // $this->layout = 'main';
         $role = Yii::$app->manajemen->getPenugasan();
         $model_user = User::find()->count();
         $agenda = AgendaKegiatan::find()->count();
         $rapat = JadwalRapat::find()->count();
+
         return $this->render('index-admin', [
             'model_user' => $model_user,
             'agenda' => $agenda,
             'rapat' => $rapat,
             'role' => $role,
             'searchModel' => $searchModel,
-            'dataProvider' => $dataProvider,
+            'datasekretaris' => $datasekretaris,
+            'datadata' => $datadata,
+            'datafisik' => $datafisik,
+            'datasosbud' => $datasosbud,
+            'dataekonomi' => $dataekonomi,
         ]);
     }
 

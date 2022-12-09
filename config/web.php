@@ -28,7 +28,6 @@ return [
         ],
         'request' => [
             'csrfParam' => '_csrf-X2NzcmYtbWFuYWplbWVu',
-            'enableCsrfValidation' => false,
         ],
         'user' => [
             'identityClass' => 'app\models\User',

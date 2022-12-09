@@ -253,7 +253,6 @@ class AgendaKegiatanController extends Controller
                     if ($file_agenda) {
                         $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
                         if (!empty($file))
-
                             if ($file) {
                                 $file_mime_type = [$file->type];
                                 $file_extension = ['.' . $file->extension];

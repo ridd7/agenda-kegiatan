@@ -8,13 +8,20 @@ use app\models\LoginForm;
 use yii\filters\VerbFilter;
 use yii\web\UnauthorizedHttpException;
 use app\helpers\BehaviorsFromParamsHelper;
+use app\models\AgendaDataDisposisi;
+use app\models\AgendaDisposisi;
+use app\models\AgendaFile;
 use app\models\AgendaKegiatan;
 use app\models\JadwalRapat;
+use app\models\JadwalRapatTempat;
 use app\models\Pegawai;
 use app\models\TodoList;
 use app\models\User;
 use app\models\Users;
+use yii\data\ArrayDataProvider;
+use yii\helpers\ArrayHelper;
 
+date_default_timezone_set("Asia/Jakarta");
 /**
  * Auth Controller API
  */
@@ -96,9 +103,92 @@ class AuthController extends Controller
 
     public function actionGetAgenda()
     {
+        $hasil = [];
         $agenda = AgendaKegiatan::find()->all();
-        return [
-            'agenda' => $agenda,
-        ];
+        foreach($agenda as $agendas){
+            $jam = date("H:i", $agendas->tgl_kegiatan);
+            $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
+            $temp = [];
+            $file_model = AgendaFile::find()->where(['id_kegiatan' => $agendas->id])->all();
+            $file = [];
+            $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
+            $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
+            $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
+            foreach($file_model as $file){
+                if(Yii::$app->FileAgenda->has($file->nama_file)){
+                    array_push($file,[
+                        $file->nama_file_asli = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file)
+                    ]);
+                };
+                }
+
+            $temp = [
+                'id' => $agendas->id,
+                'nama_rapat' => $agendas->nama_rapat,
+                'tgl_kegiatan' => $agendas->tgl_kegiatan,
+                'asal_surat' => $agendas->asal_surat,
+                'tempat' => $agendas->tempat,
+                'jam' => $jam,
+                'catatan' => $agendas->catatan,
+                'disposisi' => $disposisi,
+                'file' => $file,
+
+            ];
+
+            array_push($hasil,$temp);
+        }
+
+
+        $provider = new ArrayDataProvider([
+            'allModels' => $hasil,
+            // 'pagination' => [
+            //     'pageSize' => 10,
+            // ],
+            // 'sort' => [
+            //     'attributes' => ['id', 'name'],
+            // ],
+        ]);
+
+        return $provider;
+    }
+
+    public function actionGetRapat()
+    {
+        $hasil = [];
+        $agenda = JadwalRapat::find()->all();
+        foreach($agenda as $agendas){
+            $jam_mulai = date("H:i", $agendas->waktu_mulai);
+            $jam_selesai = date("H:i", $agendas->waktu_selesai);
+            $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
+            $agendas->waktu_selesai = date("Y-m-d", $agendas->waktu_selesai);
+            $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
+            $temp = [];
+            $temp = [
+                'id' => $agendas->id,
+                'nama_rapat' => $agendas->nama_rapat,
+                'waktu_mulai' => $agendas->waktu_mulai,
+                'waktu_selesai' => $agendas->waktu_selesai,
+                'jam_mulai' => $jam_mulai,
+                'jam_selesai' => $jam_selesai,
+                'tempat' => $tempat->nama_tempat,
+                'jumlah_peserta' => $agendas->jumlah_peserta,
+
+            ];
+
+            array_push($hasil,$temp);
+        }
+
+
+        $provider = new ArrayDataProvider([
+            'allModels' => $hasil,
+            // 'pagination' => [
+            //     'pageSize' => 10,
+            // ],
+            // 'sort' => [
+            //     'attributes' => ['id', 'name'],
+            // ],
+        ]);
+
+        return $provider;
     }
 }

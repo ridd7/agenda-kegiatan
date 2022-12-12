@@ -28,7 +28,6 @@
         "yiisoft/yii2-symfonymailer": "^2.0",
         "symfony/google-mailer": "^5.4",
         "mdmsoft/yii2-admin": "~2.0",
-        "bizley/jwt": "3.0",
         "kartik-v/yii2-widget-fileinput": "dev-master",
         "kartik-v/yii2-widget-select2": "dev-master",
         "kartik-v/yii2-grid": "dev-master",
@@ -37,7 +36,8 @@
         "kartik-v/yii2-widget-datetimepicker": "dev-master",
         "biladina/yii2-ajaxcrud-bs4": "~2.0",
         "kartik-v/yii2-number": "dev-master",
-        "bevin1984/yii2-minio": "0.0.1"
+        "bevin1984/yii2-minio": "0.0.1",
+        "bizley/jwt": "^3.4"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

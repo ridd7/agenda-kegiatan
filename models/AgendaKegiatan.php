@@ -96,7 +96,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getAgendaFiles()
+    public function getFiles()
     {
         return $this->hasMany(AgendaFile::class, ['id_kegiatan' => 'id']);
     }

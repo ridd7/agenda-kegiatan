@@ -101,26 +101,60 @@ class AuthController extends Controller
         ]);
     }
 
+    public function actionInsertRapat()
+    {
+        $nama_rapat = $this->request->post('nama_rapat');
+        $ruang_rapat = $this->request->post('ruang_rapat');
+        $tanggal = $this->request->post('tanggal');
+        $waktu_mulai = $this->request->post('waktu_mulai');
+        $waktu_selesai = $this->request->post('waktu_selesai');
+        $jumlah_peserta = $this->request->post('jumlah_peserta');
+        $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $ruang_rapat]);
+        $model = new JadwalRapat();
+        $model->attributes = [
+            'nama_rapat' => $nama_rapat,
+            'id_tempat' => $tempat->id,
+            'jumlah_peserta' => $jumlah_peserta,
+            'waktu_mulai' => strtotime($tanggal . $waktu_mulai),
+            'waktu_selesai' => strtotime($tanggal . $waktu_selesai),
+            'status' => 1,
+        ];
+        if ($model->save()) {
+            return $this->asJson([
+                'status' => 200,
+                'message' => 'Berhasil Menjadwalkan Ruang Rapat',
+
+            ]);
+        } else {
+            return $this->asJson([
+                'status' => 400,
+                'message' => 'Gagal Menjadwalkan Ruang Rapat',
+
+            ]);
+        }
+    }
+
     public function actionGetAgenda()
     {
         $hasil = [];
         $agenda = AgendaKegiatan::find()->all();
-        foreach($agenda as $agendas){
+        foreach ($agenda as $agendas) {
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
             $temp = [];
             $file_model = AgendaFile::find()->where(['id_kegiatan' => $agendas->id])->all();
-            $file = [];
+            $filek = [];
             $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
             $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
             $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
-            foreach($file_model as $file){
-                if(Yii::$app->FileAgenda->has($file->nama_file)){
-                    array_push($file,[
-                        $file->nama_file_asli = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file)
+            foreach ($file_model as $file) {
+                if (Yii::$app->FileAgenda->has($file->nama_file)) {
+                    array_push($filek, [
+                        'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                        'nama_file' => $file->nama_file_asli
                     ]);
                 };
-                }
+            }
 
             $temp = [
                 'id' => $agendas->id,
@@ -131,11 +165,11 @@ class AuthController extends Controller
                 'jam' => $jam,
                 'catatan' => $agendas->catatan,
                 'disposisi' => $disposisi,
-                'file' => $file,
+                'file' => $filek,
 
             ];
 
-            array_push($hasil,$temp);
+            array_push($hasil, $temp);
         }
 
 
@@ -156,7 +190,7 @@ class AuthController extends Controller
     {
         $hasil = [];
         $agenda = JadwalRapat::find()->all();
-        foreach($agenda as $agendas){
+        foreach ($agenda as $agendas) {
             $jam_mulai = date("H:i", $agendas->waktu_mulai);
             $jam_selesai = date("H:i", $agendas->waktu_selesai);
             $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
@@ -175,7 +209,7 @@ class AuthController extends Controller
 
             ];
 
-            array_push($hasil,$temp);
+            array_push($hasil, $temp);
         }
 
 

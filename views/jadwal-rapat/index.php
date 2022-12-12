@@ -167,7 +167,11 @@ Modal::end();
                             'attribute' => 'created_by',
                             'value' => function ($model) {
                                 $user = User::findOne(['id' => $model->created_by]);
-                                return $user->pegawaii->nama_pegawai;
+                                if ($user->id_pegawai) {
+                                    return $user->pegawaii->nama_pegawai;
+                                } else {
+                                    return '';
+                                }
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
@@ -179,7 +183,11 @@ Modal::end();
                             'attribute' => 'created_by',
                             'value' => function ($model) {
                                 $user = User::findOne(['id' => $model->created_by]);
-                                return $user->pegawaii->bidang->nama_bidang;
+                                if ($user->id_pegawai) {
+                                    return $user->pegawaii->bidang->nama_bidang;
+                                } else {
+                                    return '';
+                                }
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],

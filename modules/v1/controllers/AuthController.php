@@ -13,6 +13,8 @@ use app\models\AgendaDisposisi;
 use app\models\AgendaFile;
 use app\models\AgendaKegiatan;
 use app\models\JadwalRapat;
+use app\models\JadwalRapatFile;
+use app\models\JadwalRapatKonsumsi;
 use app\models\JadwalRapatTempat;
 use app\models\Pegawai;
 use app\models\TodoList;
@@ -68,6 +70,7 @@ class AuthController extends Controller
                     'email' => $user->email,
                     'isSuccess' => 200,
                     'role' => $role,
+                    'id' => $id,
                     'nama_pegawai' => $nama_pegawai,
                     'message' => 'login berhasil!',
                     'token' => User::generateJwtToken(Yii::$app->user->identity->id),
@@ -92,6 +95,70 @@ class AuthController extends Controller
             'data' => 'hello world',
             'message' => 100,
         ]);
+    }
+
+    public function actionGetRapatOrang()
+    {
+        $hasil = [];
+        $agenda = JadwalRapat::findAll(['created_by' => $this->request->post('id')]);
+        foreach ($agenda as $agendas) {
+            $filek = [];
+            $konsum_ = 0;
+            $harga = 1;
+            $jam_mulai = date("H:i", $agendas->waktu_mulai);
+            $jam_selesai = date("H:i", $agendas->waktu_selesai);
+            $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
+            $agendas->waktu_selesai = date("Y-m-d", $agendas->waktu_selesai);
+            $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
+            $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $agendas->id]); 
+            foreach($konsumsi as $konsum){
+                if($konsum){
+                    $konsum_ = 0;
+                    $harga = $konsum->harga_satuan * $agendas->jumlah_peserta;
+                    $konsum_ += $harga;
+                }
+            }
+            $files = JadwalRapatFile::findAll(['jadwal_rapat_id' => $agendas->id]);
+            foreach($files as $file){
+                if(Yii::$app->FileAgenda->has($file->nama_file)){
+                    array_push($filek, [
+                        'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                        'nama_file' => $file->nama_file_asli
+                    ]);
+                }
+            }
+
+            $temp = [];
+            $temp = [
+                'id' => $agendas->id,
+                'nama_rapat' => $agendas->nama_rapat,
+                'waktu_mulai' => $agendas->waktu_mulai,
+                'waktu_selesai' => $agendas->waktu_selesai,
+                'jam_mulai' => $jam_mulai,
+                'jam_selesai' => $jam_selesai,
+                'tempat' => $tempat->nama_tempat,
+                'total' => $konsum,
+                'jumlah_peserta' => $agendas->jumlah_peserta,
+                'file' => $filek,
+
+            ];
+
+            array_push($hasil, $temp);
+        }
+
+
+        $provider = new ArrayDataProvider([
+            'allModels' => $hasil,
+            // 'pagination' => [
+            //     'pageSize' => 10,
+            // ],
+            // 'sort' => [
+            //     'attributes' => ['id', 'name'],
+            // ],
+        ]);
+
+        return $provider;
+
     }
 
     public function actionData()

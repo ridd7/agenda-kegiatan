@@ -85,6 +85,7 @@ class AuthController extends Controller
         }
     }
 
+
     public function actionMasuk()
     {
         return $this->asJson([
@@ -99,6 +100,24 @@ class AuthController extends Controller
             'status' => 200,
             'name' => true,
         ]);
+    }
+
+    public function actionUbah()
+    {
+        $model = User::findOne(['username' => $this->request->post('NIP')]);
+        $model->setPassword($this->request->post('password'));
+
+        if ($model->save()) {
+            return $this->asJson([
+                'status' => 200,
+                'Message' => 'Password Berhasil Diubah',
+            ]);
+        } else {
+            return $this->asJson([
+                'status' => 300,
+                'Message' => $model->errors,
+            ]);
+        }
     }
 
     public function actionInsertRapat()

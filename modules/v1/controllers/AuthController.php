@@ -110,17 +110,16 @@ class AuthController extends Controller
             $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
             $agendas->waktu_selesai = date("Y-m-d", $agendas->waktu_selesai);
             $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
-            $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $agendas->id]); 
-            foreach($konsumsi as $konsum){
-                if($konsum){
-                    $konsum_ = 0;
+            $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $agendas->id]);
+            foreach ($konsumsi as $konsum) {
+                if ($konsum) {
                     $harga = $konsum->harga_satuan * $agendas->jumlah_peserta;
                     $konsum_ += $harga;
                 }
             }
             $files = JadwalRapatFile::findAll(['jadwal_rapat_id' => $agendas->id]);
-            foreach($files as $file){
-                if(Yii::$app->FileAgenda->has($file->nama_file)){
+            foreach ($files as $file) {
+                if (Yii::$app->FileAgenda->has($file->nama_file)) {
                     array_push($filek, [
                         'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
                         'nama_file' => $file->nama_file_asli
@@ -137,7 +136,7 @@ class AuthController extends Controller
                 'jam_mulai' => $jam_mulai,
                 'jam_selesai' => $jam_selesai,
                 'tempat' => $tempat->nama_tempat,
-                'total' => $konsum,
+                'total' => $konsum_,
                 'jumlah_peserta' => $agendas->jumlah_peserta,
                 'file' => $filek,
 
@@ -158,7 +157,6 @@ class AuthController extends Controller
         ]);
 
         return $provider;
-
     }
 
     public function actionData()

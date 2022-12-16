@@ -46,10 +46,14 @@ class JadwalRapatController extends Controller
      */
     public function actionIndex()
     {
-
         $searchModel = new JadwalRapatSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
+        $model = JadwalRapat::find()->where(['>=', strtotime(date("Y-m-d H:i")), 'waktu_selesai'])->andWhere(['status' => 3])->all();
+        foreach ($model as $models) {
+            $models->status = 4;
+            $models->save();
+        }
 
         return $this->render('index', [
             'searchModel' => $searchModel,

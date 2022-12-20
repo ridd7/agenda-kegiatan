@@ -5,6 +5,7 @@ namespace app\controllers;
 use app\models\AgendaKegiatan;
 use app\models\JadwalRapat;
 use app\models\JadwalRapatSearch;
+use app\models\JadwalRapatTempat;
 use Yii;
 use yii\filters\AccessControl;
 use yii\web\Controller;
@@ -67,16 +68,18 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        $searchModel = new JadwalRapatSearch();
-        // $this->layout = 'main';
+        $modelrapat = new JadwalRapat();
+        $tempat_rapat = new JadwalRapatTempat();
         $role = Yii::$app->manajemen->getPenugasan();
         $model = JadwalRapat::findAll(['id_tempat' => 1]);
         $model2 = JadwalRapat::findAll(['id_tempat' => 2]);
         $model3 = JadwalRapat::findAll(['id_tempat' => 3]);
         $hasil = [];
+        $hasil2 = [];
+        $hasil3 = [];
 
-        foreach($model as $model_){
-            $model_->waktu_mulai= date("Y-m-d H:i", $model_->waktu_mulai);
+        foreach ($model as $model_) {
+            $model_->waktu_mulai = date("Y-m-d H:i", $model_->waktu_mulai);
             $model_->waktu_selesai = date("Y-m-d H:i", $model_->waktu_selesai);
             $temp = [
                 'title' => $model_->nama_rapat,
@@ -85,14 +88,44 @@ class SiteController extends Controller
             ];
 
             array_push($hasil, $temp);
+        }
 
+        foreach ($model2 as $model2_) {
+            $model2_->waktu_mulai = date("Y-m-d H:i", $model2_->waktu_mulai);
+            $model2_->waktu_selesai = date("Y-m-d H:i", $model2_->waktu_selesai);
+            $temp2 = [
+                'title' => $model2_->nama_rapat,
+                'start' => $model2_->waktu_mulai,
+                'end' => $model2_->waktu_selesai,
+            ];
+
+            array_push($hasil2, $temp2);
+        }
+
+        foreach ($model3 as $model3_) {
+            $model3_->waktu_mulai = date("Y-m-d H:i", $model3_->waktu_mulai);
+            $model3_->waktu_selesai = date("Y-m-d H:i", $model3_->waktu_selesai);
+            $temp3 = [
+                'title' => $model3_->nama_rapat,
+                'start' => $model3_->waktu_mulai,
+                'end' => $model3_->waktu_selesai,
+            ];
+
+            array_push($hasil3, $temp3);
         }
         $hasil = json_encode($hasil);
+        $hasil2 = json_encode($hasil2);
+        $hasil3 = json_encode($hasil3);
 
 
         return $this->render('index-admin', [
             'role' => $role,
-            'hasil' => $hasil
+            'hasil' => $hasil,
+            'hasil2' => $hasil2,
+            'hasil3' => $hasil3,
+            'modelrapat' => $modelrapat,
+            'tempat_rapat' => $tempat_rapat
+
         ]);
     }
 

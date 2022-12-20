@@ -49,7 +49,7 @@ use yii\helpers\Url;
     <div class="row">
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_mulai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Waktu Mulai Sewa', 'id' => 'waktu_mulai'],
+                'options' => ['placeholder' => 'Waktu Mulai', 'id' => 'waktu_mulai'],
                 'pluginOptions' => [
                     'format' => 'd-m-yyyy hh:ii',
                     'autoclose' => true,
@@ -60,7 +60,7 @@ use yii\helpers\Url;
         </div>
         <div class="col-md-6">
             <?= $form->field($model, 'waktu_selesai')->widget(DateTimePicker::classname(), [
-                'options' => ['placeholder' => 'Waktu Selesai Sewa', 'id' => 'waktu_selesai'],
+                'options' => ['placeholder' => 'Waktu Selesai ', 'id' => 'waktu_selesai'],
                 'pluginOptions' => [
                     'format' => 'd-m-yyyy hh:ii',
                     'autoclose' => true,

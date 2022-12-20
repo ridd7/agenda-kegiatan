@@ -142,6 +142,13 @@ $this->params['breadcrumbs'][] = $this->title;
                             'role' => 'modal-remote',
                             'data-toggle' => 'tooltip'
                         ]);
+                    }else if ($model->status == 4) {
+                        return Html::a('Selesai Dilaksanakan', Url::toRoute(['#']), [
+                            'class' => 'btn btn-info btn-xs disabled',
+                            'title' => "Ubah Status",
+                            'role' => 'modal-remote',
+                            'data-toggle' => 'tooltip'
+                        ]);
                     }
                 }
             ],

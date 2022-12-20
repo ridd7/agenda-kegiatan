@@ -115,11 +115,7 @@ class AgendaKegiatanController extends Controller
         $model2 = new JadwalRapat();
         $model_catatan = new \yii\base\DynamicModel(['catatan']);
         $model_catatan->addRule(['catatan'], 'safe');
-        $model_makanan = new \yii\base\DynamicModel(['makanan', 'harga']);
-        $model_makanan->addRule(['makanan'], 'safe');
-        $model_makanan->addRule(['harga'], 'integer');
         $tempat_rapat = new JadwalRapatTempat();
-        $file_rapat = new JadwalRapatFile();
 
         if ($request->isAjax) {
             /*
@@ -133,14 +129,12 @@ class AgendaKegiatanController extends Controller
                         'model' => $model,
                         'model2' => $model2,
                         'tempat_rapat' => $tempat_rapat,
-                        'model_makanan' => $model_makanan,
                         'model_catatan' => $model_catatan,
-                        'file_rapat' => $file_rapat,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
-            } else if ($model->load($request->post()) && $model2->load($request->post()) && $tempat_rapat->load($request->post()) && $model_makanan->load($request->post()) && $file_rapat->load($request->post())) {
+            } else if ($model->load($request->post()) && $model2->load($request->post()) && $tempat_rapat->load($request->post())) {
                 $model2->nama_rapat = $model->nama_rapat;
                 $model2->waktu_mulai = strtotime($model2->waktu_mulai);
                 $model2->waktu_selesai = strtotime($model2->waktu_selesai);
@@ -150,30 +144,6 @@ class AgendaKegiatanController extends Controller
                 $model2->id_tempat = $tempat->id;
                 if ($model2->save()) {
                     $rapat_id = $model2->id;
-                    if (is_array($model_makanan->makanan)) {
-                        for ($i = 0; $i < count($model_makanan->makanan); $i++) {
-                            $model_makanans = new JadwalRapatKonsumsi();
-                            $model_makanans->id_rapat = $rapat_id;
-                            $model_makanans->nama_makanan = $model_makanan->makanan[$i];
-                            $model_makanans->harga_satuan = str_replace(',', '', $model_makanan->harga[$i]);
-                            $model_makanans->save();
-                        }
-                    } else {
-                        $model_makanans = new JadwalRapatKonsumsi();
-                        $model_makanans->id_rapat = $rapat_id;
-                        $model_makanans->nama_makanan = $model_makanan->makanan;
-                        $model_makanans->harga_satuan = $model_makanan->harga;
-                        $model_makanans->save();
-                    }
-                    if ($file_rapat) {
-                        $file = UploadedFile::getInstances($file_rapat, 'nama_file_asli');
-                        foreach ($file as $files) {
-                            $file_mime_type = [$files->type];
-                            $file_extension = ['.' . $files->extension];
-                            $field = ["jadwal_rapat_id" => $rapat_id];
-                            Yii::$app->saveFile->saveFile($files, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'JadwalRapatFile', 'FileAgenda');
-                        }
-                    }
                 }
                 return [
                     'forceReload' => '#crud-datatable-pjax',
@@ -188,7 +158,6 @@ class AgendaKegiatanController extends Controller
                         'model' => $model,
                         'model2' => $model2,
                         'model_catatan' => $model_catatan,
-                        'file_rapat' => $file_rapat,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])

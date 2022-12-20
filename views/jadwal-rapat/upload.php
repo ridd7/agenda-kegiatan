@@ -62,51 +62,46 @@ use yii\helpers\Url;
 
     <hr>
 
-    <?php
-    if (!empty($file_rapat)) {
-        $file = [];
-        $jsonfile = [];
-        if (isset($file_rapat)) {
-            if (($file_rapat)) {
-                foreach ($file_rapat as $file_rapats) {
-                    $file[] = $file_rapats->nama_file ? Yii::$app->FileAgenda->getPresignedUrl($file_rapats->nama_file) : [];
-                    // $proposal_dasar[] = (Yii::$app->storageUsulan->has($proposal_usulan->nama_file)) ? Url::base().'/data/usulan/'.$proposal_usulan->nama_file : $proposal_usulan->nama_file_asli;
-                    $jsonfile[] = [
-                        'filetype' => $file_rapats->mime_type, 'type' => ($file_rapats->mime_type == 'application/pdf') ? 'pdf' : (($file_rapats->mime_type == 'video/mp4' || $file_rapats->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' => $file_rapats->nama_file_asli, 'key' => $file_rapats->mime_type, 'key' =>  $file_rapats->id,
-                    ];
-                }
-            }
-        }
-    }
+    <div class="row">
+        <div class="col-md-5">
+        <?php echo '<label class="control-label">Upload File Absensi</label>';?>
 
-    ?>
+        </div>
+        <div class="col-md-7">
+        <?= $form->field($file_absensi, 'file_absensi[]')->fileInput(['multiple' => true])->label(false) ?>
+        </div>
+    </div>
 
+    <div class="row">
+        <div class="col-md-5">
+        <?php echo '<label class="control-label">Upload File Video Rapat </label>';?>
 
-    <?php echo '<label class="control-label">Upload File Pendukung</label>';
-    echo FileInput::widget([
-        'model' => $file_rapats,
-        'attribute' => 'nama_file_asli[]',
-        'name' => 'nama_file_asli[]',
-        'options' => ['multiple' => true],
-        'pluginOptions' => [
-            'deleteUrl' => '?r=jadwal-rapat/hapus-berkas-ajax',
-            'initialPreview' => (!empty($file_rapat) ? $file : []),
-            'initialPreviewConfig' => (!empty($file_rapat) ? $jsonfile : []),
-            'showCancel' => false,
-            'maxFileCount' => 10,
-            'initialPreviewAsData' => true,
-            'overwriteInitial' => false,
-            'showUpload' => false,
-            'showRemove' => true,
-            'browseLabel' => 'Cari File',
-            'dropZoneTitle' => 'Search or Drops File Here'
-        ]
+        </div>
+        <div class="col-md-7">
+        <?= $form->field($file_video, 'file_video[]')->fileInput(['multiple' => true])->label(false) ?>
+        </div>
+    </div>
 
+    <div class="row">
+        <div class="col-md-5">
+        <?php echo '<label class="control-label">Upload File Notulensi</label>';?>
 
-    ]);
-    ?>
+        </div>
+        <div class="col-md-7">
+        <?= $form->field($file_notulensi, 'file_notulensi[]')->fileInput(['multiple' => true])->label(false) ?>
+        </div>
+    </div>
 
+    <div class="row">
+        <div class="col-md-5">
+        <?php echo '<label class="control-label">Upload File Deskripsi Hasil Rapat</label>';?>
 
+        </div>
+        <div class="col-md-7">
+    <?= $form->field($file_hasil_rapat, 'file_hasil_rapat[]')->fileInput(['multiple' => true])->label(false) ?>
+
+        </div>
+    </div>
 
     <?php ActiveForm::end(); ?>
     <?php Pjax::end() ?>
@@ -115,7 +110,6 @@ use yii\helpers\Url;
 </div>
 
 <?php
-$formx = $form->field($file_rapats, 'keterangan')->textInput(['maxlength' => true]);
 // $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
 $field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
 $field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="number" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">';
@@ -132,8 +126,7 @@ $field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-p
 //     ],
 // ]);
 
-$field = trim(preg_replace('/\s\s+/', ' ', $formx));
-$fields = str_replace(array("\r\n", "\r", "\n"), "", $field);
+
 // $fieldharg= trim(preg_replace('/\s\s+/', ' ', $fieldha));
 // $fieldharga = str_replace(array("\r\n","\r", "\n"),"",$fieldharg);
 $waktu = Url::toRoute(['jadwal-rapat/check-time']);

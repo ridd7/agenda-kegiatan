@@ -19,7 +19,7 @@ use yii\web\View;
 
     <?= $form->field($model, 'status')->widget(Select2::classname(), [
         'name' => 'status',
-        'data' => [2 => 'Ditolak', 3 => 'Diterima', 4 => 'Selesai Dilaksanakan'],
+        'data' => [2 => 'Ditolak', 3 => 'Diterima'],
         'options' => ['placeholder' => 'Ubah Status'],
 
     ])

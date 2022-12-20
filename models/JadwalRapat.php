@@ -88,7 +88,7 @@ class JadwalRapat extends \yii\db\ActiveRecord
      *
      * @return \yii\db\ActiveQuery
      */
-    public function getJadwalRapatFiles()
+    public function getFiles()
     {
         return $this->hasMany(JadwalRapatFile::class, ['jadwal_rapat_id' => 'id']);
     }

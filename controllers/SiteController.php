@@ -68,28 +68,31 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $searchModel = new JadwalRapatSearch();
-        $datasekretaris = $searchModel->searchsekretaris($this->request->queryParams);
-        $datadata = $searchModel->searchdata($this->request->queryParams);
-        $datafisik = $searchModel->searchfisik($this->request->queryParams);
-        $datasosbud = $searchModel->searchsosbud($this->request->queryParams);
-        $dataekonomi = $searchModel->searchekonomi($this->request->queryParams);
         // $this->layout = 'main';
         $role = Yii::$app->manajemen->getPenugasan();
-        $model_user = User::find()->count();
-        $agenda = AgendaKegiatan::find()->count();
-        $rapat = JadwalRapat::find()->count();
+        $model = JadwalRapat::findAll(['id_tempat' => 1]);
+        $model2 = JadwalRapat::findAll(['id_tempat' => 2]);
+        $model3 = JadwalRapat::findAll(['id_tempat' => 3]);
+        $hasil = [];
+
+        foreach($model as $model_){
+            $model_->waktu_mulai= date("Y-m-d H:i", $model_->waktu_mulai);
+            $model_->waktu_selesai = date("Y-m-d H:i", $model_->waktu_selesai);
+            $temp = [
+                'title' => $model_->nama_rapat,
+                'start' => $model_->waktu_mulai,
+                'end' => $model_->waktu_selesai,
+            ];
+
+            array_push($hasil, $temp);
+
+        }
+        $hasil = json_encode($hasil);
+
 
         return $this->render('index-admin', [
-            'model_user' => $model_user,
-            'agenda' => $agenda,
-            'rapat' => $rapat,
             'role' => $role,
-            'searchModel' => $searchModel,
-            'datasekretaris' => $datasekretaris,
-            'datadata' => $datadata,
-            'datafisik' => $datafisik,
-            'datasosbud' => $datasosbud,
-            'dataekonomi' => $dataekonomi,
+            'hasil' => $hasil
         ]);
     }
 

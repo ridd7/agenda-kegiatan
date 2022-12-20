@@ -230,7 +230,7 @@ Modal::end();
                                         ]);
                                     } else if ($model->status == 4) {
                                         return Html::a('Selesai Dilaksanakan', Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]), [
-                                            'class' => 'btn btn-info btn-xs',
+                                            'class' => 'btn btn-info btn-xs ',
                                             'title' => "Ubah Status",
                                             'role' => 'modal-remote',
                                             'data-toggle' => 'tooltip'
@@ -259,14 +259,14 @@ Modal::end();
                                 return Url::toRoute([$action, 'id' => $model->id]);
                             },
                             'noWrap' => 'true',
-                            'template' => '{view} {update} {delete} {file}',
+                            'template' => '{view} {update} {delete} {lihat_file} {file}',
                             'buttons' => [
                                 'view' => function ($url, $model, $key) {
                                     $id = Yii::$app->user->id;
                                     $role = Yii::$app->manajemen->getPenugasan();
                                     if ($id == $model->created_by || $role == 'subbag_umum') {
                                         return Html::a(
-                                            '<i class="fa fa-fas fa-eye"></i> ',
+                                            '<i class="fa fa-fas fa-eye"></i>',
                                             Url::toRoute(['jadwal-rapat/view', 'id' => $model->id]),
                                             [
                                                 'class' => 'btn btn-sm btn-outline-success ',
@@ -334,6 +334,26 @@ Modal::end();
                                                 'role' => 'modal-remote',
                                                 'data-toggle' => 'tooltip',
                                                 'title' => 'Tambah File Pendukung',
+                                            ]
+                                        );
+                                    } else {
+                                        return '';
+                                    }
+                                },
+
+                                'lihat_file' => function ($url, $model, $Key) {
+                                    $x = $model->status;
+                                    $id = Yii::$app->user->id;
+                                    $role = Yii::$app->manajemen->getPenugasan();
+                                    if ($id == $model->created_by && $x == 4 || $role == 'subbag_umum' && $x == 4) {
+                                        return Html::a(
+                                            '<i class="fa fa-fas fa-file"></i> Lihat File',
+                                            Url::toRoute(['jadwal-rapat-file/index', 'id' => $model->id]),
+                                            [
+                                                'class' => 'btn btn-sm btn-outline-primary ',
+                                                'role' => 'modal-remote',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => 'Lihat File',
                                             ]
                                         );
                                     } else {

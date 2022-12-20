@@ -70,13 +70,6 @@ use yii\web\View;
 
     </div>
 
-    <?= Html::submitButton('Tambah Makanan', ['id' => 'tambah_form', 'class' => 'btn btn-success']) ?>
-
-    <div id="field_makanan">
-
-
-    </div>
-
     <hr>
     <?php echo '<label class="control-label">Catatan</label>'; ?>
     <?= Select2::widget([
@@ -100,19 +93,6 @@ use yii\web\View;
 
 
     </div>
-
-    <?= $form->field($file_rapat, 'nama_file_asli[]')->widget(FileInput::classname(), [
-        'options' => ['accept' => 'application/pdf', 'multiple' => true],
-        'pluginOptions' => [
-            'deleteUrl' => '?r=agenda-kegiatan/hapus-berkas-ajax',
-            'showCancel' => false,
-            'overwriteInitial' => false,
-            'showUpload' => false,
-            'showRemove' => true,
-            'browseLabel' => 'Cari File',
-        ]
-    ])->label('Upload File');
-    ?>
 
     <?php ActiveForm::end(); ?>
 
@@ -161,43 +141,6 @@ $script = <<< JS
             nomor++;
         })
     }
-
-    function addMakanan(){
-        form++;
-        var f = '<div class="row" id="form_'+form+'">' +    
-                '<div class="col-12"><hr></div>' +
-                '<div class="col-12"><label class="control-label">Makanan - <span class="nomor_makanan"></span></label></div>' +
-                '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan_'+form+'" class="form-control model-makanan" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>' + 
-                '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="text" id="dynamicmodel-harga_'+form+'" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">' 
-                + '<a data-value='+form+' href="javascript:void(0)" class="btn btn-danger delete_form"><i class="fas fa-trash"></i></a></div></div></div>' +
-                '</div>';
-
-        $('#field_makanan').append(f);
-        nomorMakananReset();
-        // removeLastMakanan()
-    }
-
-    $(document).on('click', '.delete_form', function(){ 
-        $('#form_' + $(this).data('value')).remove();
-        nomorMakananReset();
-        return false;    
-    });
-
-    addMakanan();
-
-    $(document).on('change', '.model-makanan',function(e) {
-        var id = $(this).attr('id')
-        var value = $(this).val()
-        var idNumber = id.split("_")[1]
-        if(value == "Nasi Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val(addCommas(45000))
-        }else if(value == "Kue Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val(addCommas(50000))
-        }else{
-            $('#dynamicmodel-harga_' + idNumber).val('')
-        }
-
-    })
 
     function checkSelect(){
         var f = '{$field_al}' + '{$field_alert}';

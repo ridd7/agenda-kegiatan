@@ -18,6 +18,7 @@ class SaveFile
             $modelFile = new $model;
             $modelFile->nama_file_asli = $file_temp->baseName . '.' . $file_temp->extension;
             $modelFile->mime_type = FileHelper::getMimeType($file_temp->tempName, null, true);
+            $modelFile->keterangan = $keterangan;
             $modelFile->nama_file = $file;
 
             foreach ($field as $key => $field) {

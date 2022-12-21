@@ -391,7 +391,7 @@ $('#catatans').change(function(){
                         $('#rapat').modal('hide')
                       });
                     }else if(result.status == false){
-                      console.log('error')
+                      swal("Gagal", "Ruang Rapat Gagal Dijadwalkan", "error")
                     }
 
                 })

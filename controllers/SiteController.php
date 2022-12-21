@@ -15,7 +15,7 @@ use app\models\LoginForm;
 use app\models\TodoList;
 use app\models\User;
 use app\models\Users;
-
+use yii\helpers\Html;
 
 class SiteController extends Controller
 {
@@ -68,17 +68,17 @@ class SiteController extends Controller
      */
     public function actionIndex()
     {
-        $modelrapat = new JadwalRapat();
+        $model = new JadwalRapat();
         $tempat_rapat = new JadwalRapatTempat();
         $role = Yii::$app->manajemen->getPenugasan();
-        $model = JadwalRapat::findAll(['id_tempat' => 1]);
+        $model1 = JadwalRapat::findAll(['id_tempat' => 1]);
         $model2 = JadwalRapat::findAll(['id_tempat' => 2]);
         $model3 = JadwalRapat::findAll(['id_tempat' => 3]);
         $hasil = [];
         $hasil2 = [];
         $hasil3 = [];
 
-        foreach ($model as $model_) {
+        foreach ($model1 as $model_) {
             $model_->waktu_mulai = date("Y-m-d H:i", $model_->waktu_mulai);
             $model_->waktu_selesai = date("Y-m-d H:i", $model_->waktu_selesai);
             $temp = [
@@ -123,7 +123,7 @@ class SiteController extends Controller
             'hasil' => $hasil,
             'hasil2' => $hasil2,
             'hasil3' => $hasil3,
-            'modelrapat' => $modelrapat,
+            'model' => $model,
             'tempat_rapat' => $tempat_rapat
 
         ]);
@@ -164,4 +164,30 @@ class SiteController extends Controller
         //return $this->goHome();
         return $this->redirect(['login']);
     }
+
+    public function actionInsertRapat()
+    {
+        $model = new JadwalRapat();
+        $waktu_mulai = strtotime($this->request->post('waktu_mulai'));
+        $waktu_selesai = strtotime($this->request->post('waktu_selesai'));
+        $model->attributes = [
+            'nama_rapat' =>$this->request->post('nama_rapat'),
+            'jumlah_peserta' => $this->request->post('jumlah_peserta'),
+            'waktu_mulai' => $waktu_mulai,
+            'waktu_selesai' => $waktu_selesai,
+            'status' => 1,
+            'catatan' => $this->request->post('catatan'),
+            'id_tempat' => $this->request->post('nama_tempat'),
+        ];
+        if($model->save()){
+            return $this->asJson([
+                'status' => true
+            ]);
+        } else {
+            return $this->asJson([
+                'status' => false
+            ]);
+        }
+    }
+    
 }

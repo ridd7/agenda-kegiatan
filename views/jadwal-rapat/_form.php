@@ -78,6 +78,7 @@ use yii\helpers\Url;
             'Membutuhkan Operator' => 'Membutuhkan Operator',
             'Membutuhkan WebCam' => 'Membutuhkan WebCam',
             'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
+            "DLL" => "DLL"
         ],
         'options' => [
             'placeholder' => 'Pilih Catatan...',
@@ -86,7 +87,7 @@ use yii\helpers\Url;
         ],
     ]) ?>
 
-    <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat'])->label('Hasil Pilihan'); ?>
+    <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat', "disabled" => true])->label('Hasil Pilihan'); ?>
 
     <?php ActiveForm::end(); ?>
     <?php Pjax::end() ?>
@@ -118,6 +119,7 @@ $script = <<< JS
             data.append('waktu_mulai', $('#waktu_mulai').val())
             data.append('waktu_selesai', $('#waktu_selesai').val())
             data.append('tempat', $('#tempat').val())
+            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "F1ONil-agkWKOBTcyW-SpstgdfJISGFhRCVBspXrLA16Hc_5PtLKC-8JcZi8MN_ApT8Rmj0fFBELQDeG8d97Pg==")
             fetch(
                 "{$waktu}",{
                     method:"POST",
@@ -157,9 +159,13 @@ $script = <<< JS
     $('#catatans').change(function(){
         var value = $(this).val()
         console.log(value)
-        if( $('#form_catat').html() != ""){
+        if(value == "DLL"){
+          $('#form_catat').attr("disabled", false)
+
+        }
+        if( $('#form_catat').html() != "" && value != "DLL"){
             $('#form_catat').append(', ' + value)
-        }else{
+        }else if (value != "DLL"){
             $('#form_catat').append(value)
 
         }

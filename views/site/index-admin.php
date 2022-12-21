@@ -2,7 +2,7 @@
 
 use app\models\JadwalRapatTempat;
 use kartik\widgets\DateTimePicker;
-use kartik\widgets\Select2;
+use kartik\select2\Select2;
 use yii\bootstrap4\Modal;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Url;
@@ -116,14 +116,7 @@ $this->title = 'Beranda'; ?>
 </style>
 
 <div class="container-fluid">
-  <p>
-    <?= Html::a('<i class="fa fa-pencil-alt"></i>Jadwalkan Ruang Rapat', Url::toRoute(['jadwal-rapat/create']), [
-      'class' => 'btn btn-primary',
-      'title' => "Jadwalkan Ruang Rapat",
-      'role' => 'modal-remote',
-      'data-toggle' => 'tooltip'
-    ]) ?>
-  </p>
+
 
   <body>
     <div class="card">
@@ -182,16 +175,6 @@ $this->title = 'Beranda'; ?>
   </body>
 </div>
 
-<?php
-
-Modal::begin([
-  'id' => "ajaxCrudModal",
-  'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) . Html::button("Simpan", ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"]),
-  'size' => "modal-lg",
-]);
-Modal::end();
-?>
-
 
 <?php
 Modal::begin([
@@ -204,31 +187,33 @@ Modal::begin([
   <?php Pjax::begin(['id' => 'hidden']) ?>
   <?php $form = ActiveForm::begin(); ?>
 
-  <?= $form->field($modelrapat, 'nama_rapat')->textInput(['maxlength' => true]) ?>
+  <?= $form->field($model, 'nama_rapat')->textInput(['maxlength' => true,'id' => 'nama_rapat']) ?>
 
   <div class='row'>
     <div class="col-md-9 col-12">
-      <?= $form->field($tempat_rapat, 'nama_tempat')->widget(Select2::classname(), [
+      <?= $form->field($model, 'id_tempat')->widget(Select2::classname(), [
         'name' => 'nama_tempat',
+        'value' => $tempat_rapat->nama_tempat,
+        'maintainOrder' => true,
         'data' => ArrayHelper::map(
           JadwalRapatTempat::find()->all(),
-          'nama_tempat',
+          'id',
           'nama_tempat'
         ),
-        'options' => ['placeholder' => 'Pilih Ruangan Rapat', 'id' => 'nama_tempat'],
+        'options' => ['placeholder' => 'Pilih Ruangan Rapat', "id" => "nama_tempat", 'disabled' => true,],
 
-      ])
+      ])->label('Nama Ruangan Rapat')
       ?>
     </div>
 
     <div class="col-md-3 col-12">
-      <?= $form->field($modelrapat, 'jumlah_peserta')->textInput() ?>
+      <?= $form->field($model, 'jumlah_peserta')->textInput(['id' => 'jumlah_peserta']) ?>
     </div>
   </div>
 
   <div class="row">
     <div class="col-md-6">
-      <?= $form->field($modelrapat, 'waktu_mulai')->widget(DateTimePicker::classname(), [
+      <?= $form->field($model, 'waktu_mulai')->widget(DateTimePicker::classname(), [
         'options' => ['placeholder' => 'Waktu Mulai', 'id' => 'waktu_mulai'],
         'disabled' => true,
         'pluginOptions' => [
@@ -240,7 +225,7 @@ Modal::begin([
 
     </div>
     <div class="col-md-6">
-      <?= $form->field($modelrapat, 'waktu_selesai')->widget(DateTimePicker::classname(), [
+      <?= $form->field($model, 'waktu_selesai')->widget(DateTimePicker::classname(), [
         'options' => ['placeholder' => 'Waktu Selesai ', 'id' => 'waktu_selesai'],
         'disabled' => true,
         'pluginOptions' => [
@@ -260,6 +245,7 @@ Modal::begin([
       'Membutuhkan Operator' => 'Membutuhkan Operator',
       'Membutuhkan WebCam' => 'Membutuhkan WebCam',
       'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
+      'DLL' => 'DLL'
     ],
     'options' => [
       'placeholder' => 'Pilih Catatan...',
@@ -268,9 +254,11 @@ Modal::begin([
     ],
   ]) ?>
 
-  <?= $form->field($modelrapat, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat'])->label('Hasil Pilihan'); ?>
+  <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat', 'disabled' => true])->label('Hasil Pilihan'); ?>
 
-  <?= Html::submitButton($modelrapat->isNewRecord ? 'Simpan' : 'Ubah', ['class' => 'btn btn-success']) ?>
+  <div class="form-group">
+        <?= Html::submitButton($model->isNewRecord ? 'Simpan' : 'Ubah', ['class' => 'btn btn-primary','id'=> 'submit',]) ?>
+    </div>
 
   <?php ActiveForm::end(); ?>
   <?php Pjax::end() ?>
@@ -284,10 +272,9 @@ Modal::end();
 
 
 <?php
-
+$crf = Yii::$app->request->getCsrfToken();
+$jadwal_rapat = Url::toRoute(['site/insert-rapat']);
 $script = <<< JS
-
-
     var hasil = {$hasil}
     var hasil2 = {$hasil2}
     var hasil3 = {$hasil3}
@@ -314,11 +301,10 @@ $script = <<< JS
     events: hasil,
     eventColor: '#378006',
     select: function(info) {
-      let ruangan = "Ruang Rapat 1"
       $('#rapat').modal('show')
       $('#waktu_mulai').val(moment(info.start).format('DD-MM-YYYY H:mm'))
       $('#waktu_selesai').val(moment(info.end).format('DD-MM-YYYY H:mm'))
-      $('#nama_tempat').val(ruangan)
+      $('#nama_tempat').val(1).trigger('change')
 
     }
 
@@ -343,11 +329,70 @@ document.addEventListener('DOMContentLoaded', function() {
     },
     selectMirror:true,
     events: hasil2,
-    eventColor: '#378006'
+    eventColor: '#378006',
+    select: function(info) {
+      $('#rapat').modal('show')
+      $('#waktu_mulai').val(moment(info.start).format('DD-MM-YYYY H:mm'))
+      $('#waktu_selesai').val(moment(info.end).format('DD-MM-YYYY H:mm'))
+      $('#nama_tempat').val(2).trigger('change')
+
+    },
   });
 
   calendar.render();
 });
+
+$('#catatans').change(function(){
+        var value = $(this).val()
+        console.log(value)
+        if(value == "DLL"){
+          $('#form_catat').attr("disabled", false)
+
+        }
+        if( $('#form_catat').html() != "" && value != "DLL"){
+            $('#form_catat').append(', ' + value)
+        }else if (value != "DLL"){
+            $('#form_catat').append(value)
+
+        }
+    })
+
+    $('#submit').click((event) => {
+        event.preventDefault();
+        submitButton()
+    })
+
+    $('#jadwalkan').click((event) => {
+        event.preventDefault();
+        $('#rapat').modal('show')
+    })
+
+    function submitButton(){
+            let data =  new FormData()
+            data.append('nama_rapat', $('#nama_rapat').val())
+            data.append('waktu_mulai', $('#waktu_mulai').val())
+            data.append('waktu_selesai', $('#waktu_selesai').val())
+            data.append('jumlah_peserta', $('#jumlah_peserta').val())
+            data.append('waktu_mulai', $('#waktu_mulai').val())
+            data.append('nama_tempat', $('#nama_tempat').val())
+            data.append('catatan', $('#form_catat').val())
+            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "${crf}")
+            fetch(
+                "{$jadwal_rapat}",{
+                    method:"POST",
+                    body : data
+                })
+                .then((response) => response.json())
+                .then((result) => {
+                    if(result.status == true){
+                      $('#rapat').modal('hide')
+                    }else if(result.status == false){
+                      console.log('error')
+                    }
+
+                })
+    }
+    
 
 document.addEventListener('DOMContentLoaded', function() {
   var calendarEl = document.getElementById('calendar3');
@@ -365,7 +410,14 @@ document.addEventListener('DOMContentLoaded', function() {
       right: 'dayGridMonth,timeGridWeek,timeGridDay'
     },
     events: hasil3,
-    eventColor: '#378006'
+    eventColor: '#378006',
+    select: function(info) {
+      $('#rapat').modal('show')
+      $('#waktu_mulai').val(moment(info.start).format('DD-MM-YYYY H:mm'))
+      $('#waktu_selesai').val(moment(info.end).format('DD-MM-YYYY H:mm'))
+      $('#nama_tempat').val(3).trigger('change')
+
+    },
   });
 
   calendar.render();

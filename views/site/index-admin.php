@@ -368,6 +368,7 @@ $('#catatans').change(function(){
     })
 
     function submitButton(){
+      var div=$('#calendar').html();
             let data =  new FormData()
             data.append('nama_rapat', $('#nama_rapat').val())
             data.append('waktu_mulai', $('#waktu_mulai').val())
@@ -385,7 +386,10 @@ $('#catatans').change(function(){
                 .then((response) => response.json())
                 .then((result) => {
                     if(result.status == true){
-                      $('#rapat').modal('hide')
+                      swal("Berhasil", "Ruang Rapat Berhasil Dijadwalkan", "success")
+                      .then((value) => {
+                        $('#rapat').modal('hide')
+                      });
                     }else if(result.status == false){
                       console.log('error')
                     }
@@ -435,6 +439,11 @@ $this->registerJsFile("@web/js/fullcalendar/packages/core/locales/id.global.js",
   ]
 ]);
 $this->registerJsFile("@web/js/moment.js", [
+  'depends' => [
+    \yii\web\JqueryAsset::className()
+  ]
+]);
+$this->registerJsFile("@web/js/sweetalert.min.js", [
   'depends' => [
     \yii\web\JqueryAsset::className()
   ]

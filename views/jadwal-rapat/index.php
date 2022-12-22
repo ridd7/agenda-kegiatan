@@ -64,7 +64,7 @@ Modal::end();
     <?php // echo $this->render('_search', ['model' => $searchModel]); 
     ?>
     <div class="card shadow mb-4">
-        <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
+        <div class="card-header py-3" style="background-color:#557153">
             <h6 class="m-0 font-weight-bold" style="color: white;"><b><?= Html::encode($this->title) ?></b></h6>
         </div>
         <div class="card-body">
@@ -93,21 +93,21 @@ Modal::end();
                     'columns' => [
                         [
                             'class' => 'kartik\grid\SerialColumn',
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [
                             'header' => 'Nama Rapat',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'nama_rapat',
                             'contentOptions' => ['style' => 'width:15%; text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
                             'header' => 'Waktu Mulai',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'filter' => DateTimePicker::widget([
                                 'model' => $searchModel,
                                 'attribute' => 'waktu_mulai',
@@ -125,7 +125,7 @@ Modal::end();
 
                         [
                             'header' => 'Waktu Selesai',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
                             'filter' => DateTimePicker::widget([
                                 'model' => $searchModel,
                                 'attribute' => 'waktu_selesai',
@@ -135,7 +135,7 @@ Modal::end();
 
                                 ]
                             ]),
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'waktu_selesai',
                             'value' => function ($model) {
                                 return date('l, d/m/Y H:i', $model->waktu_selesai);
@@ -145,14 +145,14 @@ Modal::end();
 
                         [
                             'header' => 'Lokasi Rapat',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
                             'filter' => ArrayHelper::map(JadwalRapatTempat::find()->asArray()->all(), 'nama_tempat', 'nama_tempat'),
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'options' => ['prompt' => ''],
                                 'pluginOptions' => ['allowClear' => true],
                             ],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'nama_tempat',
                             'value' => function ($model) {
                                 return $model->tempat->nama_tempat;
@@ -162,8 +162,8 @@ Modal::end();
 
                         [
                             'header' => 'Pengusul Rapat',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'created_by',
                             'value' => function ($model) {
                                 $user = User::findOne(['id' => $model->created_by]);
@@ -178,8 +178,8 @@ Modal::end();
 
                         [
                             'header' => 'Bidang Pengusul',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'created_by',
                             'value' => function ($model) {
                                 $user = User::findOne(['id' => $model->created_by]);
@@ -195,14 +195,14 @@ Modal::end();
                         [
                             'header' => 'status',
                             'format' => 'raw',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'filterOptions' => ['style' => 'background-color:#285430'],
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'data' => [1 => 'Diproses', 2 => 'Ditolak', 3 => 'Diterima'],
                                 'options' => ['prompt' => ''],
                                 'pluginOptions' => ['allowClear' => true],
                             ],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'status',
                             'value' => function ($model) {
                                 $role = Yii::$app->manajemen->getPenugasan();
@@ -253,7 +253,7 @@ Modal::end();
 
                         [
                             'class' => '\kartik\grid\ActionColumn',
-                            'headerOptions' => ['style' => 'width:10%; text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'width:10%; text-align: center !important;color: white;background-color:#285430'],
                             'contentOptions' => ['style' => ' text-align: center !important;background-image: url("img/background2.png")'],
                             'urlCreator' => function ($action, JadwalRapat $model, $key, $index, $column) {
                                 return Url::toRoute([$action, 'id' => $model->id]);

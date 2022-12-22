@@ -19,11 +19,11 @@ use yii\helpers\Url;
 /** @var app\models\JadwalRapat $model */
 /** @var yii\widgets\ActiveForm $form */
 ?>
+<?php \dominus77\sweetalert2\Alert::widget(['useSessionFlash' => true]); ?>
+
 <div class="jadwal-rapat-form">
     <?php Pjax::begin(['id' => 'hidden']) ?>
     <?php $form = ActiveForm::begin(['id' => 'form_agenda']); ?>
-
-
 
     <?php if (!$old_makanan->isNewRecord) {
         $model_makan = JadwalRapatKonsumsi::find()->where(['id_rapat' => $id])->all();

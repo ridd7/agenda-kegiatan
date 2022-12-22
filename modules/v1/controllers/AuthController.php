@@ -88,6 +88,31 @@ class AuthController extends Controller
         }
     }
 
+    public function actionGetFile()
+    {
+        $hasil = [];
+        $model = JadwalRapatFile::findAll(['jadwal_rapat_id' => $this->request->post('id')]);
+        foreach($model as $file){
+            if(Yii::$app->FileAgenda->has($file->nama_file)){
+                array_push($hasil,[
+                    'id' => $file->id,
+                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                    'nama_file' => $file->nama_file_asli,
+                    'mime_type' => $file->mime_type,
+                    'keterangan' => $file->keterangan
+                ]);
+            }
+            
+        }
+
+        $provider = new ArrayDataProvider([
+            'allModels' => $hasil,
+            'pagination' => false,
+        ]);
+
+        return $provider;
+    }
+
 
     public function actionMasuk()
     {
@@ -137,6 +162,7 @@ class AuthController extends Controller
                 'jam_selesai' => $jam_selesai,
                 'tempat' => $tempat->nama_tempat,
                 'total' => $konsum_,
+                'status' => $agendas->status,
                 'jumlah_peserta' => $agendas->jumlah_peserta,
                 'file' => $filek,
 
@@ -148,12 +174,7 @@ class AuthController extends Controller
 
         $provider = new ArrayDataProvider([
             'allModels' => $hasil,
-            // 'pagination' => [
-            //     'pageSize' => 10,
-            // ],
-            // 'sort' => [
-            //     'attributes' => ['id', 'name'],
-            // ],
+            'pagination' => false,
         ]);
 
         return $provider;
@@ -259,12 +280,7 @@ class AuthController extends Controller
 
         $provider = new ArrayDataProvider([
             'allModels' => $hasil,
-            // 'pagination' => [
-            //     'pageSize' => 10,
-            // ],
-            // 'sort' => [
-            //     'attributes' => ['id', 'name'],
-            // ],
+            'pagination' => false,
         ]);
 
         return $provider;
@@ -299,12 +315,7 @@ class AuthController extends Controller
 
         $provider = new ArrayDataProvider([
             'allModels' => $hasil,
-            // 'pagination' => [
-            //     'pageSize' => 10,
-            // ],
-            // 'sort' => [
-            //     'attributes' => ['id', 'name'],
-            // ],
+            'pagination' => false,
         ]);
 
         return $provider;

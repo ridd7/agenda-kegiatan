@@ -12,8 +12,8 @@ use yii\helpers\Url;
 return [
 
     [
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
         'class' => 'kartik\grid\SerialColumn',
         'width' => '30px',
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
@@ -23,15 +23,14 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'nama_rapat',
         'enableSorting' => false,
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'header' => 'Tanggal Kegiatan',
         'attribute' => 'tgl_kegiatan',
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
         'filter' => DateTimePicker::widget([
             'model' => $searchModel,
             'attribute' => 'tgl_kegiatan',
@@ -46,57 +45,56 @@ return [
         'value' => function ($model) {
             return date('l, d/m/Y H:i', $model->tgl_kegiatan);
         },
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'tempat',
         'enableSorting' => false,
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'no_surat',
         'enableSorting' => false,
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'asal_surat',
         'enableSorting' => false,
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'no_surat_bappeda',
         'enableSorting' => false,
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
 
     [
         'class' => '\kartik\grid\DataColumn',
         'enableSorting' => false,
         'attribute' => 'disposisi',
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
         'filter' => ArrayHelper::map(AgendaDataDisposisi::find()->asArray()->all(), 'nama_disposisi', 'nama_disposisi'),
         'filterType' => GridView::FILTER_SELECT2,
         'filterWidgetOptions' => [
             'options' => ['prompt' => ''],
             'pluginOptions' => ['allowClear' => true],
         ],
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
         'value' => function ($model) {
             $disposisi = AgendaDisposisi::findAll(['id_agenda' =>  $model->id]);
             if ($disposisi) {
@@ -113,9 +111,9 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'catatan',
         'enableSorting' => false,
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     // [
     // 'class'=>'\kartik\grid\DataColumn',
@@ -135,8 +133,8 @@ return [
     // ],
     [
         'class' => 'kartik\grid\ActionColumn',
-        'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+        'filterOptions' => ['style' => 'background-color:#285430'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
         'dropdown' => false,
         'noWrap' => 'true',

@@ -22,7 +22,7 @@ CrudAsset::register($this);
 <div class="agenda-kegiatan-index">
 
     <div class="card shadow mb-4">
-        <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
+        <div class="card-header py-3" style="background-color:#557153">
             <h6 class="m-0 font-weight-bold" style="color: white;"><b><?= Html::encode($this->title) ?></b></h6>
         </div>
         <div class="card-body">

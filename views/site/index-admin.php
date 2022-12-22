@@ -114,13 +114,11 @@ $this->title = 'Beranda'; ?>
     color: white;
   }
 </style>
-
+<?php Pjax::begin() ?>
 <div class="container-fluid">
-
-
   <body>
     <div class="card">
-      <div class="card-header" style="background-color: #000000;">
+      <div class="card-header" style="background-color: #10A19D;">
         <h3 class=" card-title text-white"><b>Ruang Rapat 1 </b></h3>
         <div class="card-tools">
           <!-- Collapse Button -->
@@ -138,7 +136,7 @@ $this->title = 'Beranda'; ?>
     </div>
 
     <div class="card">
-      <div class="card-header" style="background-color: #000000;">
+      <div class="card-header" style="background-color: #10A19D;">
         <h3 class=" card-title text-white"><b>Ruang Rapat 2 </b></h3>
         <div class="card-tools">
           <!-- Collapse Button -->
@@ -156,7 +154,7 @@ $this->title = 'Beranda'; ?>
     </div>
 
     <div class="card">
-      <div class="card-header" style="background-color: #000000;">
+      <div class="card-header" style="background-color: #10A19D;">
         <h3 class=" card-title text-white"><b>Ruang Rapat 3 </b></h3>
         <div class="card-tools">
           <!-- Collapse Button -->
@@ -174,6 +172,7 @@ $this->title = 'Beranda'; ?>
     </div>
   </body>
 </div>
+<?php Pjax::end() ?>
 
 
 <?php
@@ -274,6 +273,7 @@ Modal::end();
 <?php
 $crf = Yii::$app->request->getCsrfToken();
 $jadwal_rapat = Url::toRoute(['site/insert-rapat']);
+$reload = Url::toRoute(['site/index']);
 $script = <<< JS
     var hasil = {$hasil}
     var hasil2 = {$hasil2}
@@ -286,6 +286,8 @@ $script = <<< JS
   var calendar = new FullCalendar.Calendar(calendarEl, {
     locale: 'id',
     selectOverlap:false,
+    slotDuration: '00:30:00',
+    snapDuration: '00:10:00',
     selectable : true,
     initialView: 'timeGridWeek',
     themeSystem: 'bootstrap',
@@ -294,7 +296,6 @@ $script = <<< JS
     selectMirror:true,
     headerToolbar: {
       left: 'prev,next today',
-
       right: 'dayGridMonth,timeGridWeek,timeGridDay'
     },
     dayHeaderFormat: { weekday: 'long', month: 'numeric', day: 'numeric', omitCommas: true },
@@ -359,7 +360,12 @@ $('#catatans').change(function(){
 
     $('#submit').click((event) => {
         event.preventDefault();
+        if($('#jumlah_peserta').val() == ''){
+        swal("Gagal", "Harap Mengisi Jumlah Peserta", "error")
+      }else{
         submitButton()
+      }
+
     })
 
     $('#jadwalkan').click((event) => {
@@ -368,7 +374,7 @@ $('#catatans').change(function(){
     })
 
     function submitButton(){
-      var div=$('#calendar').html();
+
             let data =  new FormData()
             data.append('nama_rapat', $('#nama_rapat').val())
             data.append('waktu_mulai', $('#waktu_mulai').val())
@@ -389,6 +395,7 @@ $('#catatans').change(function(){
                       swal("Berhasil", "Ruang Rapat Berhasil Dijadwalkan", "success")
                       .then((value) => {
                         $('#rapat').modal('hide')
+                        location.reload();
                       });
                     }else if(result.status == false){
                       swal("Gagal", "Ruang Rapat Gagal Dijadwalkan", "error")

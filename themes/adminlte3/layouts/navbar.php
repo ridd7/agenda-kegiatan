@@ -1,6 +1,8 @@
 <?php
 
+use app\models\Pegawai;
 use yii\helpers\Html;
+
 
 ?>
 <!-- Navbar -->

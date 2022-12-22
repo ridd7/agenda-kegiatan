@@ -1,4 +1,6 @@
 <?php
+
+use yii\helpers\Html;
 use yii\helpers\Url;
 
 return [
@@ -28,7 +30,16 @@ return [
         'urlCreator' => function($action, $model, $key, $index) { 
                 return Url::to([$action,'id'=>$key]);
         },
-        'viewOptions' => ['role' => 'modal-remote', 'title' => Yii::t('yii2-ajaxcrud', 'View'), 'data-toggle' => 'tooltip', 'class' => 'btn btn-sm btn-outline-success'],
+        'buttons' => [
+            'view' => function ($url, $model, $key) {
+                $urlto = Yii::$app->FileAgenda->getPresignedUrl($model->nama_file);
+                    return Html::a(
+                        '<i class="fa fa-fas fa-eye"></i>Lihat File',
+                        $urlto,
+                        ['class' => 'btn btn-sm btn-outline-success', 'target' => '_blank', 'data-pjax' => 0,'title' => 'Lihat File']
+                    );
+            },
+        ],
         'updateOptions' => ['role' => 'modal-remote', 'title' => Yii::t('yii2-ajaxcrud', 'Update'), 'data-toggle' => 'tooltip', 'class' => 'btn btn-sm btn-outline-primary'],
         'deleteOptions' => ['role' => 'modal-remote', 'title' => Yii::t('yii2-ajaxcrud', 'Delete'), 'class' => 'btn btn-sm btn-outline-danger', 
             'data-confirm' => false,

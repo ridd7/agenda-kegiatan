@@ -19,6 +19,9 @@ return [
             'class' => 'yii\rbac\DbManager',
             'defaultRoles' => ['guest'],
         ],
+        'saveFile' => [
+            'class' => 'app\helpers\SaveFile',
+        ],
         'user' => [
             'identityClass' => 'app\models\User',
             'loginUrl' => null,

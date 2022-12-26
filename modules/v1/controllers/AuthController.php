@@ -2,7 +2,9 @@
 
 namespace app\modules\v1\controllers;
 
+
 use Yii;
+use yii\web\UploadedFile;
 use yii\rest\Controller;
 use app\models\LoginForm;
 use yii\filters\VerbFilter;
@@ -285,6 +287,83 @@ class AuthController extends Controller
 
         return $provider;
     }
+
+    public function actionUploadFile()
+    {
+        $id = $this->request->post('id');
+        $file_absensi = $this->request->post('file_absensi');
+        $file_absensi_ = json_decode($file_absensi);
+        $file_video = $this->request->post('file_video');
+        $file_video_ = json_decode($file_video);
+        $file_hasil_rapat = $this->request->post('file_hasil_rapat');
+        $file_hasil_rapat_ = json_decode($file_hasil_rapat);
+        $file_notulensi = $this->request->post('file_notulensi');
+        $file_notulensi_ = json_decode($file_notulensi);
+        foreach($file_absensi_ as $file_absen){
+            $model = new JadwalRapatFile();
+            $model->jadwal_rapat_id = $id;
+            $model->nama_file = $file_absen->name_x;
+            $model->nama_file_asli = $file_absen->name;
+            $model->keterangan = 'Berkas Absensi';
+            if($file_absen->type == "image"){
+                $model->mime_type = 'image/jpeg';
+            }else{
+                $model->mime_type = $file_absen->type;
+
+            }
+            $model->save();
+        };
+        foreach($file_video_ as $file_vid){
+            $model = new JadwalRapatFile();
+            $model->jadwal_rapat_id = $id;
+            $model->nama_file = $file_vid->name_x;
+            $model->nama_file_asli = $file_vid->name;
+            $model->keterangan = 'File Video Rapat';
+            if($file_vid->type == "image"){
+                $model->mime_type = 'image/jpeg';
+            }else{
+                $model->mime_type = $file_vid->type;
+
+            }
+            $model->save();
+        };
+
+        foreach($file_hasil_rapat_ as $file_hasil){
+            $model = new JadwalRapatFile();
+            $model->jadwal_rapat_id = $id;
+            $model->nama_file = $file_hasil->name_x;
+            $model->nama_file_asli = $file_hasil->name;
+            $model->keterangan = 'Deskripsi Hasil Rapat';
+            if($file_hasil->type == "image"){
+                $model->mime_type = 'image/jpeg';
+            }else{
+                $model->mime_type = $file_hasil->type;
+
+            }
+            $model->save();
+        };
+
+        foreach($file_notulensi_ as $file_not){
+            $model = new JadwalRapatFile();
+            $model->jadwal_rapat_id = $id;
+            $model->nama_file = $file_not->name_x;
+            $model->nama_file_asli = $file_not->name;
+            $model->keterangan = 'Berkas Notulensi';
+            if($file_not->type == "image"){
+                $model->mime_type = 'image/jpeg';
+            }else{
+                $model->mime_type = $file_not->type;
+
+            }
+            $model->save();
+        };
+        return $this->asJson([
+            'status' => 200,
+            'message' => 'Gagal Menjadwalkan Ruang Rapat',
+
+        ]);
+    }
+
 
     public function actionGetRapat()
     {

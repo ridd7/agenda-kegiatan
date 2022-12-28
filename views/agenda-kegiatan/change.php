@@ -73,21 +73,22 @@ use yii\web\View;
     <hr>
     <?php echo '<label class="control-label">Catatan</label>'; ?>
     <?= Select2::widget([
-        'name' => 'state_10',
-        'data' => [
-            'Membutuhkan Infocus' => 'Membutuhkan Infocus',
-            'Membutuhkan Operator' => 'Membutuhkan Operator',
-            'Membutuhkan WebCam' => 'Membutuhkan WebCam',
-            'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
-        ],
-        'options' => [
-            'placeholder' => 'Pilih Catatan...',
-            'id' => 'catatans'
+    'name' => 'state_10',
+    'data' => [
+      'Membutuhkan Infocus' => 'Membutuhkan Infocus',
+      'Membutuhkan Operator' => 'Membutuhkan Operator',
+      'Membutuhkan WebCam' => 'Membutuhkan WebCam',
+      'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
+      'DLL' => 'DLL'
+    ],
+    'options' => [
+      'placeholder' => 'Pilih Catatan...',
+      'id' => 'catatans'
 
-        ],
-    ]) ?>
+    ],
+  ]) ?>
 
-    <?= $form->field($model2, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat'])->label('Hasil Pilihan'); ?>
+  <?= $form->field($model2, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat', 'disabled' => true])->label('Hasil Pilihan'); ?>
 
     <div id="in_catatan">
 
@@ -100,22 +101,14 @@ use yii\web\View;
 
 
 <?php
+$crf = Yii::$app->request->getCsrfToken();
 $field_catatan =  $form->field($model_catatan, 'catatan[]')->textarea(['placeholder' => 'Silakan Isi Catatan Lainnya...', 'rows' => 3, 'id' => 'form_catat'])->label(false);
 // $field = $form->field($model_makanan,"makanan")->textInput()->label("Nama Makanan") . "<br>" . $form->field($model_makanan,"harga")->textInput()->label("Harga Makanan");
 $field_m = '<div class="col-6  field-dynamicmodel-makanan"> <select placeholder="Makanan" type="text" id="dynamicmodel-makanan" class="form-control" name="DynamicModel[makanan][]"><option disabled selected value> -- Pilih Jenis Makanan -- </option><option>Nasi Kotak</option> <option>Kue Kotak</option> </select></div>';
 $field_h = '<div class="col-6"><div class="input-group"><input placeholder="Harga" type="number" id="dynamicmodel-harga" class="form-control" name="DynamicModel[harga][]"readonly><div class="input-group-append">';
 $field_al = '<div class="col-md-6" id = "form_alert"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
 $field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
-// $fieldx = $form->field($model_makanan, 'makanan[]')->dropDownList(
-//             ['Nasi Kotak' => 'Nasi Kotak', 'Kue Kotak' => 'Kue Kotak'],
-//             ['prompt' => 'Select']
-//         )->label(false);
 
-// $fieldha = $form->field($model_makanan, 'harga[]')->widget(NumberControl::classname(), [
-//     'maskedInputOptions' => [
-//         'allowMinus' => false
-//     ],
-// ]);
 
 $field = trim(preg_replace('/\s\s+/', ' ', $field_catatan));
 $fields = str_replace(array("\r\n", "\r", "\n"), "", $field);
@@ -149,6 +142,7 @@ $script = <<< JS
             data.append('waktu_mulai', $('#waktu_mulai').val())
             data.append('waktu_selesai', $('#waktu_selesai').val())
             data.append('tempat', $('#tempat').val())
+            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "${crf}")
             fetch(
                 "{$waktu}",{
                     method:"POST",
@@ -187,17 +181,20 @@ $script = <<< JS
         checkSelect()
     })
 
-    $('#catatan').change(function(){
+    $('#catatans').change(function(){
         var value = $(this).val()
-        var f = '{$fields}'
-        if(value.includes('DLL')){
-            $('#form_catat').remove();
-            $('#in_catatan').append(f);
-        }else{
-            $('#form_catat').remove();
+        console.log(value)
+        if(value == "DLL"){
+          $('#form_catat').attr("disabled", false)
+
+        }
+        if( $('#form_catat').html() != "" && value != "DLL"){
+            $('#form_catat').append(', ' + value)
+        }else if (value != "DLL"){
+            $('#form_catat').append(value)
+
         }
     })
-
     function addCommas(nStr){
         nStr += '';
         x = nStr.split('.');
@@ -210,16 +207,6 @@ $script = <<< JS
         return x1 + x2
     }
 
-    $('#catatans').change(function(){
-        var value = $(this).val()
-        console.log(value)
-        if( $('#form_catat').html() != ""){
-            $('#form_catat').append(', ' + value)
-        }else{
-            $('#form_catat').append(value)
-
-        }
-    })
 
  JS;
 $this->registerJs($script, View::POS_END);

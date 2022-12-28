@@ -69,6 +69,11 @@ use yii\helpers\Url;
         </div>
     </div>
 
+    <div class="row" id='alert'>
+
+    
+    </div>
+
     <?php echo '<label class="control-label">Catatan</label>'; ?>
 
     <?= Select2::widget([
@@ -96,12 +101,10 @@ use yii\helpers\Url;
 </div>
 
 <?php
-
 $field_al = '<div class="col-md-6" id = "form_alert"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
 $field_alert = '<div class="col-md-6" id = "form_alerts"><p class="badge badge-pill badge-danger"><i class="fas fa-exclamation-triangle"></i>Jam Penggunaan Ruang Rapat Sudah Dipesan</p></div>';
-
 $waktu = Url::toRoute(['jadwal-rapat/check-time']);
-
+$crf = Yii::$app->request->getCsrfToken();
 
 $script = <<< JS
     var form = 0;
@@ -119,7 +122,7 @@ $script = <<< JS
             data.append('waktu_mulai', $('#waktu_mulai').val())
             data.append('waktu_selesai', $('#waktu_selesai').val())
             data.append('tempat', $('#tempat').val())
-            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "F1ONil-agkWKOBTcyW-SpstgdfJISGFhRCVBspXrLA16Hc_5PtLKC-8JcZi8MN_ApT8Rmj0fFBELQDeG8d97Pg==")
+            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "${crf}")
             fetch(
                 "{$waktu}",{
                     method:"POST",
@@ -127,6 +130,7 @@ $script = <<< JS
                 })
                 .then((response) => response.json())
                 .then((result) => {
+                    console.log(result)
                     if(result.status == true){
                         $('#tambah-form').prop('disabled',true)
                         $('#form_alert').remove();

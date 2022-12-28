@@ -61,6 +61,19 @@ $this->params['breadcrumbs'][] = $this->title;
                 'contentOptions' => ['style' => ' text-align: center !important;background-image: url("img/background2.png")'],
             ],
             [
+                'header' => 'Sumber Anggaran',
+                'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                'attribute' => 'sumber_anggaran',
+                'value' => function ($model) {
+                    foreach($model->konsumsi as $konsum){
+                        return $konsum->sumber_dana;
+                    }
+
+                },
+                'contentOptions' => ['style' => ' text-align: center !important;background-image: url("img/background2.png")'],
+            ],
+            [
                 'format' => 'raw',
                 'attribute' => 'konsumsi',
                 'value' => function ($model) {

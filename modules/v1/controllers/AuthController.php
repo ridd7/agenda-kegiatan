@@ -19,6 +19,7 @@ use app\models\JadwalRapatFile;
 use app\models\JadwalRapatKonsumsi;
 use app\models\JadwalRapatTempat;
 use app\models\Pegawai;
+use app\models\PegawaiBidang;
 use app\models\TodoList;
 use app\models\User;
 use app\models\Users;
@@ -292,10 +293,37 @@ class AuthController extends Controller
     public function actionUploadFile()
     {
         $id = $this->request->post('id');
+        $anggaran = $this->request->post('anggaran');
+        $konsumsi1 = $this->request->post('konsumsi1');
+        $konsumsi2 = $this->request->post('konsumsi2');
         $file_absensi = UploadedFile::getInstancesByName('file_absensi');
         $file_video = UploadedFile::getInstancesByName('file_video');
         $file_rapat = UploadedFile::getInstancesByName('file_rapat');
         $file_notulensi = UploadedFile::getInstancesByName('file_notulensi');
+        if($konsumsi1){
+            $konsum = JadwalRapatKonsumsi::findOne(['id_rapat' => $id]);
+            if($konsum){
+                JadwalRapatKonsumsi::deleteAll(['id_rapat' => $id]);
+            }
+            $model = new JadwalRapatKonsumsi();
+            $konsum =explode(' ',$konsumsi1);
+            $model->nama_makanan = $konsum[0] .' '.$konsum[1] ;
+            $model->harga_satuan = $konsum[3];
+            $model->sumber_dana = $anggaran;
+            $model->id_rapat = $id;
+            if($model->save()){
+                if($konsumsi2){
+                    $model2 = new JadwalRapatKonsumsi();
+                    $konsum2 = explode(' ',$konsumsi2);
+                    $model2->nama_makanan = $konsum2[0] .' '.$konsum[1];
+                    $model2->harga_satuan = $konsum2[3];
+                    $model2->id_rapat = $id;
+                    $model2->sumber_dana = $anggaran;
+                    $model2->save();
+                }
+            }
+
+        }
         foreach($file_absensi as $file_absen){
                 $file_mime_type = [$file_absen->type];
                 $file_extension = ['.' . $file_absen->extension];
@@ -331,21 +359,76 @@ class AuthController extends Controller
         ]);
     }
 
-    public function actionGetData()
+ 
+
+    public function actionDeleteFile()
     {
         $id = $this->request->post('id');
-        $model = JadwalRapat::findOne(['id' => $id]);
-        $jam_mulai = date("H:i", $model->waktu_mulai);
-        $jam_selesai = date("H:i", $model->waktu_selesai);
-        $tempat = JadwalRapatTempat::findOne(['id' => $model->id_tempat]);
-        $model->waktu_mulai = date("Y-m-d", $model->waktu_mulai);
-        $model->waktu_selesai = date("Y-m-d", $model->waktu_selesai);
-        return $this->asJson([
-            'allModels' => $model,
-            'jam_selesai' => $jam_selesai,
-            'jam_mulai' => $jam_mulai,
-            'tempat' => $tempat->nama_tempat
+        $model = JadwalRapatFile::findOne(['id' => $id]);
+        if(Yii::$app->FileAgenda->has($model->nama_file)){
+            if(Yii::$app->FileAgenda->delete($model->nama_file)){
+                if($model->delete()){
+                    return $this->asJson([
+                        'status' => 200,
+                        'message' => 'Berhasil Menghapus File'
+                    ]);
+                }else{
+                    return $this->asJson([
+                        'status' => 400,
+                        'message' => 'Gagal Menghapus File'
+                    ]);
+                }
+            };
+
+        }
+
+    }
+
+
+    public function actionGetRapat()
+    {
+        $hasil = [];
+        $agenda = JadwalRapat::findAll(['status' => 3, 'status' => 4]);
+        foreach ($agenda as $agendas) {
+            $jam_mulai = date("H:i", $agendas->waktu_mulai);
+            $jam_selesai = date("H:i", $agendas->waktu_selesai);
+            $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
+            $agendas->waktu_selesai = date("Y-m-d", $agendas->waktu_selesai);
+            $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
+            $temp = [];
+            $temp = [
+                'id' => $agendas->id,
+                'nama_rapat' => $agendas->nama_rapat,
+                'waktu_mulai' => $agendas->waktu_mulai,
+                'waktu_selesai' => $agendas->waktu_selesai,
+                'jam_mulai' => $jam_mulai,
+                'jam_selesai' => $jam_selesai,
+                'tempat' => $tempat->nama_tempat,
+                'jumlah_peserta' => $agendas->jumlah_peserta,
+                'status' => $agendas->status
+
+            ];
+
+            array_push($hasil, $temp);
+        }
+
+
+        $provider = new ArrayDataProvider([
+            'allModels' => $hasil,
+            'pagination' => false,
         ]);
+
+        return $provider;
+    }
+
+    public function actionGetRuangan()
+    {
+        $model = JadwalRapatTempat::find()->all();
+        $provider = new ArrayDataProvider([
+            'allModels' => $model,
+            'pagination' => false,
+        ]);
+        return $provider;
     }
 
     public function actionUpdate()
@@ -392,72 +475,78 @@ class AuthController extends Controller
 
     }
 
-    public function actionGetRuangan()
+    public function actionView()
     {
-        $model = JadwalRapatTempat::find()->all();
+        $id = $this->request->post('id');
+        $temp = [];
+        $konsum = [];
+        $konsum_ = 0;
+        $model = JadwalRapat::findOne(['id' => $id]);
+        $tempat = JadwalRapatTempat::findOne(['id' => $model->id_tempat ]);
+        $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $model->id]);
+        $file = JadwalRapatFile::findAll(['jadwal_rapat_id' => $model->id]);
+        foreach($file as $file){
+            if(Yii::$app->FileAgenda->has($file->nama_file)){
+                array_push($temp,[
+                    'id' => $file->id,
+                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                    'nama_file' => $file->nama_file_asli,
+                    'mime_type' => $file->mime_type,
+                    'keterangan' => $file->keterangan
+                ]);
+            }
+        }
+        foreach($konsumsi as $konsumsi){
+            $harga = $konsumsi->harga_satuan * $model->jumlah_peserta;
+            $konsum_ += $harga;
+            array_push($konsum,[
+               'id' => $konsumsi->id,
+               'nama_makanan' => $konsumsi->nama_makanan,
+               'harga_satuan' => $konsumsi->harga_satuan,
+               'sumber_dana' => $konsumsi->sumber_dana,
+            ]);
+        }
+
+        return $this->asJson([
+            'id' => $model->id,
+            'nama_rapat' => $model->nama_rapat,
+            'tempat' => $tempat->nama_tempat,
+            'catatan' => $model->catatan,
+            'jumlah_peserta' => $model->jumlah_peserta,
+            'status' => $model->status,
+            'file' => $temp,
+            'total' => $konsum_,
+            'konsumsi' => $konsum,
+            'waktu_mulai' => date("Y-m-d", $model->waktu_mulai),
+            'waktu_selesai' => date("Y-m-d", $model->waktu_selesai),
+            'jam_mulai' => date("H:i", $model->waktu_mulai),
+            'jam_selesai' => date("H:i", $model->waktu_selesai),
+        ]);
+    }
+
+    public function actionGetData()
+    {
+        $id = $this->request->post('id');
+        $model = JadwalRapat::findOne(['id' => $id]);
+        $jam_mulai = date("H:i", $model->waktu_mulai);
+        $jam_selesai = date("H:i", $model->waktu_selesai);
+        $tempat = JadwalRapatTempat::findOne(['id' => $model->id_tempat]);
+        $model->waktu_mulai = date("Y-m-d", $model->waktu_mulai);
+        $model->waktu_selesai = date("Y-m-d", $model->waktu_selesai);
+        return $this->asJson([
+            'allModels' => $model,
+            'jam_selesai' => $jam_selesai,
+            'jam_mulai' => $jam_mulai,
+            'tempat' => $tempat->nama_tempat
+        ]);
+    }
+
+    public function actionGetBidang(){
+        $model = PegawaiBidang::find()->all();
         $provider = new ArrayDataProvider([
             'allModels' => $model,
             'pagination' => false,
         ]);
-        return $provider;
-    }
-
-    public function actionDeleteFile()
-    {
-        $id = $this->request->post('id');
-        $model = JadwalRapatFile::findOne(['id' => $id]);
-        if(Yii::$app->FileAgenda->has($model->nama_file)){
-            if(Yii::$app->FileAgenda->delete($model->nama_file)){
-                if($model->delete()){
-                    return $this->asJson([
-                        'status' => 200,
-                        'message' => 'Berhasil Menghapus File'
-                    ]);
-                }else{
-                    return $this->asJson([
-                        'status' => 400,
-                        'message' => 'Gagal Menghapus File'
-                    ]);
-                }
-            };
-
-        }
-
-    }
-
-
-    public function actionGetRapat()
-    {
-        $hasil = [];
-        $agenda = JadwalRapat::find()->all();
-        foreach ($agenda as $agendas) {
-            $jam_mulai = date("H:i", $agendas->waktu_mulai);
-            $jam_selesai = date("H:i", $agendas->waktu_selesai);
-            $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
-            $agendas->waktu_selesai = date("Y-m-d", $agendas->waktu_selesai);
-            $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
-            $temp = [];
-            $temp = [
-                'id' => $agendas->id,
-                'nama_rapat' => $agendas->nama_rapat,
-                'waktu_mulai' => $agendas->waktu_mulai,
-                'waktu_selesai' => $agendas->waktu_selesai,
-                'jam_mulai' => $jam_mulai,
-                'jam_selesai' => $jam_selesai,
-                'tempat' => $tempat->nama_tempat,
-                'jumlah_peserta' => $agendas->jumlah_peserta,
-
-            ];
-
-            array_push($hasil, $temp);
-        }
-
-
-        $provider = new ArrayDataProvider([
-            'allModels' => $hasil,
-            'pagination' => false,
-        ]);
-
         return $provider;
     }
 }

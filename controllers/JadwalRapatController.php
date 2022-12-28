@@ -51,7 +51,7 @@ class JadwalRapatController extends Controller
         $searchModel = new JadwalRapatSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
 
-        $model = JadwalRapat::find()->where(['>=', strtotime(date("Y-m-d H:i")), 'waktu_selesai'])->andWhere(['status' => 3])->all();
+        $model = JadwalRapat::find()->where(['<=', 'waktu_selesai',strtotime(date("Y-m-d H:i")) ])->andWhere(['status' => 3])->all();
         foreach ($model as $models) {
             $models->status = 4;
             $models->save();
@@ -172,7 +172,7 @@ class JadwalRapatController extends Controller
                     'forceReload' => '#crud-datatable-pjax',
                     'title' => "Data",
                     'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
-                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left','id' => 'tambah-form', 'data-dismiss' => "modal"])
                 ];
             }
         }
@@ -204,7 +204,7 @@ class JadwalRapatController extends Controller
                         'tempat_rapat' => $tempat_rapat,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
+                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary','id' => 'tambah-form', 'type' => "submit"])
                 ];
             } else if ($model->load($request->post()) && $tempat_rapat->load($request->post())) {
                 $model->waktu_mulai = strtotime($model->waktu_mulai);

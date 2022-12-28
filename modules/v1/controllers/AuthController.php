@@ -331,6 +331,77 @@ class AuthController extends Controller
         ]);
     }
 
+    public function actionGetData()
+    {
+        $id = $this->request->post('id');
+        $model = JadwalRapat::findOne(['id' => $id]);
+        $jam_mulai = date("H:i", $model->waktu_mulai);
+        $jam_selesai = date("H:i", $model->waktu_selesai);
+        $tempat = JadwalRapatTempat::findOne(['id' => $model->id_tempat]);
+        $model->waktu_mulai = date("Y-m-d", $model->waktu_mulai);
+        $model->waktu_selesai = date("Y-m-d", $model->waktu_selesai);
+        return $this->asJson([
+            'allModels' => $model,
+            'jam_selesai' => $jam_selesai,
+            'jam_mulai' => $jam_mulai,
+            'tempat' => $tempat->nama_tempat
+        ]);
+    }
+
+    public function actionUpdate()
+    {
+        $id = $this->request->post('id');
+        $nama_rapat = $this->request->post('nama_rapat');
+        $ruang_rapat = $this->request->post('ruang_rapat');
+        $tanggal = $this->request->post('tanggal');
+        $waktu_mulai = $this->request->post('waktu_mulai');
+        $waktu_selesai = $this->request->post('waktu_selesai');
+        $jumlah_peserta = $this->request->post('jumlah_peserta');
+        $catatan = $this->request->post('catatan');
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $ruang_rapat])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $ruang_rapat])->count() > 0) {
+            return $this->asJson([
+                'status' => 300,
+                'message' => 'Ruang Rapat sudah Dijadwalkan'
+            ]);
+        }
+        $model = JadwalRapat::findOne(['id' => $id]);
+        if($model){
+            
+            $model->attributes = [
+                'nama_rapat' => $nama_rapat,
+                'id_tempat' => $ruang_rapat ? $ruang_rapat : $model->id_tempat,
+                'jumlah_peserta' => $jumlah_peserta,
+                'waktu_mulai' => $waktu_mulai ? strtotime($tanggal . $waktu_mulai) : $model->waktu_mulai,
+                'waktu_selesai' => $waktu_selesai ? strtotime($tanggal . $waktu_selesai) : $model->waktu_selesai,
+                'catatan' => $catatan
+            ];
+
+            if($model->save())
+            {
+                return $this->asJson([
+                    'status' => 200,
+                    'message' => 'Berhasil Mengubah Jadwal',
+                ]);
+            }else{
+                return $this->asJson([
+                    'status' => 400,
+                    'message' => 'Gagal Mengubah Jadwal',
+                ]);
+            }
+        }
+
+    }
+
+    public function actionGetRuangan()
+    {
+        $model = JadwalRapatTempat::find()->all();
+        $provider = new ArrayDataProvider([
+            'allModels' => $model,
+            'pagination' => false,
+        ]);
+        return $provider;
+    }
+
     public function actionDeleteFile()
     {
         $id = $this->request->post('id');

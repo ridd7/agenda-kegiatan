@@ -86,7 +86,6 @@ class ConfigController extends Controller
 
     public function actionTambahDataPegawai($username, $password)
     {
-
         $model = new User();
 
         $model->username = $username;

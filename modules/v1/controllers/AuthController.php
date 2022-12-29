@@ -127,6 +127,7 @@ class AuthController extends Controller
 
     public function actionGetRapatOrang()
     {
+
         $hasil = [];
         $agenda = JadwalRapat::findAll(['created_by' => $this->request->post('id')]);
         foreach ($agenda as $agendas) {
@@ -215,17 +216,25 @@ class AuthController extends Controller
         $nama_rapat = $this->request->post('nama_rapat');
         $ruang_rapat = $this->request->post('ruang_rapat');
         $tanggal = $this->request->post('tanggal');
+        $catatan = $this->request->post('catatan');
         $waktu_mulai = $this->request->post('waktu_mulai');
         $waktu_selesai = $this->request->post('waktu_selesai');
         $jumlah_peserta = $this->request->post('jumlah_peserta');
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $ruang_rapat]);
         $model = new JadwalRapat();
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . $waktu_mulai), strtotime($tanggal. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+            return $this->asJson([
+                'status' => 300,
+                'message' => 'Jadwal Ruang Rapat Sudah Ada'
+            ]);
+        }
         $model->attributes = [
             'nama_rapat' => $nama_rapat,
             'id_tempat' => $tempat->id,
             'jumlah_peserta' => $jumlah_peserta,
             'waktu_mulai' => strtotime($tanggal . $waktu_mulai),
             'waktu_selesai' => strtotime($tanggal . $waktu_selesai),
+            'catatan' => $catatan,
             'status' => 1,
         ];
         if ($model->save()) {
@@ -291,7 +300,7 @@ class AuthController extends Controller
     }
 
     public function actionUploadFile()
-    {
+    { 
         $id = $this->request->post('id');
         $anggaran = $this->request->post('anggaran');
         $konsumsi1 = $this->request->post('konsumsi1');
@@ -388,13 +397,21 @@ class AuthController extends Controller
     public function actionGetRapat()
     {
         $hasil = [];
-        $agenda = JadwalRapat::findAll(['status' => 3, 'status' => 4]);
+        $agenda = JadwalRapat::find()->where(['status' => 3])->orWhere(['status' => 4])->all();
         foreach ($agenda as $agendas) {
             $jam_mulai = date("H:i", $agendas->waktu_mulai);
             $jam_selesai = date("H:i", $agendas->waktu_selesai);
             $agendas->waktu_mulai = date("Y-m-d", $agendas->waktu_mulai);
             $agendas->waktu_selesai = date("Y-m-d", $agendas->waktu_selesai);
             $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
+            $user = User::findOne(['id' => $agendas->created_by]);
+            $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+            $bidang = PegawaiBidang::findOne(['id' => $pegawai->id_bidang]);    
+            if($bidang){
+                $nama_bidang = $bidang->nama_bidang;
+            }else{
+                $nama_bidang = '';
+            }
             $temp = [];
             $temp = [
                 'id' => $agendas->id,
@@ -405,7 +422,8 @@ class AuthController extends Controller
                 'jam_selesai' => $jam_selesai,
                 'tempat' => $tempat->nama_tempat,
                 'jumlah_peserta' => $agendas->jumlah_peserta,
-                'status' => $agendas->status
+                'status' => $agendas->status,
+                'bidang' => $nama_bidang
 
             ];
 
@@ -456,7 +474,8 @@ class AuthController extends Controller
                 'jumlah_peserta' => $jumlah_peserta,
                 'waktu_mulai' => $waktu_mulai ? strtotime($tanggal . $waktu_mulai) : $model->waktu_mulai,
                 'waktu_selesai' => $waktu_selesai ? strtotime($tanggal . $waktu_selesai) : $model->waktu_selesai,
-                'catatan' => $catatan
+                'catatan' => $catatan,
+                'status' => 1
             ];
 
             if($model->save())

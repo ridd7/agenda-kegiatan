@@ -71,7 +71,7 @@ class SiteController extends Controller
         $model = new JadwalRapat();
         $tempat_rapat = new JadwalRapatTempat();
         $role = Yii::$app->manajemen->getPenugasan();
-        $model1 = JadwalRapat::findAll(['id_tempat' => 1,'status' => 3,'status'=>4]);
+        $model1 = JadwalRapat::find()->where(['id_tempat' => 1])->andWhere(['status' => 3])->orWhere(['status' => 4])->all();
         $model2 = JadwalRapat::findAll(['id_tempat' => 2]);
         $model3 = JadwalRapat::findAll(['id_tempat' => 3]);
         $hasil = [];

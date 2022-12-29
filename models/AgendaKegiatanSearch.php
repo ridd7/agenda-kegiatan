@@ -42,7 +42,9 @@ class AgendaKegiatanSearch extends AgendaKegiatan
      */
     public function search($params)
     {
-        $query = AgendaKegiatan::find()->innerJoinWith('data',true);
+        $query = AgendaKegiatan::find();
+        $query->leftJoin('agenda_disposisi', 'agenda_kegiatan.id = agenda_disposisi.id_agenda');
+        $query->leftJoin('agenda_data_disposisi', 'agenda_data_disposisi.id = agenda_disposisi.id_disposisi');
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
         ]);
@@ -70,7 +72,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
             ->andFilterWhere(['like', 'asal_surat', $this->asal_surat])
             ->andFilterWhere(['like', 'no_surat_bappeda', $this->no_surat_bappeda])
             ->andFilterWhere(['like', 'catatan', $this->catatan])
-            ->andFilterWhere(['like', 'nama_disposisi', $this->disposisi]);
+            ->andFilterWhere(['like', '.agenda_data_disposisi.nama_disposisi', $this->disposisi]);
 
         return $dataProvider;
     }

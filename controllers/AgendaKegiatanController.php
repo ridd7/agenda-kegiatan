@@ -211,7 +211,7 @@ class AgendaKegiatanController extends Controller
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
                 if ($model->save()) {
                     $agenda_id = $model->id;
-                    if (is_array($model2->disposisi)) {
+                    if ($model2->disposisi) {
                         foreach ($model2->disposisi as $disposisi) {
                             $model_disposisi = new AgendaDisposisi();
                             $model_disposisi->id_agenda = $agenda_id;

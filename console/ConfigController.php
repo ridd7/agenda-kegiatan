@@ -5,11 +5,12 @@ namespace app\console;
 use app\models\AgendaDataDisposisi;
 use app\models\JadwalRapatTempat;
 use app\models\PegawaiBidang;
-use app\models\TodoList;
+use mdm\admin\models\Menu;
 use app\models\User;
 use Yii;
 use yii\console\Controller;
 use yii\console\ExitCode;
+use mdm\admin\components\Helper;
 
 class ConfigController extends Controller
 {
@@ -39,6 +40,27 @@ class ConfigController extends Controller
             var_dump($model->errors);
         }
     }
+
+    public function actionTambahMenu($name, $route, $order,$parent = NULL )
+    {
+        $model = new Menu;
+
+            if($parent){
+                $parent = Menu::findOne(["name" => $parent]);
+                $model->parent = $parent->id;
+                $model->name = $name;
+                $model->route = $route;
+                $model->order = $order;
+                $model->save();
+                Helper::invalidate();
+            }else{
+                $model->name = $name;
+                $model->route = $route;
+                $model->order = $order;
+                $model->save();
+                Helper::invalidate();
+            }
+    } 
 
     public function actionTambahItemChild($parent, $child)
     {
@@ -133,137 +155,6 @@ class ConfigController extends Controller
         $this->actionTambahItemChild('admin_sistem', '/route/*');
         $this->actionTambahItemChild('admin_sistem', '/rule/*');
         $this->actionTambahItemChild('admin_sistem', '/menu/*');
-    }
-
-    public function actionUbahNamaDisposisi()
-    {
-
-        $model = TodoList::findAll(["disposisi" => ['Kabid Data Monitoring dan Evaluasi', 'Kabid Fisik dan Tata Ruang', 'Kabid Ekonomi', 'Kabid Sosial Budaya', 'Sekretaris']]);
-        foreach ($model as $value) {
-            if (str_contains($value->disposisi, 'Fisik')) {
-                $value->disposisi_asli = 'Kabid Infrastruktur dan Kewilayahan';
-            } elseif (str_contains($value->disposisi, 'Ekonomi')) {
-                $value->disposisi_asli = 'Kabid Perekonomian dan Sumber Daya Alam';
-            } elseif (str_contains($value->disposisi, 'Sosial')) {
-                $value->disposisi_asli = 'Kabid Pemerintahan dan Pembangunan Manusia';
-            } elseif (str_contains($value->disposisi, 'Data')) {
-                $value->disposisi_asli = 'Kabid Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah';
-            } elseif (str_contains($value->disposisi, 'Sekretaris')) {
-                $value->disposisi_asli = 'Sekretaris';
-            }
-            $value->save();
-        }
-    }
-
-    public function actionUbahNamaDisposisi2()
-    {
-
-        $model = TodoList::findAll(["disposisi2" => ['Kabid Data Monitoring dan Evaluasi', 'Kabid Fisik dan Tata Ruang', 'Kabid Ekonomi', 'Kabid Sosial Budaya', 'Sekretaris']]);
-        foreach ($model as $value) {
-            if (str_contains($value->disposisi2, 'Fisik')) {
-                $value->disposisi2_asli = 'Kabid Infrastruktur dan Kewilayahan';
-            } elseif (str_contains($value->disposisi2, 'Ekonomi')) {
-                $value->disposisi2_asli = 'Kabid Perekonomian dan Sumber Daya Alam';
-            } elseif (str_contains($value->disposisi2, 'Sosial')) {
-                $value->disposisi2_asli = 'Kabid Pemerintahan dan Pembangunan Manusia';
-            } elseif (str_contains($value->disposisi2, 'Data')) {
-                $value->disposisi2_asli = 'Kabid Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah';
-            } elseif (str_contains($value->disposisi2, 'Sekretaris')) {
-                $value->disposisi2_asli = 'Sekretaris';
-            }
-            $value->save();
-        }
-    }
-    public function actionUbahNamaDisposisi3()
-    {
-
-        $model = TodoList::findAll(["disposisi3" => ['Kabid Data Monitoring dan Evaluasi', 'Kabid Fisik dan Tata Ruang', 'Kabid Ekonomi', 'Kabid Sosial Budaya', 'Sekretaris']]);
-        foreach ($model as $value) {
-            if (str_contains($value->disposisi3, 'Fisik')) {
-                $value->disposisi3_asli = 'Kabid Infrastruktur dan Kewilayahan';
-            } elseif (str_contains($value->disposisi3, 'Ekonomi')) {
-                $value->disposisi3_asli = 'Kabid Perekonomian dan Sumber Daya Alam';
-            } elseif (str_contains($value->disposisi3, 'Sosial')) {
-                $value->disposisi3_asli = 'Kabid Pemerintahan dan Pembangunan Manusia';
-            } elseif (str_contains($value->disposisi3, 'Data')) {
-                $value->disposisi3_asli = 'Kabid Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah';
-            } elseif (str_contains($value->disposisi3, 'Sekretaris')) {
-                $value->disposisi3_asli = 'Sekretaris';
-            }
-            $value->save();
-        }
-    }
-    public function actionUbahNamaDisposisi4()
-    {
-
-        $model = TodoList::findAll(["disposisi4" => ['Kabid Data Monitoring dan Evaluasi', 'Kabid Fisik dan Tata Ruang', 'Kabid Ekonomi', 'Kabid Sosial Budaya', 'Sekretaris']]);
-        foreach ($model as $value) {
-            if (str_contains($value->disposisi4, 'Fisik')) {
-                $value->disposisi4_asli = 'Kabid Infrastruktur dan Kewilayahan';
-            } elseif (str_contains($value->disposisi4, 'Ekonomi')) {
-                $value->disposisi4_asli = 'Kabid Perekonomian dan Sumber Daya Alam';
-            } elseif (str_contains($value->disposisi4, 'Sosial')) {
-                $value->disposisi4_asli = 'Kabid Pemerintahan dan Pembangunan Manusia';
-            } elseif (str_contains($value->disposisi4, 'Data')) {
-                $value->disposisi4_asli = 'Kabid Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah';
-            } elseif (str_contains($value->disposisi4, 'Sekretaris')) {
-                $value->disposisi4_asli = 'Sekretaris';
-            }
-            $value->save();
-        }
-    }
-    public function actionUbahNamaDisposisi5()
-    {
-
-        $model = TodoList::findAll(["disposisi5" => ['Kabid Data Monitoring dan Evaluasi', 'Kabid Fisik dan Tata Ruang', 'Kabid Ekonomi', 'Kabid Sosial Budaya', 'Sekretaris']]);
-        foreach ($model as $value) {
-            if (str_contains($value->disposisi5, 'Fisik')) {
-                $value->disposisi5_asli = 'Kabid Infrastruktur dan Kewilayahan';
-            } elseif (str_contains($value->disposisi5, 'Ekonomi')) {
-                $value->disposisi5_asli = 'Kabid Perekonomian dan Sumber Daya Alam';
-            } elseif (str_contains($value->disposisi5, 'Sosial')) {
-                $value->disposisi5_asli = 'Kabid Pemerintahan dan Pembangunan Manusia';
-            } elseif (str_contains($value->disposisi5, 'Data')) {
-                $value->disposisi5_asli = 'Kabid Perencanaan, Pengendalian, dan Evaluasi Pembangunan Daerah';
-            } elseif (str_contains($value->disposisi5, 'Sekretaris')) {
-                $value->disposisi5_asli = 'Sekretaris';
-            }
-            $value->save();
-        }
-    }
-    public function actionUbahNamaDisposisiNull()
-    {
-
-        $model = TodoList::findAll(["disposisi" => NULL]);
-
-        foreach ($model as $value) {
-            $value->disposisi = '';
-            $value->save();
-        }
-
-        $model2 = TodoList::findAll(["disposisi2" => NULL]);
-        foreach ($model2 as $value) {
-            $value->disposisi2 = '';
-            $value->save();
-        }
-
-        $model3 = TodoList::findAll(["disposisi3" => NULL]);
-        foreach ($model3 as $value) {
-            $value->disposisi3 = '';
-            $value->save();
-        }
-
-        $model4 = TodoList::findAll(["disposisi4" => NULL]);
-        foreach ($model4 as $value) {
-            $value->disposisi4 = '';
-            $value->save();
-        }
-
-        $model5 = TodoList::findAll(["disposisi5" => NULL]);
-        foreach ($model5 as $value) {
-            $value->disposisi5 = '';
-            $value->save();
-        }
     }
 
     public function actionTambahDataBidang($file)

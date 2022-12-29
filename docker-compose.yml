@@ -4,7 +4,7 @@ services:
   agenda:
     restart: always
     build: .
-    container_name: agenda
+    container_name: agenda1
     volumes:
       # Re-use local composer cache via host-volume
       - ~/.composer-docker/cache:/root/.composer/cache:delegated

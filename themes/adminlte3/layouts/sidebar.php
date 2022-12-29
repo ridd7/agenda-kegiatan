@@ -37,7 +37,7 @@ if (!$user->id_pegawai) {
             <?php
             echo \hail812\adminlte\widgets\Menu::widget([
                 'options' => ['class' => 'site nav nav-pills nav-sidebar flex-column nav-child-indent nav-fixed nav-flatt', 'data-widget' => 'treeview', 'style' => ''],
-                'items' => MenuHelper::getAssignedMenu(Yii::$app->user->identity->id, 7)
+                'items' => MenuHelper::getAssignedMenu(Yii::$app->user->identity->id, 1)
             ]);
             ?>
         </nav>

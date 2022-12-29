@@ -42,8 +42,7 @@ return [
         ],
         'setCookieValidationKey' => [
             'config/web-local.php',
-            'config/api-local.php
-            ',
+            'config/api-local.php',
         ],
     ],
     'Production' => [

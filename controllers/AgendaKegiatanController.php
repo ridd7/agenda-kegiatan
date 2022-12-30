@@ -325,7 +325,7 @@ class AgendaKegiatanController extends Controller
                             $file_mime_type = [$file->type];
                             $file_extension = ['.' . $file->extension];
                             $field = ["id_kegiatan" => $agenda_id];
-                            Yii::$app->saveFile->saveFile($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                            Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
                         }
                 }
 

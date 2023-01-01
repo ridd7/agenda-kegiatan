@@ -71,7 +71,7 @@ class SiteController extends Controller
         $model = new JadwalRapat();
         $tempat_rapat = new JadwalRapatTempat();
         $role = Yii::$app->manajemen->getPenugasan();
-        $model1 = JadwalRapat::find()->where(['id_tempat' => 1])->andWhere(['status' => 3])->orWhere(['status' => 4])->all();
+        $model1 = JadwalRapat::findAll(['id_tempat' => 1]);
         $model2 = JadwalRapat::findAll(['id_tempat' => 2]);
         $model3 = JadwalRapat::findAll(['id_tempat' => 3]);
         $hasil = [];
@@ -81,13 +81,44 @@ class SiteController extends Controller
         foreach ($model1 as $model_) {
             $model_->waktu_mulai = date("Y-m-d H:i", $model_->waktu_mulai);
             $model_->waktu_selesai = date("Y-m-d H:i", $model_->waktu_selesai);
-            $temp = [
+            if($model_->status == 1 ){ 
+            $temp1 = [
                 'title' => $model_->nama_rapat,
                 'start' => $model_->waktu_mulai,
                 'end' => $model_->waktu_selesai,
+                'color' => '#1D1CE5'
+                
             ];
+            array_push($hasil, $temp1);
+            }else if($model_->status == 2){
+                $temp2 = [
+                    'title' => $model_->nama_rapat,
+                    'start' => $model_->waktu_mulai,
+                    'end' => $model_->waktu_selesai,
+                    'color' => '#CF0A0A'
+                ];
+                array_push($hasil, $temp2);
+            
+            }else if($model_->status == 3){
+                $temp3 = [
+                    'title' => $model_->nama_rapat,
+                    'start' => $model_->waktu_mulai,
+                    'end' => $model_->waktu_selesai,
+                    'color' => '#367E18'
+                ];
+            array_push($hasil, $temp3);
 
-            array_push($hasil, $temp);
+            }else if($model_->status == 4){
+                $temp4 = [
+                    'title' => $model_->nama_rapat,
+                    'start' => $model_->waktu_mulai,
+                    'end' => $model_->waktu_selesai,
+                    'color' => '#0F3460'
+                ];
+            array_push($hasil, $temp4);
+
+            }
+
         }
 
         foreach ($model2 as $model2_) {

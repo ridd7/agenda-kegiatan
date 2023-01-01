@@ -19,6 +19,7 @@ $this->title = 'Beranda'; ?>
   #calendar .fc-scrollgrid-section-header {
     background-color: #285430;
   }
+  
 
   #calendar .fc-col-header-cell {
     height: 50px;
@@ -113,6 +114,43 @@ $this->title = 'Beranda'; ?>
   #calendar3 .fc-scrollgrid-shrink-cushion {
     color: white;
   }
+
+  .dot {
+  height: 25px;
+  width: 25px;
+  background-color: #1D1CE5;
+  border-radius: 50%;
+  display: inline-block;
+}
+.dot2 {
+  height: 25px;
+  width: 25px;
+  background-color: #CF0A0A;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 10px;
+}
+.dot3 {
+  height: 25px;
+  width: 25px;
+  background-color: #367E18;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 10px;
+
+}
+.dot4 {
+  height: 25px;
+  width: 25px;
+  background-color: #0F3460;
+  border-radius: 50%;
+  display: inline-block;
+  margin-left: 10px;
+
+}
+.color{
+  margin-left: 5px;
+}
 </style>
 <?php Pjax::begin() ?>
 <div class="container-fluid">
@@ -128,6 +166,16 @@ $this->title = 'Beranda'; ?>
       </div>
       <!-- /.card-header -->
       <div class="card-body">
+        <div class="row">
+        <span class="dot"></span>
+        <p class = "color"> Diproses</p>
+        <span class="dot2"></span>
+        <p class = "color"> Ditolak</p>
+        <span class="dot3"></span>
+        <p class = "color"> Diterima</p>
+        <span class="dot4"></span>
+        <p class = "color"> Selesai Dilaksanakan</p>
+        </div>
         <div id='calendar'>
 
         </div>
@@ -146,6 +194,16 @@ $this->title = 'Beranda'; ?>
       </div>
       <!-- /.card-header -->
       <div class="card-body">
+      <div class="row">
+        <span class="dot"></span>
+        <p class = "color"> Diproses</p>
+        <span class="dot2"></span>
+        <p class = "color"> Ditolak</p>
+        <span class="dot3"></span>
+        <p class = "color"> Diterima</p>
+        <span class="dot4"></span>
+        <p class = "color"> Selesai Dilaksanakan</p>
+        </div>
         <div id='calendar2'>
 
         </div>
@@ -164,6 +222,16 @@ $this->title = 'Beranda'; ?>
       </div>
       <!-- /.card-header -->
       <div class="card-body">
+      <div class="row">
+        <span class="dot"></span>
+        <p class = "color"> Diproses</p>
+        <span class="dot2"></span>
+        <p class = "color"> Ditolak</p>
+        <span class="dot3"></span>
+        <p class = "color"> Diterima</p>
+        <span class="dot4"></span>
+        <p class = "color"> Selesai Dilaksanakan</p>
+        </div>
         <div id='calendar3'>
 
         </div>
@@ -288,12 +356,15 @@ $script = <<< JS
     selectOverlap:false,
     slotDuration: '00:30:00',
     snapDuration: '00:10:00',
+    slotMinTime:'08:00:00',
+    slotMaxTime:'22:00:00',
     selectable : true,
+    height: 900,
     initialView: 'timeGridWeek',
     themeSystem: 'bootstrap',
     nowIndicator:true,
-    expandRows:false,
     selectMirror:true,
+    
     headerToolbar: {
       left: 'prev,next today',
       right: 'dayGridMonth,timeGridWeek,timeGridDay'
@@ -307,7 +378,7 @@ $script = <<< JS
       $('#waktu_selesai').val(moment(info.end).format('DD-MM-YYYY H:mm'))
       $('#nama_tempat').val(1).trigger('change')
 
-    }
+    },
 
   });
 
@@ -322,6 +393,11 @@ document.addEventListener('DOMContentLoaded', function() {
     locale: 'id',
     selectOverlap:false,
     initialView: 'timeGridWeek',
+    slotMinTime:'08:00:00',
+    slotMaxTime:'22:00:00',
+    height: 900,
+    slotDuration: '00:30:00',
+    snapDuration: '00:10:00',
     nowIndicator:true,
     dayHeaderFormat: { weekday: 'long', month: 'numeric', day: 'numeric', omitCommas: true },
     headerToolbar: {
@@ -403,6 +479,7 @@ $('#catatans').change(function(){
 
                 })
     }
+
     
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -414,6 +491,11 @@ document.addEventListener('DOMContentLoaded', function() {
     initialView: 'timeGridWeek',
     nowIndicator:true,
     selectOverlap:false,
+    height: 900,
+    slotMinTime:'08:00:00',
+    slotMaxTime:'22:00:00',
+    slotDuration: '00:30:00',
+    snapDuration: '00:10:00',
     selectMirror:true,
     dayHeaderFormat: { weekday: 'long', month: 'numeric', day: 'numeric', omitCommas: true },
     headerToolbar: {

@@ -220,6 +220,13 @@ class AuthController extends Controller
         $waktu_mulai = $this->request->post('waktu_mulai');
         $waktu_selesai = $this->request->post('waktu_selesai');
         $jumlah_peserta = $this->request->post('jumlah_peserta');
+        if(!$jumlah_peserta){
+            return $this->asJson([
+                'status' => 400,
+                'message' => 'Jumlah Peserta Tidak Boleh Kosong',
+
+            ]);
+        }
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $ruang_rapat]);
         $model = new JadwalRapat();
         if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . $waktu_mulai), strtotime($tanggal. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {

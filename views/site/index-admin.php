@@ -450,7 +450,7 @@ $('#catatans').change(function(){
     })
 
     function submitButton(){
-
+      $('#submit').attr("disabled", false)
             let data =  new FormData()
             data.append('nama_rapat', $('#nama_rapat').val())
             data.append('waktu_mulai', $('#waktu_mulai').val())
@@ -459,7 +459,7 @@ $('#catatans').change(function(){
             data.append('waktu_mulai', $('#waktu_mulai').val())
             data.append('nama_tempat', $('#nama_tempat').val())
             data.append('catatan', $('#form_catat').val())
-            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "${crf}")
+            data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "{$crf}")
             fetch(
                 "{$jadwal_rapat}",{
                     method:"POST",
@@ -470,6 +470,7 @@ $('#catatans').change(function(){
                     if(result.status == true){
                       swal("Berhasil", "Ruang Rapat Berhasil Dijadwalkan", "success")
                       .then((value) => {
+                        $('#submit').attr("disabled", false)
                         $('#rapat').modal('hide')
                         location.reload();
                       });

@@ -124,25 +124,85 @@ class SiteController extends Controller
         foreach ($model2 as $model2_) {
             $model2_->waktu_mulai = date("Y-m-d H:i", $model2_->waktu_mulai);
             $model2_->waktu_selesai = date("Y-m-d H:i", $model2_->waktu_selesai);
-            $temp2 = [
-                'title' => $model2_->nama_rapat,
-                'start' => $model2_->waktu_mulai,
-                'end' => $model2_->waktu_selesai,
-            ];
-
-            array_push($hasil2, $temp2);
+            if($model2_->status == 1 ){ 
+                $temp1 = [
+                    'title' => $model2_->nama_rapat,
+                    'start' => $model2_->waktu_mulai,
+                    'end' => $model2_->waktu_selesai,
+                    'color' => '#1D1CE5'
+                    
+                ];
+                array_push($hasil2, $temp1);
+                }else if($model_->status == 2){
+                    $temp2 = [
+                        'title' => $model2_->nama_rapat,
+                        'start' => $model2_->waktu_mulai,
+                        'end' => $model2_->waktu_selesai,
+                        'color' => '#CF0A0A'
+                    ];
+                    array_push($hasil2, $temp2);
+                
+                }else if($model2_->status == 3){
+                    $temp3 = [
+                        'title' => $model2_->nama_rapat,
+                        'start' => $model2_->waktu_mulai,
+                        'end' => $model2_->waktu_selesai,
+                        'color' => '#367E18'
+                    ];
+                array_push($hasil2, $temp3);
+    
+                }else if($model2_->status == 4){
+                    $temp4 = [
+                        'title' => $model2_->nama_rapat,
+                        'start' => $model2_->waktu_mulai,
+                        'end' => $model2_->waktu_selesai,
+                        'color' => '#0F3460'
+                    ];
+                array_push($hasil2, $temp4);
+    
+                }
         }
 
         foreach ($model3 as $model3_) {
             $model3_->waktu_mulai = date("Y-m-d H:i", $model3_->waktu_mulai);
             $model3_->waktu_selesai = date("Y-m-d H:i", $model3_->waktu_selesai);
-            $temp3 = [
-                'title' => $model3_->nama_rapat,
-                'start' => $model3_->waktu_mulai,
-                'end' => $model3_->waktu_selesai,
-            ];
-
-            array_push($hasil3, $temp3);
+            if($model3_->status == 1 ){ 
+                $temp1 = [
+                    'title' => $model3_->nama_rapat,
+                    'start' => $model3_->waktu_mulai,
+                    'end' => $model3_->waktu_selesai,
+                    'color' => '#1D1CE5'
+                    
+                ];
+                array_push($hasil3, $temp1);
+                }else if($model3_->status == 2){
+                    $temp2 = [
+                        'title' => $model3_->nama_rapat,
+                        'start' => $model3_->waktu_mulai,
+                        'end' => $model3_->waktu_selesai,
+                        'color' => '#CF0A0A'
+                    ];
+                    array_push($hasil3, $temp2);
+                
+                }else if($model3_->status == 3){
+                    $temp3 = [
+                        'title' => $model3_->nama_rapat,
+                        'start' => $model3_->waktu_mulai,
+                        'end' => $model3_->waktu_selesai,
+                        'color' => '#367E18'
+                    ];
+                array_push($hasil3, $temp3);
+    
+                }else if($model3_->status == 4){
+                    $temp4 = [
+                        'title' => $model3_->nama_rapat,
+                        'start' => $model3_->waktu_mulai,
+                        'end' => $model3_->waktu_selesai,
+                        'color' => '#0F3460'
+                    ];
+                array_push($hasil3, $temp4);
+    
+                }
         }
         $hasil = json_encode($hasil);
         $hasil2 = json_encode($hasil2);

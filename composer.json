@@ -38,7 +38,9 @@
         "kartik-v/yii2-number": "dev-master",
         "bevin1984/yii2-minio": "0.0.1",
         "bizley/jwt": "^3.4",
-        "dominus77/yii2-sweetalert2-widget": "^2.0"
+        "dominus77/yii2-sweetalert2-widget": "^2.0",
+        "ramsey/uuid": "^4.7",
+        "spatie/crypto": "^2.0"
     },
     "require-dev": {
         "yiisoft/yii2-debug": "~2.1.0",

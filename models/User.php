@@ -142,11 +142,11 @@ class User extends ActiveRecord implements IdentityInterface
 
         $token = Yii::$app->jwt->getBuilder()
             // Configures the issuer (iss claim)
-            ->issuedBy('test.com')
+            ->issuedBy(Yii::$app->params['websiteCustomer'])
             // Configures the audience (aud claim)
-            ->permittedFor('test.com')
+            ->permittedFor(Yii::$app->params['websiteCustomer'])
             // Configures the id (jti claim)
-            ->identifiedBy('bappeda_medan')
+            ->identifiedBy(\Ramsey\Uuid\Uuid::uuid4()->toString())
             // Configures the time that the token was issued (iat claim)
             ->issuedAt($now)
             // Configures the time that the token can be used

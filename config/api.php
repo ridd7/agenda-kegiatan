@@ -32,10 +32,7 @@ return [
         'jwt' => [
             'class' => \bizley\jwt\Jwt::class,
             'signer' => \bizley\jwt\Jwt::HS512,
-            'signingKey' => '@app/console/key/lembur.key',
-            // 'signer' => \bizley\jwt\Jwt::RS256,
-            // 'signingKey' => '@app/console/key/lembur.key',
-            // 'verifyingKey' => '@app/console/key/lembur_public.key',
+            'signingKey' => '@app/console/key/private.key',
             'validationConstraints' => function (\bizley\jwt\Jwt $jwt) {
                 $config = $jwt->getConfiguration();
                 return [

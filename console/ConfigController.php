@@ -11,6 +11,7 @@ use Yii;
 use yii\console\Controller;
 use yii\console\ExitCode;
 use mdm\admin\components\Helper;
+use Spatie\Crypto\Rsa\KeyPair;
 
 class ConfigController extends Controller
 {
@@ -201,5 +202,16 @@ class ConfigController extends Controller
                 var_dump($model->errors);
             }
         }
+    }
+
+    public function actionGenerateKey()
+    {
+        $private_path = Yii::getAlias('@app/console/key/private.key');
+        $public_path = Yii::getAlias('@app/console/key/public.key');
+
+        [$privateKey, $publicKey] = (new KeyPair())->generate($private_path, $public_path);
+
+        (file_exists($private_path) && filesize($private_path) > 100) ? var_dump("private.key generated") : var_dump("private.key not found");
+        (file_exists($public_path) && filesize($public_path) > 100) ? var_dump("public.key generated") : var_dump("public.key not found");
     }
 }

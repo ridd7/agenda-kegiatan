@@ -90,15 +90,6 @@ class SiteController extends Controller
                 
             ];
             array_push($hasil, $temp1);
-            }else if($model_->status == 2){
-                $temp2 = [
-                    'title' => $model_->nama_rapat,
-                    'start' => $model_->waktu_mulai,
-                    'end' => $model_->waktu_selesai,
-                    'color' => '#CF0A0A'
-                ];
-                array_push($hasil, $temp2);
-            
             }else if($model_->status == 3){
                 $temp3 = [
                     'title' => $model_->nama_rapat,
@@ -133,15 +124,6 @@ class SiteController extends Controller
                     
                 ];
                 array_push($hasil2, $temp1);
-                }else if($model_->status == 2){
-                    $temp2 = [
-                        'title' => $model2_->nama_rapat,
-                        'start' => $model2_->waktu_mulai,
-                        'end' => $model2_->waktu_selesai,
-                        'color' => '#CF0A0A'
-                    ];
-                    array_push($hasil2, $temp2);
-                
                 }else if($model2_->status == 3){
                     $temp3 = [
                         'title' => $model2_->nama_rapat,
@@ -175,15 +157,6 @@ class SiteController extends Controller
                     
                 ];
                 array_push($hasil3, $temp1);
-                }else if($model3_->status == 2){
-                    $temp2 = [
-                        'title' => $model3_->nama_rapat,
-                        'start' => $model3_->waktu_mulai,
-                        'end' => $model3_->waktu_selesai,
-                        'color' => '#CF0A0A'
-                    ];
-                    array_push($hasil3, $temp2);
-                
                 }else if($model3_->status == 3){
                     $temp3 = [
                         'title' => $model3_->nama_rapat,

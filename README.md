@@ -66,6 +66,11 @@ Run migration for the rest of application :
 php yii migrate
 ~~~
 
+Run API config to generate private & public key :
+~~~
+php yii config/generate-key
+~~~
+
 You can then access the application through the following URL :
 ~~~
 http://localhost/agenda_rapat/web/

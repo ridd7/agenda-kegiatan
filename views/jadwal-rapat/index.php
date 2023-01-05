@@ -68,18 +68,7 @@ Modal::end();
             <h6 class="m-0 font-weight-bold" style="color: white;"><b><?= Html::encode($this->title) ?></b></h6>
         </div>
         <div class="card-body">
-        <div class="row">
-                <div class="col-sm-12 col-md-9 d-flex flex-row">
-                    <p>
-                        <?= Html::a('<i class="fa fa-pencil-alt"></i>Jadwalkan Ruang Rapat', Url::toRoute(['jadwal-rapat/create']), [
-                            'class' => 'btn btn-primary',
-                            'title' => "Sewa Rapat",
-                            'role' => 'modal-remote',
-                            'data-toggle' => 'tooltip'
-                        ]) ?>
-                    </p>
-                </div>
-            </div>
+
             <div class="box box-primary table-responsive">
                 <?= GridView::widget([
                     'id' => 'crud-datatable',

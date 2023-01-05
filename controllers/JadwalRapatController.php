@@ -104,7 +104,7 @@ class JadwalRapatController extends Controller
 
             if ($request->isGet) {
                 return [
-                    'title' => "Sewa Rapat",
+                    'title' => "Status Ruang Rapat",
                     'content' => $this->renderAjax('status', [
                         'model' => $model,
                     ]),

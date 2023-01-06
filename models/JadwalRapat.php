@@ -15,7 +15,6 @@ use Yii;
  * @property int $waktu_selesai
  * @property int $id_tempat
  * @property int $jumlah_peserta
- * @property string|null $catatan
  * @property int|null $status
  * @property int $created_by
  * @property int $updated_by
@@ -55,7 +54,6 @@ class JadwalRapat extends \yii\db\ActiveRecord
             [['id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['waktu_mulai', 'waktu_selesai', 'id_tempat'], 'required'],
             [['jumlah_peserta'], 'safe'],
-            [['catatan'], 'string'],
             [['nama_rapat'], 'string', 'max' => 220],
             [['id_kegiatan'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaKegiatan::class, 'targetAttribute' => ['id_kegiatan' => 'id']],
             [['id_tempat'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapatTempat::class, 'targetAttribute' => ['id_tempat' => 'id']],
@@ -74,7 +72,6 @@ class JadwalRapat extends \yii\db\ActiveRecord
             'waktu_selesai' => 'Waktu Selesai',
             'id_tempat' => 'Id Tempat',
             'jumlah_peserta' => 'Jumlah Peserta',
-            'catatan' => 'Catatan',
             'status' => 'Status',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',

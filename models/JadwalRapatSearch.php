@@ -20,7 +20,7 @@ class JadwalRapatSearch extends JadwalRapat
     {
         return [
             [['id', 'id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [['catatan', 'nama_rapat', 'nama_tempat', 'waktu_mulai', 'waktu_selesai'], 'safe'],
+            [[ 'nama_rapat', 'nama_tempat', 'waktu_mulai', 'waktu_selesai'], 'safe'],
         ];
     }
 
@@ -83,8 +83,7 @@ class JadwalRapatSearch extends JadwalRapat
             'updated_at' => $this->updated_at,
         ]);
 
-        $query->andFilterWhere(['like', 'catatan', $this->catatan])
-            ->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
+        $query->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
             ->andFilterWhere(['like', 'jadwal_rapat_tempat.nama_tempat', $this->nama_tempat]);
 
         return $dataProvider;

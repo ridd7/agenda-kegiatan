@@ -74,26 +74,6 @@ use yii\helpers\Url;
     
     </div>
 
-    <?php echo '<label class="control-label">Catatan</label>'; ?>
-
-    <?= Select2::widget([
-        'name' => 'state_10',
-        'data' => [
-            'Membutuhkan Infocus' => 'Membutuhkan Infocus',
-            'Membutuhkan Operator' => 'Membutuhkan Operator',
-            'Membutuhkan WebCam' => 'Membutuhkan WebCam',
-            'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
-            "DLL" => "DLL"
-        ],
-        'options' => [
-            'placeholder' => 'Pilih Catatan...',
-            'id' => 'catatans'
-
-        ],
-    ]) ?>
-
-    <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat', "disabled" => true])->label('Hasil Pilihan'); ?>
-
     <?php ActiveForm::end(); ?>
     <?php Pjax::end() ?>
 
@@ -158,21 +138,6 @@ $script = <<< JS
 
     $('#waktu_selesai').change(function(){
         checkSelect()
-    })
-
-    $('#catatans').change(function(){
-        var value = $(this).val()
-        console.log(value)
-        if(value == "DLL"){
-          $('#form_catat').attr("disabled", false)
-
-        }
-        if( $('#form_catat').html() != "" && value != "DLL"){
-            $('#form_catat').append(', ' + value)
-        }else if (value != "DLL"){
-            $('#form_catat').append(value)
-
-        }
     })
 
  JS;

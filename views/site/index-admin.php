@@ -118,17 +118,9 @@ $this->title = 'Beranda'; ?>
   .dot {
   height: 25px;
   width: 25px;
-  background-color: #1D1CE5;
+  background-color: #FFB100;
   border-radius: 50%;
   display: inline-block;
-}
-.dot2 {
-  height: 25px;
-  width: 25px;
-  background-color: #CF0A0A;
-  border-radius: 50%;
-  display: inline-block;
-  margin-left: 10px;
 }
 .dot3 {
   height: 25px;
@@ -169,8 +161,6 @@ $this->title = 'Beranda'; ?>
         <div class="row">
         <span class="dot"></span>
         <p class = "color"> Diproses</p>
-        <span class="dot2"></span>
-        <p class = "color"> Ditolak</p>
         <span class="dot3"></span>
         <p class = "color"> Diterima</p>
         <span class="dot4"></span>
@@ -197,8 +187,6 @@ $this->title = 'Beranda'; ?>
       <div class="row">
         <span class="dot"></span>
         <p class = "color"> Diproses</p>
-        <span class="dot2"></span>
-        <p class = "color"> Ditolak</p>
         <span class="dot3"></span>
         <p class = "color"> Diterima</p>
         <span class="dot4"></span>
@@ -225,8 +213,6 @@ $this->title = 'Beranda'; ?>
       <div class="row">
         <span class="dot"></span>
         <p class = "color"> Diproses</p>
-        <span class="dot2"></span>
-        <p class = "color"> Ditolak</p>
         <span class="dot3"></span>
         <p class = "color"> Diterima</p>
         <span class="dot4"></span>
@@ -303,25 +289,6 @@ Modal::begin([
     </div>
   </div>
 
-  <?php echo '<label class="control-label">Catatan</label>'; ?>
-
-  <?= Select2::widget([
-    'name' => 'state_10',
-    'data' => [
-      'Membutuhkan Infocus' => 'Membutuhkan Infocus',
-      'Membutuhkan Operator' => 'Membutuhkan Operator',
-      'Membutuhkan WebCam' => 'Membutuhkan WebCam',
-      'Membutuhkan Fotografer' => 'Membutuhkan Fotografer',
-      'DLL' => 'DLL'
-    ],
-    'options' => [
-      'placeholder' => 'Pilih Catatan...',
-      'id' => 'catatans'
-
-    ],
-  ]) ?>
-
-  <?= $form->field($model, 'catatan')->textarea(['placeholder' => 'Catatan Yang Dipilih', 'rows' => 3, 'id' => 'form_catat', 'disabled' => true])->label('Hasil Pilihan'); ?>
 
   <div class="form-group">
         <?= Html::submitButton($model->isNewRecord ? 'Simpan' : 'Ubah', ['class' => 'btn btn-primary','id'=> 'submit',]) ?>
@@ -419,20 +386,6 @@ document.addEventListener('DOMContentLoaded', function() {
   calendar.render();
 });
 
-$('#catatans').change(function(){
-        var value = $(this).val()
-        console.log(value)
-        if(value == "DLL"){
-          $('#form_catat').attr("disabled", false)
-
-        }
-        if( $('#form_catat').html() != "" && value != "DLL"){
-            $('#form_catat').append(', ' + value)
-        }else if (value != "DLL"){
-            $('#form_catat').append(value)
-
-        }
-    })
 
     $('#submit').click((event) => {
         event.preventDefault();
@@ -458,7 +411,6 @@ $('#catatans').change(function(){
             data.append('jumlah_peserta', $('#jumlah_peserta').val())
             data.append('waktu_mulai', $('#waktu_mulai').val())
             data.append('nama_tempat', $('#nama_tempat').val())
-            data.append('catatan', $('#form_catat').val())
             data.append('_csrf-X2NzcmYtbWFuYWplbWVu', "{$crf}")
             fetch(
                 "{$jadwal_rapat}",{

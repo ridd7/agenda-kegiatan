@@ -86,7 +86,7 @@ class SiteController extends Controller
                 'title' => $model_->nama_rapat,
                 'start' => $model_->waktu_mulai,
                 'end' => $model_->waktu_selesai,
-                'color' => '#1D1CE5'
+                'color' => '#FFB100'
                 
             ];
             array_push($hasil, $temp1);
@@ -120,7 +120,7 @@ class SiteController extends Controller
                     'title' => $model2_->nama_rapat,
                     'start' => $model2_->waktu_mulai,
                     'end' => $model2_->waktu_selesai,
-                    'color' => '#1D1CE5'
+                    'color' => '#FFB100'
                     
                 ];
                 array_push($hasil2, $temp1);
@@ -153,7 +153,7 @@ class SiteController extends Controller
                     'title' => $model3_->nama_rapat,
                     'start' => $model3_->waktu_mulai,
                     'end' => $model3_->waktu_selesai,
-                    'color' => '#1D1CE5'
+                    'color' => '#FFB100'
                     
                 ];
                 array_push($hasil3, $temp1);
@@ -240,7 +240,6 @@ class SiteController extends Controller
             'waktu_mulai' => $waktu_mulai,
             'waktu_selesai' => $waktu_selesai,
             'status' => 1,
-            'catatan' => $this->request->post('catatan'),
             'id_tempat' => $this->request->post('nama_tempat'),
         ];
         if($model->save()){

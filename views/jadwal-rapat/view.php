@@ -125,11 +125,6 @@ $this->params['breadcrumbs'][] = $this->title;
             ],
 
             [
-                'attribute' => 'catatan',
-
-                'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-            ],
-            [
                 'attribute' => 'status',
                 'format' => 'raw',
                 'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],

@@ -1,0 +1,227 @@
+<?php
+
+namespace app\console;
+
+use Yii;
+use yii\console\Controller;
+use yii\console\ExitCode;
+
+class InsertController extends Controller
+{
+	public function actionTambah($file)
+    {
+        $json = file_get_contents(Yii::getAlias('@app/console/file/'.$file.'.json'));
+
+        foreach(json_decode($json) as $data)
+        {
+			
+        	$todolist_id = NULL;
+        	$todolist = new \app\models\AgendaKegiatan();
+        	$todolist->nama_rapat = $data->todo;
+        	$todolist->tempat =(is_int($data->tempat) ? strval($data->tempat) : $data->tempat);
+        	$todolist->tgl_kegiatan =($data->tgl_deadline == "NULL" ? 0 : strtotime($data->tgl_deadline));
+        	$todolist->no_surat = ($data->no_surat == '' || is_null($data->no_surat)) ? "-" : (is_int($data->no_surat) ? strval($data->no_surat) :$data->no_surat);
+        	$todolist->asal_surat = ($data->asal_surat == '' || is_null($data->asal_surat)) ? "-" : (is_int($data->asal_surat) ? strval($data->asal_surat) :$data->asal_surat);
+        	$todolist->no_surat_bappeda = (is_int($data->no_surat_bappeda) ? strval($data->no_surat_bappeda) : $data->no_surat_bappeda );
+        	$todolist->catatan = ($data->catatan == '' || is_null($data->catatan)) ? "-" : $data->catatan;
+
+        	if($todolist->save())
+        	{
+        		$todolist_id = $todolist->id;
+        		var_dump($todolist->nama_rapat.' done\n');
+
+        		if(isset($data->disposisi))
+        		{
+        			$data_disposisi = \app\models\AgendaDataDisposisi::findOne(['nama_disposisi' => $data->disposisi]);
+
+        			if(!$data_disposisi && ($data->disposisi != "" || $data->disposisi != NULL))
+        			{
+        				$data_disposisi = new \app\models\AgendaDataDisposisi();
+        				$data_disposisi->nama_disposisi = $data->disposisi;
+
+        				if(!$data_disposisi->save())
+        				{
+        					var_dump($data_disposisi->errors);
+        				}
+        			}
+
+        			if($data_disposisi)
+        			{
+        				$disposisi = new \app\models\AgendaDisposisi();
+
+        				$disposisi->id_agenda = $todolist_id;
+        				$disposisi->id_disposisi = $data_disposisi->id;
+
+        				if($disposisi->save())
+        				{
+        					var_dump($data_disposisi->nama_disposisi.' done\n');
+        				}
+        				else
+        				{
+        					var_dump($disposisi->errors);
+        				}
+        			}
+        		}
+
+        		if(isset($data->disposisi2))
+        		{
+        			$data_disposisi = \app\models\AgendaDataDisposisi::findOne(['nama_disposisi' => $data->disposisi2]);
+
+        			if(!$data_disposisi && ($data->disposisi2 != "" || $data->disposisi2 != NULL))
+        			{
+        				$data_disposisi = new \app\models\AgendaDataDisposisi();
+        				$data_disposisi->nama_disposisi = $data->disposisi2;
+
+        				if(!$data_disposisi->save())
+        				{
+        					var_dump($data_disposisi->errors);
+        				}
+        			}
+
+        			if($data_disposisi)
+        			{
+        				$disposisi = new \app\models\AgendaDisposisi();
+
+        				$disposisi->id_agenda = $todolist_id;
+        				$disposisi->id_disposisi = $data_disposisi->id;
+
+        				if($disposisi->save())
+        				{
+        					var_dump($data_disposisi->nama_disposisi.' done\n');
+        				}
+        				else
+        				{
+        					var_dump($disposisi->errors);
+        				}
+        			}
+        		}
+
+        		if(isset($data->disposisi3))
+        		{
+        			$data_disposisi = \app\models\AgendaDataDisposisi::findOne(['nama_disposisi' => $data->disposisi3]);
+
+        			if(!$data_disposisi && ($data->disposisi3 != "" || $data->disposisi3 != NULL))
+        			{
+        				$data_disposisi = new \app\models\AgendaDataDisposisi();
+        				$data_disposisi->nama_disposisi = $data->disposisi3;
+
+        				if(!$data_disposisi->save())
+        				{
+        					var_dump($data_disposisi->errors);
+        				}
+        			}
+
+        			if($data_disposisi)
+        			{
+        				$disposisi = new \app\models\AgendaDisposisi();
+
+        				$disposisi->id_agenda = $todolist_id;
+        				$disposisi->id_disposisi = $data_disposisi->id;
+
+        				if($disposisi->save())
+        				{
+        					var_dump($data_disposisi->nama_disposisi.' done\n');
+        				}
+        				else
+        				{
+        					var_dump($disposisi->errors);
+        				}
+        			}
+        		}
+
+        		if(isset($data->disposisi4))
+        		{
+        			$data_disposisi = \app\models\AgendaDataDisposisi::findOne(['nama_disposisi' => $data->disposisi4]);
+
+        			if(!$data_disposisi && ($data->disposisi4 != "" || $data->disposisi4 != NULL))
+        			{
+        				$data_disposisi = new \app\models\AgendaDataDisposisi();
+        				$data_disposisi->nama_disposisi = $data->disposisi4;
+
+
+        				if(!$data_disposisi->save())
+        				{
+        					var_dump($data_disposisi->errors);
+        				}
+        			}
+
+        			if($data_disposisi)
+        			{
+        				$disposisi = new \app\models\AgendaDisposisi();
+
+        				$disposisi->id_agenda = $todolist_id;
+        				$disposisi->id_disposisi = $data_disposisi->id;
+
+        				if($disposisi->save())
+        				{
+        					var_dump($data_disposisi->nama_disposisi.' done\n');
+        				}
+        				else
+        				{
+        					var_dump($disposisi->errors);
+        				}
+        			}
+        		}
+
+        		if(isset($data->disposisi5))
+        		{
+        			$data_disposisi = \app\models\AgendaDataDisposisi::findOne(['nama_disposisi' => $data->disposisi5]);
+
+        			if(!$data_disposisi && ($data->disposisi5 != "" || $data->disposisi5 != NULL))
+        			{
+        				$data_disposisi = new \app\models\AgendaDataDisposisi();
+        				$data_disposisi->nama_disposisi = $data->disposisi5;
+
+        				if(!$data_disposisi->save())
+        				{
+        					var_dump($data_disposisi->errors);
+        				}
+        			}
+
+        			if($data_disposisi)
+        			{
+        				$disposisi = new \app\models\AgendaDisposisi();
+
+        				$disposisi->id_agenda = $todolist_id;
+        				$disposisi->id_disposisi = $data_disposisi->id;
+
+        				if($disposisi->save())
+        				{
+        					var_dump($data_disposisi->nama_disposisi.' done\n');
+        				}
+        				else
+        				{
+        					var_dump($disposisi->errors);
+        				}
+        			}
+        		}
+
+        		if(isset($data->nama_file))
+        		{
+        			if($data->nama_file != "" && $data->nama_file != "NULL")
+	        		{
+	    				$file = new \app\models\AgendaFile();
+
+	    				$file->id_kegiatan = $todolist_id;
+	    				$file->mime_type = "application/pdf";
+	    				$file->nama_file = $data->nama_file;
+	    				$file->nama_file_asli = $data->nama_file;
+
+	    				if($file->save())
+	    				{
+	    					var_dump($data->nama_file.' done\n');
+	    				}
+	    				else
+	    				{
+	    					var_dump($file->errors);
+	    				}
+	        		}
+        		}
+        	}
+        	else
+        	{
+        		var_dump($todolist->errors);
+        	}
+        }
+    }
+}

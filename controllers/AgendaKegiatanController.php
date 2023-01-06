@@ -50,7 +50,7 @@ class AgendaKegiatanController extends Controller
         $role = Yii::$app->manajemen->getPenugasan();
         $searchModel = new AgendaKegiatanSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
-
+        $dataProvider->sort->defaultOrder = ['created_at' => SORT_DESC];
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,

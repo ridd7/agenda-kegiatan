@@ -48,8 +48,9 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['nama_rapat', 'tgl_kegiatan', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda'], 'required'],
+            [['nama_rapat', 'tgl_kegiatan', 'tempat', 'no_surat', 'asal_surat'], 'required'],
             [['nama_rapat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'string'],
+            [['no_surat_bappeda'], 'safe'],
             [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['tempat'], 'string', 'max' => 200],
         ];

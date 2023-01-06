@@ -18,9 +18,6 @@ use yii\web\Response;
 use yii\web\UploadedFile;
 use yii\data\ActiveDataProvider;
 
-/**
- * JadwalRapatController implements the CRUD actions for JadwalRapat model.
- */
 class JadwalRapatController extends Controller
 {
     /**
@@ -50,7 +47,7 @@ class JadwalRapatController extends Controller
     {
         $searchModel = new JadwalRapatSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $dataProvider->sort->defaultOrder = ['created_at' => SORT_DESC];
         $model = JadwalRapat::find()->where(['<=', 'waktu_selesai',strtotime(date("Y-m-d H:i")) ])->andWhere(['status' => 3])->all();
         foreach ($model as $models) {
             $models->status = 4;
@@ -133,12 +130,23 @@ class JadwalRapatController extends Controller
         if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
-            ]);
-        } else {
+            ]);  
+        }else if(JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0)
+        {
+            return $this->asJson([
+                'status' => true
+            ]);  
+        }else if(JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0)
+        {
+            return $this->asJson([
+                'status' => true
+            ]);  
+        }else {
             return $this->asJson([
                 'status' => false
             ]);
         }
+        
     }
 
     public function actionCreate()

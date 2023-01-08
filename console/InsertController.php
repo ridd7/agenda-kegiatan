@@ -6,6 +6,8 @@ use Yii;
 use yii\console\Controller;
 use yii\console\ExitCode;
 
+date_default_timezone_set("Asia/Jakarta");
+
 class InsertController extends Controller
 {
 	public function actionTambah($file)
@@ -14,12 +16,15 @@ class InsertController extends Controller
 
         foreach(json_decode($json) as $data)
         {
-			
+			$tgl = strtotime($data->tgl_deadline);
+			$wkt = strtotime($data->jam);
+			$tanggal = date("Y-m-d",$tgl);
+			$waktu = date("H:i",$wkt);
         	$todolist_id = NULL;
         	$todolist = new \app\models\AgendaKegiatan();
         	$todolist->nama_rapat = $data->todo;
         	$todolist->tempat =(is_int($data->tempat) ? strval($data->tempat) : $data->tempat);
-        	$todolist->tgl_kegiatan =($data->tgl_deadline == "NULL" ? 0 : strtotime($data->tgl_deadline));
+        	$todolist->tgl_kegiatan =($data->tgl_deadline == "NULL" ? 0 : strtotime($tanggal . $waktu));
         	$todolist->no_surat = ($data->no_surat == '' || is_null($data->no_surat)) ? "-" : (is_int($data->no_surat) ? strval($data->no_surat) :$data->no_surat);
         	$todolist->asal_surat = ($data->asal_surat == '' || is_null($data->asal_surat)) ? "-" : (is_int($data->asal_surat) ? strval($data->asal_surat) :$data->asal_surat);
         	$todolist->no_surat_bappeda = (is_int($data->no_surat_bappeda) ? strval($data->no_surat_bappeda) : $data->no_surat_bappeda );
@@ -201,14 +206,15 @@ class InsertController extends Controller
         			if($data->nama_file != "" && $data->nama_file != "NULL")
 	        		{
 	    				$file = new \app\models\AgendaFile();
-
+						$nama_file = Yii::$app->getSecurity()->generateRandomString(32);
 	    				$file->id_kegiatan = $todolist_id;
 	    				$file->mime_type = "application/pdf";
-	    				$file->nama_file = $data->nama_file;
+	    				$file->nama_file = $nama_file;
 	    				$file->nama_file_asli = $data->nama_file;
 
 	    				if($file->save())
 	    				{
+							rename("../web/uploads/{$file->nama_file}" , "../web/uploads/{$nama_file}");
 	    					var_dump($data->nama_file.' done\n');
 	    				}
 	    				else

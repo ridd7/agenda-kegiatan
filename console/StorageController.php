@@ -22,7 +22,6 @@ class StorageController extends Controller
 
             if(file_exists($file))
             {
-            	$basename = basename($file);
 	        	$mime_type = FileHelper::getMimeType($file, null, true);
 
 				$stream = fopen($file, 'r+');

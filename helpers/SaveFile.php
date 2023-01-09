@@ -11,7 +11,8 @@ class SaveFile
     public function saveFile($file_temp, array $file_mime_type, array $file_extension, array $field, $keterangan, $model, $storage, $path = NULL)
     {
         if ($this->getMimeType($file_temp->tempName, $file_mime_type) && $this->getExtension($file_temp->tempName, $file_temp->name, $file_extension)) {
-            $nama_file = Yii::$app->getSecurity()->generateRandomString(32);
+            // $nama_file = Yii::$app->getSecurity()->generateRandomString(32);
+            $nama_file = hash('sha256', bin2hex(random_bytes(strlen(preg_replace('/[^A-Za-z0-9.-]/', '_',$file_temp->baseName)))));
             $file = $nama_file . $this->getExtension($file_temp->tempName, $file_temp->name, $file_extension);
 
             $model = "\\app\\models\\{$model}";
@@ -46,7 +47,8 @@ class SaveFile
     public function saveFiles($file_temp, array $file_mime_type, array $file_extension, array $field, $keterangan, $model, $storage, $path = NULL)
     {
         if ($this->getMimeType($file_temp->tempName, $file_mime_type) && $this->getExtension($file_temp->tempName, $file_temp->name, $file_extension)) {
-            $nama_file = Yii::$app->getSecurity()->generateRandomString(32);
+            // $nama_file = Yii::$app->getSecurity()->generateRandomString(32);
+            $nama_file = hash('sha256', bin2hex(random_bytes(strlen(preg_replace('/[^A-Za-z0-9.-]/', '_',$file_temp->baseName)))));
             $file = $nama_file . $this->getExtension($file_temp->tempName, $file_temp->name, $file_extension);
 
             $model = "\\app\\models\\{$model}";

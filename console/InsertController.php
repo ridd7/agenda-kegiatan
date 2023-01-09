@@ -10,7 +10,7 @@ date_default_timezone_set("Asia/Jakarta");
 
 class InsertController extends Controller
 {
-	public function actionTambah($file)
+	public function actionTambahDataAgenda($file)
     {
         $json = file_get_contents(Yii::getAlias('@app/console/file/'.$file.'.json'));
 
@@ -206,7 +206,8 @@ class InsertController extends Controller
         			if($data->nama_file != "" && $data->nama_file != "NULL")
 	        		{
 	    				$file = new \app\models\AgendaFile();
-						$nama_file = Yii::$app->getSecurity()->generateRandomString(32);
+	    				// $nama_file = Yii::$app->getSecurity()->generateRandomString(32);
+						$nama_file = hash('sha256', bin2hex(random_bytes(strlen(preg_replace('/[^A-Za-z0-9.-]/', '_',$data->nama_file)))));
 	    				$file->id_kegiatan = $todolist_id;
 	    				$file->mime_type = "application/pdf";
 	    				$file->nama_file = $nama_file;
@@ -214,8 +215,8 @@ class InsertController extends Controller
 
 	    				if($file->save())
 	    				{
-							rename("../web/uploads/{$file->nama_file}" , "../web/uploads/{$nama_file}");
-	    					var_dump($data->nama_file.' done\n');
+							// rename("../web/uploads/{$file->nama_file}" , "../web/uploads/{$nama_file}");
+	    					var_dump($file->nama_file.' => '.$file->nama_file_asli.' done\n');
 	    				}
 	    				else
 	    				{

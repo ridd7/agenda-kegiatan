@@ -90,16 +90,26 @@ class SaveFile
 
     public function getExtension($file, $nama_file, array $file_extension)
     {
-        $mimeType = FileHelper::getMimeType($file, null, true);
-        $extension = FileHelper::getExtensionsByMimeType($mimeType);
-        $extension_ = strrchr($nama_file, ".");
+        if(file_exists($file))
+        {
+            $mimeType = FileHelper::getMimeType($file, null, true);
+            $extension = FileHelper::getExtensionsByMimeType($mimeType);
 
-        if (in_array($extension, $file_extension)) {
-            return $extension;
-        } elseif (in_array($extension_, $file_extension)) {
-            return $extension_;
+            if(in_array($extension, $file_extension))
+            {
+                return $extension;
+            }
         }
+        else
+        {
+            $extension_ = strrchr($nama_file, ".");
 
+            if(in_array($extension_, $file_extension))
+            {
+                return $extension_;
+            }
+        }
+        
         return false;
     }
 }

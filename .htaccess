@@ -18,7 +18,7 @@
 # Block access to backup and source files
 # These files may be left by some text/html editors and
 # pose a great security danger, when someone can access them
-<FilesMatch "(\.(bak|bat|config|sql|fla|md|psd|ini|log|sh|inc|swp|dist|txt|yml)|~|init|yii|Vagrantfile|composer\.json|composer\.lock)$">
+<FilesMatch "(\.(bak|bat|config|sql|fla|md|psd|ini|log|sh|inc|swp|dist|txt|yml|json|lock|bowerrc|out)|~|init|yii|Vagrantfile|composer\.json|composer\.lock)$">
   Order allow,deny
   Deny from all
   Satisfy All
@@ -31,6 +31,10 @@ RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} -d
 
 RewriteRule ^(.+[^/])$ %{REQUEST_URI}/ [L,R=301]
+
+# rewrite rule for modules
+RewriteRule ^/?$ web/$1
+RewriteRule ^api(/.*)$ api/index/$1 [L,PT]
 
 # redirect git folder to 404
 RedirectMatch 404 /\.git

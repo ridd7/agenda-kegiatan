@@ -149,7 +149,7 @@ $this->title = 'Beranda'; ?>
   <body>
     <div class="card">
       <div class="card-header" style="background-color: #10A19D;">
-        <h3 class=" card-title text-white"><b>Ruang Rapat 1 </b></h3>
+        <h3 class=" card-title text-white"><b>Ruang Rapat 1 - Ruang Rapat Terbesar </b></h3>
         <div class="card-tools">
           <!-- Collapse Button -->
           <button type="button " class="btn btn-tool btn-light" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
@@ -175,7 +175,7 @@ $this->title = 'Beranda'; ?>
 
     <div class="card">
       <div class="card-header" style="background-color: #10A19D;">
-        <h3 class=" card-title text-white"><b>Ruang Rapat 2 </b></h3>
+        <h3 class=" card-title text-white"><b>Ruang Rapat 2 - Dibelakang Sub Bagian Umum </b></h3>
         <div class="card-tools">
           <!-- Collapse Button -->
           <button type="button " class="btn btn-tool btn-light" data-card-widget="collapse"><i class="fas fa-minus"></i></button>
@@ -201,7 +201,7 @@ $this->title = 'Beranda'; ?>
 
     <div class="card">
       <div class="card-header" style="background-color: #10A19D;">
-        <h3 class=" card-title text-white"><b>Ruang Rapat 3 </b></h3>
+        <h3 class=" card-title text-white"><b>Ruang Rapat 3 - Didekat Ruang Kepala Bappeda</b></h3>
         <div class="card-tools">
           <!-- Collapse Button -->
           <button type="button " class="btn btn-tool btn-light" data-card-widget="collapse"><i class="fas fa-minus"></i></button>

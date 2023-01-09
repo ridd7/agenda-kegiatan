@@ -28,6 +28,9 @@ return [
             'class' => 'yii\rbac\DbManager',
             'defaultRoles' => ['guest'],
         ],
+        'saveFile' => [
+            'class' => 'app\helpers\SaveFile',
+        ],
     ],
     'params' => $params,
     /*

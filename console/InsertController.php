@@ -208,7 +208,7 @@ class InsertController extends Controller
 	    				$file = new \app\models\AgendaFile();
 	    				// $nama_file = Yii::$app->getSecurity()->generateRandomString(32);
 						$nama_file = hash('sha256', bin2hex(random_bytes(strlen(preg_replace('/[^A-Za-z0-9.-]/', '_',$data->nama_file)))));
-						$nama_file = $nama_file.Yii::$app->saveFile->getExtension($data->nama_file, $data->nama_file, ['.pdf']);
+						$nama_file = $nama_file.Yii::$app->saveFile->getExtensionByName($data->nama_file, $data->nama_file, ['.pdf']);
 	    				$file->id_kegiatan = $todolist_id;
 	    				$file->mime_type = "application/pdf";
 	    				$file->nama_file = $nama_file;

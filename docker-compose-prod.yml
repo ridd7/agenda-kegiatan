@@ -4,7 +4,7 @@ services:
   agenda:
     volumes:
       # Mount source-code for development
-      - ./:/app
+      - ./:/app/agenda
     environment:
       VIRTUAL_HOST: bappeda1.pemkomedan.go.id
       VIRTUAL_PORT: 80

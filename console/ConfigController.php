@@ -204,14 +204,14 @@ class ConfigController extends Controller
         }
     }
 
-    public function actionGenerateKey()
+    public function actionGenerateApiKey($file)
     {
-        $private_path = Yii::getAlias('@app/console/key/private.key');
-        $public_path = Yii::getAlias('@app/console/key/public.key');
+        $file = Yii::getAlias('@root/' . $file);
 
-        [$privateKey, $publicKey] = (new KeyPair())->generate($private_path, $public_path);
+        echo "generate API key in $file\n";
 
-        (file_exists($private_path) && filesize($private_path) > 100) ? var_dump("private.key generated") : var_dump("private.key not found");
-        (file_exists($public_path) && filesize($public_path) > 100) ? var_dump("public.key generated") : var_dump("public.key not found");
+        $key = Yii::$app->getSecurity()->generateRandomString(150);
+        $content = preg_replace('/(("|\')signingKey("|\')\s*=>\s*)(""|\'\')/', "\\1'$key'", file_get_contents($file));
+        file_put_contents($file, $content);
     }
 }

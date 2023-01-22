@@ -68,7 +68,7 @@ php yii migrate
 
 Run API config to generate private & public key :
 ~~~
-php yii config/generate-key
+php yii config/generate-api-key "config/api-local.php"
 ~~~
 
 You can then access the application through the following URL :

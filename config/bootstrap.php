@@ -1,2 +1,2 @@
 <?php
-Yii::setAlias('@root', dirname(dirname(__DIR__)) . '/');
+Yii::setAlias('@root', dirname(__DIR__) . '/');

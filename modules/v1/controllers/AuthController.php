@@ -504,7 +504,7 @@ class AuthController extends Controller
             
             $model->attributes = [
                 'nama_rapat' => $nama_rapat,
-                'id_tempat' => $ruang_rapat ? $ruang_rapat : $model->id_tempat,
+                'id_tempat' => $ruang_rapat ? $tempat->id : $model->id_tempat,
                 'jumlah_peserta' => $jumlah_peserta,
                 'waktu_mulai' => $waktu_mulai ? strtotime($tanggal . $waktu_mulai) : $model->waktu_mulai,
                 'waktu_selesai' => $waktu_selesai ? strtotime($tanggal . $waktu_selesai) : $model->waktu_selesai,

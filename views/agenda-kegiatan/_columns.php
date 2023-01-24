@@ -2,7 +2,10 @@
 
 use app\models\AgendaDataDisposisi;
 use app\models\AgendaDisposisi;
+use app\models\AgendaFile;
+use Carbon\Carbon;
 use kartik\grid\GridView;
+use kartik\widgets\DatePicker;
 use kartik\widgets\DateTimePicker;
 use mdm\admin\components\Helper;
 use yii\helpers\ArrayHelper;
@@ -24,29 +27,47 @@ return [
         'attribute' => 'nama_rapat',
         'enableSorting' => false,
         'filterOptions' => ['style' => 'background-color:#285430'],
-        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+        'contentOptions' => ['style' => 'width:20%;text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',
         'header' => 'Tanggal Kegiatan',
         'attribute' => 'tgl_kegiatan',
-        'filter' => DateTimePicker::widget([
+        'filter' => DatePicker::widget([
             'model' => $searchModel,
             'attribute' => 'tgl_kegiatan',
             'pluginOptions' => [
-                'format' => 'd-m-yyyy hh:ii',
+                'data-pjax' => 0,
                 'autoclose' => true,
-                'disabled' => true,
-
-            ]
+                'format' => 'yyyy-mm-dd'
+            ],
+            'options' => [
+                'data-pjax' => 0,
+                'autocomplete' => "off"
+            ],
         ]),
+
         'enableSorting' => false,
         'value' => function ($model) {
-            return date('l, d/m/Y H:i', $model->tgl_kegiatan);
+            return date('l, d F Y ', $model->tgl_kegiatan);
         },
         'filterOptions' => ['style' => 'background-color:#285430'],
-        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+        'contentOptions' => ['style' => 'width:10%;text-align: center !important;background-image: url("img/background2.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
+    ],
+
+    [
+        'class' => '\kartik\grid\DataColumn',
+        'header' => 'Jam Kegiatan',
+        'filter' => false,
+        'attribute' => 'tgl_kegiatan',
+        'enableSorting' => false,
+        'value' => function ($model) {
+            return date('H:i', $model->tgl_kegiatan);
+        },
+        'filterOptions' => ['style' => 'background-color:#285430'],
+        'contentOptions' => ['style' => 'width:5%;text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
@@ -111,6 +132,31 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'attribute' => 'catatan',
         'enableSorting' => false,
+        'filterOptions' => ['style' => 'background-color:#285430'],
+        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
+        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
+    ],
+
+    [
+        'format' => 'raw',
+        'attribute' => 'File',
+        'value' => function ($model) {
+            $file_ = '';
+            $file = AgendaFile::find()->where(['id_kegiatan' => $model->id])->all();
+            if ($file) {
+                foreach ($file as $file) {
+                    $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
+                    $file_ .= Html::a(
+                        $file->nama_file_asli,
+                        $url,
+                        ['class' => 'btn btn-success btn-xs', 'target' => '_blank', 'data-pjax' => 0]
+                    ) . "<br>";
+                }
+                return $file_;
+            } else {
+                return 'Tidak Ada File';
+            }
+        },
         'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],

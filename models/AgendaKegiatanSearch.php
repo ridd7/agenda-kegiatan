@@ -6,7 +6,7 @@ use Yii;
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
 use app\models\AgendaKegiatan;
-
+date_default_timezone_set("Asia/Jakarta");
 /**
  * AgendaKegiatanSearch represents the model behind the search form about `app\models\AgendaKegiatan`.
  */
@@ -50,22 +50,33 @@ class AgendaKegiatanSearch extends AgendaKegiatan
         ]);
 
         $this->load($params);
+        // if(isset($this->tgl_kegiatan)){
+        //     $this->tgl_kegiatan = strtotime($this->tgl_kegiatan);
+        // }
+            // var_dump(strtotime($this->tgl_kegiatan));
+        // if (!$this->validate()) {
+        //     // uncomment the following line if you do not want to return any records when validation fails
+        //     // $query->where('0=1');
+        //     return $dataProvider;
+        // }
 
-        if (!$this->validate()) {
-            // uncomment the following line if you do not want to return any records when validation fails
-            // $query->where('0=1');
-            return $dataProvider;
+        if(isset($this->tgl_kegiatan) && $this->tgl_kegiatan>1000){
+        //     $this->tgl_kegiatan = strtotime($this->tgl_kegiatan);
+            $day = strtotime($this->tgl_kegiatan)+(3600*7);
+            
+            $day = date('Y-m-d', $day);
+            // echo $day; die;
+            $day = strtotime($day);
+            $day_end = $day+(3600*24)-1;
         }
 
         $query->andFilterWhere([
             'id' => $this->id,
-            'tgl_kegiatan' => ($this->tgl_kegiatan ? strtotime($this->tgl_kegiatan) : ''),
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
-
         $query->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
             ->andFilterWhere(['like', 'tempat', $this->tempat])
             ->andFilterWhere(['like', 'no_surat', $this->no_surat])
@@ -73,6 +84,12 @@ class AgendaKegiatanSearch extends AgendaKegiatan
             ->andFilterWhere(['like', 'no_surat_bappeda', $this->no_surat_bappeda])
             ->andFilterWhere(['like', 'catatan', $this->catatan])
             ->andFilterWhere(['like', '.agenda_data_disposisi.nama_disposisi', $this->disposisi]);
+        
+            if(isset($this->tgl_kegiatan)&& $this->tgl_kegiatan>1000){
+                $query->andFilterWhere(['between','tgl_kegiatan', $day , $day_end]);
+                // echo $query->createCommand()->getRawSql();
+                // die;
+            }
 
         return $dataProvider;
     }

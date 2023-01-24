@@ -280,20 +280,17 @@ class AuthController extends Controller
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
             $temp = [];
-            $file_model = AgendaFile::find()->where(['id_kegiatan' => $agendas->id])->all();
+            $file_model = AgendaFile::findOne(['id_kegiatan' => $agendas->id]);
             $filek = [];
             $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
             $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
             $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
             if($file_model){
-                foreach ($file_model as $file) {
-                    if (Yii::$app->FileAgenda->has($file->nama_file)) {
                         array_push($filek, [
-                            'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
-                            'nama_file' => $file->nama_file_asli
+                            'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file_model->nama_file),
+                            'nama_file' => $file_model->nama_file_asli
                         ]);
-                    };
-                }
+
             }
 
 

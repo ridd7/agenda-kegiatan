@@ -205,9 +205,9 @@ $script = <<< JS
         var value = $(this).val()
         var idNumber = id.split("_")[1]
         if(value == "Nasi Kotak"){
-            $('#dynamicmodel-harga_' + idNumber).val(addCommas(45000))
-        }else if(value == "Kue Kotak"){
             $('#dynamicmodel-harga_' + idNumber).val(addCommas(35000))
+        }else if(value == "Snack"){
+            $('#dynamicmodel-harga_' + idNumber).val(addCommas(17000))
         }else{
             $('#dynamicmodel-harga_' + idNumber).val('')
         }

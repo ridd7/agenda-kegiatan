@@ -272,6 +272,23 @@ class AuthController extends Controller
         }
     }
 
+    public function actionGetLink()
+    {
+        $id = $this->request->post('id');
+        $file = AgendaFile::findOne(['id_kegiatan' => $id]);
+        if($file){
+            return $this->asJson([
+                'status' => 200,
+                'url' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+            ]);
+        }else{
+            return $this->asJson([
+                'status' => 400,
+            ]);
+        }
+
+    }
+
     public function actionGetAgenda()
     {
         $hasil = [];
@@ -281,16 +298,13 @@ class AuthController extends Controller
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
             $temp = [];
             $file_model = AgendaFile::findOne(['id_kegiatan' => $agendas->id]);
-            $filek = [];
             $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
             $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
             $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
             if($file_model){
-                        array_push($filek, [
-                            'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file_model->nama_file),
-                            'nama_file' => $file_model->nama_file_asli
-                        ]);
-
+                $nama_file = $file_model->nama_file_asli;
+            }else{
+                $nama_file = "";
             }
 
 
@@ -303,7 +317,7 @@ class AuthController extends Controller
                 'jam' => $jam,
                 'catatan' => $agendas->catatan,
                 'disposisi' => $disposisi,
-                'file' => $filek,
+                'file' => $nama_file,
             ];
 
             array_push($hasil, $temp);

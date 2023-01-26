@@ -336,7 +336,12 @@ class AuthController extends Controller
     public function actionGetAgendak()
     {
         $hasil = [];
-        $agenda = AgendaKegiatan::find()->all();
+        $tanggal = $this->request->post('tanggal');
+        $day = strtotime($tanggal)+(3600*7);
+        $day = date('Y-m-d', $day);
+        $day = strtotime($day);
+        $day_end = $day+(3600*24)-1;
+        $agenda = AgendaKegiatan::find()->where(['between','tgl_kegiatan', $day , $day_end])->all();
         foreach ($agenda as $agendas) {
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);

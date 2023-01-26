@@ -272,6 +272,23 @@ class AuthController extends Controller
         }
     }
 
+    public function actionGetLink()
+    {
+        $id = $this->request->post('id');
+        $file = AgendaFile::findOne(['id_kegiatan' => $id]);
+        if($file){
+            return $this->asJson([
+                'status' => 200,
+                'url' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+            ]);
+        }else{
+            return $this->asJson([
+                'status' => 400,
+            ]);
+        }
+
+    }
+
     public function actionGetAgenda()
     {
         $hasil = [];
@@ -290,7 +307,48 @@ class AuthController extends Controller
                             'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file_model->nama_file),
                             'nama_file' => $file_model->nama_file_asli
                         ]);
+            }
 
+            $temp = [
+                'id' => $agendas->id,
+                'nama_rapat' => $agendas->nama_rapat,
+                'tgl_kegiatan' => $agendas->tgl_kegiatan,
+                'asal_surat' => $agendas->asal_surat,
+                'tempat' => $agendas->tempat,
+                'jam' => $jam,
+                'catatan' => $agendas->catatan,
+                'disposisi' => $disposisi,
+                'file' => $filek,
+            ];
+
+            array_push($hasil, $temp);
+        }
+
+
+        $provider = new ArrayDataProvider([
+            'allModels' => $hasil,
+            'pagination' => false,
+        ]);
+
+        return $provider;
+    }
+
+    public function actionGetAgendak()
+    {
+        $hasil = [];
+        $agenda = AgendaKegiatan::find()->all();
+        foreach ($agenda as $agendas) {
+            $jam = date("H:i", $agendas->tgl_kegiatan);
+            $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
+            $temp = [];
+            $file_model = AgendaFile::findOne(['id_kegiatan' => $agendas->id]);
+            $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
+            $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
+            $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
+            if($file_model){
+                $nama_file = $file_model->nama_file_asli;
+            }else{
+                $nama_file = "";
             }
 
 
@@ -303,7 +361,7 @@ class AuthController extends Controller
                 'jam' => $jam,
                 'catatan' => $agendas->catatan,
                 'disposisi' => $disposisi,
-                'file' => $filek,
+                'file' => $nama_file,
             ];
 
             array_push($hasil, $temp);

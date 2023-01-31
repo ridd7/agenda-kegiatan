@@ -48,7 +48,7 @@ CrudAsset::register($this);
                     'id' => 'crud-datatable',
                     'dataProvider' => $dataProvider,
                     'filterModel' => $searchModel,
-                    // 'pjax' => true,
+                    'pjax' => true,
                     'columns' => require(__DIR__ . '/_columns.php'),
                     'striped' => true,
                     'condensed' => true,

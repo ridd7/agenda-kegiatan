@@ -1,9 +1,8 @@
 <?php
 
 use app\models\JadwalRapat;
-use app\models\JadwalRapatFile;
 use app\models\JadwalRapatTempat;
-use app\models\Pegawai;
+use Carbon\Carbon;
 use app\models\User;
 use yii\helpers\Html;
 use yii\helpers\Url;
@@ -95,6 +94,7 @@ Modal::end();
                         ],
                         [
                             'header' => 'Waktu Mulai',
+                            'format' => 'raw',
                             'filterOptions' => ['style' => 'background-color:#285430'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'filter' => DateTimePicker::widget([
@@ -107,13 +107,16 @@ Modal::end();
                                 ]
                             ]),
                             'value' => function ($model) {
-                                return date('l, d/m/Y H:i', $model->waktu_mulai);
+                                $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_mulai));
+                                $waktu = date('H:i', $model->waktu_mulai);
+                                return $tanggal . '<br> Pukul ' . $waktu;
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
                         [
                             'header' => 'Waktu Selesai',
+                            'format' => 'raw',
                             'filterOptions' => ['style' => 'background-color:#285430'],
                             'filter' => DateTimePicker::widget([
                                 'model' => $searchModel,
@@ -127,7 +130,9 @@ Modal::end();
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'waktu_selesai',
                             'value' => function ($model) {
-                                return date('l, d/m/Y H:i', $model->waktu_selesai);
+                                $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_mulai));
+                                $waktu = date('H:i', $model->waktu_mulai);
+                                return $tanggal . '<br> Pukul ' . $waktu;
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],

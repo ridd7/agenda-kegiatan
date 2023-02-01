@@ -120,4 +120,38 @@ class JadwalRapat extends \yii\db\ActiveRecord
     {
         return $this->hasOne(JadwalRapatTempat::class, ['id' => 'id_tempat']);
     }
+    
+    public function tgl_indo($tanggal)
+    {
+        $bulan = array (
+            1 =>   'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember'
+        );
+        
+        $hari = array (
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            7 => 'Minggu'
+        );
+        
+        $pecahkan = explode('-', $tanggal);
+        
+        return $hari[ (int)$pecahkan[0] ]. ', '. $pecahkan[3] . ' ' . $bulan[ (int)$pecahkan[2] ] . ' ' . $pecahkan[1];
+        
+    }
+
 }

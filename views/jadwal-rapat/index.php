@@ -130,8 +130,8 @@ Modal::end();
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'waktu_selesai',
                             'value' => function ($model) {
-                                $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_mulai));
-                                $waktu = date('H:i', $model->waktu_mulai);
+                                $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_selesai));
+                                $waktu = date('H:i', $model->waktu_selesai);
                                 return $tanggal . '<br> Pukul ' . $waktu;
                             },
                             'contentOptions' => ['style' => 'width:15%;text-align: center !important;background-image: url("img/background2.png")'],

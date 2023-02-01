@@ -37,11 +37,13 @@ return [
         'filter' => DatePicker::widget([
             'model' => $searchModel,
             'attribute' => 'tgl_kegiatan',
+            'pjaxContainerId' => 'crud-datatable-pjax',
             'pluginOptions' => [
                 'data-pjax' => 0,
                 'autoclose' => true,
                 'format' => 'yyyy-mm-dd'
             ],
+            
             'options' => [
                 'data-pjax' => 0,
                 'autocomplete' => "off"
@@ -50,7 +52,8 @@ return [
 
         'enableSorting' => false,
         'value' => function ($model) {
-            return date('l, d F Y ', $model->tgl_kegiatan);
+            $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->tgl_kegiatan));
+            return $tanggal;
         },
         'filterOptions' => ['style' => 'background-color:#285430'],
         'contentOptions' => ['style' => 'width:10%;text-align: center !important;background-image: url("img/background2.png")'],

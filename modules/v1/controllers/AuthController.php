@@ -227,23 +227,24 @@ class AuthController extends Controller
 
             ]);
         }
+
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $ruang_rapat]);
         $model = new JadwalRapat();
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['>','waktu_selesai',strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['>','waktu_selesai',strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0|| JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['>','waktu_selesai',strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 ||JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'

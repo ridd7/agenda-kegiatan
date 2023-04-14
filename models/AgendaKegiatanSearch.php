@@ -77,6 +77,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
             'created_at' => $this->created_at,
             'updated_at' => $this->updated_at,
         ]);
+        
         $query->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
             ->andFilterWhere(['like', 'tempat', $this->tempat])
             ->andFilterWhere(['like', 'no_surat', $this->no_surat])

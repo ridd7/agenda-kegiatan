@@ -52,9 +52,10 @@ class Pegawai extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['nip', 'id_bidang', 'id_jabatan', 'id_golongan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['nip', 'id_bidang', 'id_jabatan', 'id_golongan','id_sub_unit', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_pegawai', 'id_bidang', 'id_jabatan', 'id_golongan'], 'required'],
             [['nama_pegawai'], 'string', 'max' => 150],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
             [['id_bidang'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiBidang::class, 'targetAttribute' => ['id_bidang' => 'id']],
             [['id_golongan'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiGolongan::class, 'targetAttribute' => ['id_golongan' => 'id']],
             [['id_jabatan'], 'exist', 'skipOnError' => true, 'targetClass' => PegawaiJabatan::class, 'targetAttribute' => ['id_jabatan' => 'id']],
@@ -72,6 +73,7 @@ class Pegawai extends \yii\db\ActiveRecord
             'nama_pegawai' => 'Nama Pegawai',
             'id_bidang' => 'Id Bidang',
             'id_jabatan' => 'Id Jabatan',
+            'id_sub_unit' => 'Asal SKPD',
             'id_golongan' => 'Id Golongan',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
@@ -98,6 +100,11 @@ class Pegawai extends \yii\db\ActiveRecord
     public function getGolongan()
     {
         return $this->hasOne(PegawaiGolongan::class, ['id' => 'id_golongan']);
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
 
     /**

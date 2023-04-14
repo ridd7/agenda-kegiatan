@@ -8,7 +8,7 @@ use yii\helpers\Html;
 use yii\helpers\Url;
 use yii\grid\ActionColumn;
 use kartik\grid\GridView;
-use kartik\widgets\DateTimePicker;
+use kartik\widgets\DatePicker;
 use yii\bootstrap4\Modal;
 use yii2ajaxcrud\ajaxcrud\CrudAsset;
 use yii\helpers\ArrayHelper;
@@ -97,14 +97,20 @@ Modal::end();
                             'format' => 'raw',
                             'filterOptions' => ['style' => 'background-color:#285430'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
-                            'filter' => DateTimePicker::widget([
+                            'filter' => DatePicker::widget([
                                 'model' => $searchModel,
                                 'attribute' => 'waktu_mulai',
+                                'pjaxContainerId' => 'crud-datatable-pjax',
                                 'pluginOptions' => [
-                                    'format' => 'd-m-yyyy hh:ii',
+                                    'data-pjax' => 0,
                                     'autoclose' => true,
-
-                                ]
+                                    'format' => 'yyyy-mm-dd'
+                                ],
+                                
+                                'options' => [
+                                    'data-pjax' => 0,
+                                    'autocomplete' => "off"
+                                ],
                             ]),
                             'value' => function ($model) {
                                 $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_mulai));
@@ -118,14 +124,20 @@ Modal::end();
                             'header' => 'Waktu Selesai',
                             'format' => 'raw',
                             'filterOptions' => ['style' => 'background-color:#285430'],
-                            'filter' => DateTimePicker::widget([
+                            'filter' => DatePicker::widget([
                                 'model' => $searchModel,
                                 'attribute' => 'waktu_selesai',
+                                'pjaxContainerId' => 'crud-datatable-pjax',
                                 'pluginOptions' => [
-                                    'format' => 'd-m-yyyy hh:ii',
+                                    'data-pjax' => 0,
                                     'autoclose' => true,
-
-                                ]
+                                    'format' => 'yyyy-mm-dd'
+                                ],
+                                
+                                'options' => [
+                                    'data-pjax' => 0,
+                                    'autocomplete' => "off"
+                                ],
                             ]),
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
                             'attribute' => 'waktu_selesai',

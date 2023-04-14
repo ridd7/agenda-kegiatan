@@ -40,8 +40,9 @@ class AgendaDataDisposisi extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['created_by', 'updated_by', 'created_at', 'updated_at','id_sub_unit'], 'integer'],
             [['nama_disposisi'], 'string', 'max' => 200],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
         ];
     }
 
@@ -53,6 +54,7 @@ class AgendaDataDisposisi extends \yii\db\ActiveRecord
         return [
             'id' => 'ID',
             'nama_disposisi' => 'Nama Disposisi',
+            'id_sub_unit' => 'Asal SKPD',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
             'created_at' => 'Created At',
@@ -73,5 +75,10 @@ class AgendaDataDisposisi extends \yii\db\ActiveRecord
     public function getKegiatan()
     {
         return $this->hasMany(AgendaKegiatan::class, ['id' => 'id_agenda'])->viaTable('agenda_disposisi',['id_disposisi' => 'id']);
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
 }

@@ -2,14 +2,90 @@
 
 namespace app\console;
 
+use app\models\DataSubUnit;
 use Yii;
 use yii\console\Controller;
 use yii\console\ExitCode;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Reader\Html as HtmlReader;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+use PhpOffice\PhpSpreadsheet\IOFactory;
 
 date_default_timezone_set("Asia/Jakarta");
 
 class InsertController extends Controller
 {
+	public function actionTambahDataSubUnit($file)
+	{
+
+		$reader = IOFactory::createReader('Xlsx');
+            
+            $reader->setReadDataOnly(TRUE);
+            $spreadsheet = $reader->load(Yii::getAlias('@app/console/file/sub_unit/'.$file.'.xlsx'));
+            $worksheet = $spreadsheet->getActiveSheet();
+
+            $highestRow = $worksheet->getHighestRow();
+            $highestColumn = $worksheet->getHighestColumn();
+            $highestColumnIndex = \PhpOffice\PhpSpreadsheet\Cell\Coordinate::columnIndexFromString($highestColumn);
+
+            $data = array();
+
+            for ($row = 1; $row <= $highestRow; $row++)
+            {
+                $temp = array();
+                for ($col = 1; $col <= $highestColumnIndex; $col++)
+                {
+                    $temp[] = $worksheet->getCellByColumnAndRow($col, $row)->getValue();
+                }
+
+                if (1 === $row)
+                {
+                    // Header row. Save it in "$keys".
+                    $keys = $temp;
+                    continue;
+                }
+                // This is not the first row; so it is a data row.
+                // Transform $temp into a dictionary and add it to $data.
+                $data[] = array_combine($keys, $temp);
+            }
+
+            if($data)
+            {
+                $transaction = \Yii::$app->db->beginTransaction();
+                try{
+                    $count = 0;
+                    foreach($data as $data){
+                            $sub_unit = new DataSubUnit();
+                            $sub_unit->kd_sub_unit = $data['kd_sub_unit'];
+                            $sub_unit->sub_unit = $data['sub_unit'];
+
+                            if(!$flag = $sub_unit->save()){
+                                var_dump($sub_unit->errors);
+                                $transaction->rollBack();
+                            }else{
+                                $count++;
+                            }
+                        
+                    }
+                    if($flag)
+                    {
+                        $transaction->commit();
+						var_dump($count);
+                    }
+
+
+                }catch(Exception $e)
+                {
+                    $transaction->rollBack();
+					var_dump('ali');
+                }
+            }
+
+        
+
+	}
+
+
 	public function actionTambahDataAgenda($file)
     {
         $json = file_get_contents(Yii::getAlias('@app/console/file/'.$file.'.json'));

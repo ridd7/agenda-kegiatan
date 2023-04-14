@@ -65,6 +65,20 @@ Modal::end();
                             'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
+                            'header' => 'Asal SKPD',
+                            // 'attribute' => 'nama_skpd',
+                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'value' => function($model){
+                               if($model->subUnit->sub_unit){
+                                return $model->subUnit->sub_unit;
+                               }else{
+                                return '';
+                               }
+                            },
+                            'contentOptions' => ['style' => 'width:20%;text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
+                        [
                             'header' => 'Nama Bidang',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                             'filter' => ArrayHelper::map(PegawaiBidang::find()->asArray()->all(), 'nama_bidang', 'nama_bidang'),

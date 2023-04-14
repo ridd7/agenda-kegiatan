@@ -17,6 +17,9 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php
 Modal::begin([
+    'options'=>[
+        'tabindex' => false,
+    ],
     'title' => '<h3>Tambah Disposisi</h3>',
     'id' => 'modalsopen',
     'size' => "modal-lg",
@@ -27,6 +30,9 @@ Modal::end();
 ?>
 <?php
 Modal::begin([
+    'options'=>[
+        'tabindex' => false,
+    ],
     'title' => '<h3>Ubah Disposisi</h3>',
     'id' => 'openview',
     'size' => "modal-lg",
@@ -38,6 +44,9 @@ Modal::end();
 
 <?php
 Modal::begin([
+    'options'=>[
+        'tabindex' => false,
+    ],
     'id' => 'viewdata',
     'size' => "modal-lg",
 ]);
@@ -79,7 +88,17 @@ Modal::end();
                             'attribute' => 'nama_disposisi',
                             'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
+
                         [
+                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
+                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
+                            'value' => function($model){
+                                return $model->subUnit->sub_unit;
+                            },
+                            'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
+                        ],
+                        [
+                            'noWrap' => true,
                             'class' => '\kartik\grid\ActionColumn',
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'deleteOptions' => ['title' => 'Hapus Data', 'class' => 'btn btn-sm btn-outline-danger'],

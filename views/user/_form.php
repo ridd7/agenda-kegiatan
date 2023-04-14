@@ -1,10 +1,12 @@
 <?php
 
+use app\models\AgendaDataDisposisi;
 use app\models\PegawaiBidang;
 use app\models\PegawaiGolongan;
 use app\models\PegawaiJabatan;
 use kartik\select2\Select2;
 use app\models\AuthItem;
+use app\models\DataSubUnit;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 use yii\helpers\ArrayHelper;
@@ -28,6 +30,16 @@ use yii\helpers\ArrayHelper;
     <?php } ?>
 
     <?= $form->field($model, 'email')->textInput(['maxlength' => true]) ?>
+
+    <?= $form->field($pegawai, 'id_sub_unit')->widget(Select2::classname(), [
+        'name' => 'sub_unit',
+        'data' => ArrayHelper::map(
+            DataSubUnit::find()->all(),'id','sub_unit'
+        ),
+        'options' => ['placeholder' => 'Pilih Bidang'],
+
+    ])
+    ?>
 
     <?php echo '<label class="control-label">Penugasan</label>'; ?>
     <?php echo Select2::widget([

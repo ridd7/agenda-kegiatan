@@ -18,6 +18,9 @@ $this->params['breadcrumbs'][] = $this->title;
 
 <?php
 Modal::begin([
+    'options'=>[
+        'tabindex' => false,
+    ],
     'title' => '<h3>Tambah Pengguna</h3>',
     'id' => 'modalsopen',
     'size' => "modal-lg",
@@ -28,6 +31,9 @@ Modal::end();
 ?>
 <?php
 Modal::begin([
+    'options'=>[
+        'tabindex' => false,
+    ],
     'title' => '<h3>Ubah Pengguna</h3>',
     'id' => 'openview',
     'size' => "modal-lg",
@@ -39,6 +45,9 @@ Modal::end();
 
 <?php
 Modal::begin([
+    'options'=>[
+        'tabindex' => false,
+    ],
     'title' => '<h3>Ubah Password</h3>',
     'id' => 'changeopen',
     'size' => "modal-lg",

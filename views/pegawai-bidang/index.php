@@ -17,7 +17,7 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php
 Modal::begin([
-    'options'=>[
+    'options' => [
         'tabindex' => false,
     ],
     'title' => '<h3>Tambah Bidang</h3>',
@@ -30,7 +30,7 @@ Modal::end();
 ?>
 <?php
 Modal::begin([
-    'options'=>[
+    'options' => [
         'tabindex' => false,
     ],
     'title' => '<h3>Ubah Bidang</h3>',
@@ -44,7 +44,7 @@ Modal::end();
 
 <?php
 Modal::begin([
-    'options'=>[
+    'options' => [
         'tabindex' => false,
     ],
     'id' => 'viewdata',
@@ -89,16 +89,6 @@ Modal::end();
                             'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
 
-                        [
-                            'header' => 'Asal SKPD',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'value' => function($model){
-                                return $model->subUnit->sub_unit;
-                            },
-                            'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
-                        ],
-                        
                         [
                             'noWrap' => true,
                             'class' => '\kartik\grid\ActionColumn',

@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\PegawaiJabatan;
 use app\models\PegawaiJabatanSearch;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -38,9 +39,14 @@ class PegawaiJabatanController extends Controller
      */
     public function actionIndex()
     {
+
         $searchModel = new PegawaiJabatanSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($role != "admin_sistem") {
+            $sub_unit = Yii::$app->manajemen->getIDSKPD();
+            $dataProvider->query->andWhere(['id_sub_unit' => $sub_unit]);
+        }
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -68,10 +74,18 @@ class PegawaiJabatanController extends Controller
     public function actionCreate()
     {
         $model = new PegawaiJabatan();
-
+        $role = Yii::$app->manajemen->getPenugasan();
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['index']);
+            if ($model->load($this->request->post())) {
+                if ($model->load($this->request->post())) {
+                    if ($role != "admin_sistem") {
+                        $sub_unit = Yii::$app->manajemen->getIDSKPD();
+                        $model->id_sub_unit = $sub_unit;
+                    }
+                    if ($model->save()) {
+                        return $this->redirect(['index']);
+                    };
+                }
             }
         } else {
             $model->loadDefaultValues();
@@ -79,6 +93,7 @@ class PegawaiJabatanController extends Controller
 
         return $this->renderAjax('create', [
             'model' => $model,
+            'role' => $role,
         ]);
     }
 
@@ -92,13 +107,21 @@ class PegawaiJabatanController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
-
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['index']);
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            if ($role != "admin_sistem") {
+                $sub_unit = Yii::$app->manajemen->getIDSKPD();
+                $model->id_sub_unit = $sub_unit;
+            }
+            if ($model->save()) {
+                return $this->redirect(['index']);
+            };
         }
 
         return $this->renderAjax('update', [
             'model' => $model,
+            'role' => $role,
+
         ]);
     }
 

@@ -17,7 +17,7 @@ $this->params['breadcrumbs'][] = $this->title;
 ?>
 <?php
 Modal::begin([
-    'options'=>[
+    'options' => [
         'tabindex' => false,
     ],
     'title' => '<h3>Tambah Disposisi</h3>',
@@ -30,7 +30,7 @@ Modal::end();
 ?>
 <?php
 Modal::begin([
-    'options'=>[
+    'options' => [
         'tabindex' => false,
     ],
     'title' => '<h3>Ubah Disposisi</h3>',
@@ -44,7 +44,7 @@ Modal::end();
 
 <?php
 Modal::begin([
-    'options'=>[
+    'options' => [
         'tabindex' => false,
     ],
     'id' => 'viewdata',
@@ -64,7 +64,7 @@ Modal::end();
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?= Html::button('<i class="fa fa-pencil-alt"></i>Tambah Disposisi', ['value' => Url::to('index.php?r=agenda-data-disposisi/create'),'class' => 'btn btn-primary  ', 'id' => 'modalButton']) ?>
+                        <?= Html::button('<i class="fa fa-pencil-alt"></i>Tambah Disposisi', ['value' => Url::to('index.php?r=agenda-data-disposisi/create'), 'class' => 'btn btn-primary  ', 'id' => 'modalButton']) ?>
                     </p>
                 </div>
             </div>
@@ -86,15 +86,6 @@ Modal::end();
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
                             'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
                             'attribute' => 'nama_disposisi',
-                            'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
-                        ],
-
-                        [
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'value' => function($model){
-                                return $model->subUnit->sub_unit;
-                            },
                             'contentOptions' => ['style' => 'width:60%;text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [

@@ -69,6 +69,7 @@ class SiteController extends Controller
     public function actionIndex()
     {
         $model = new JadwalRapat();
+        // $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $tempat_rapat = new JadwalRapatTempat();
         $role = Yii::$app->manajemen->getPenugasan();
         $model1 = JadwalRapat::findAll(['id_tempat' => 1]);
@@ -81,114 +82,113 @@ class SiteController extends Controller
         foreach ($model1 as $model_) {
             $model_->waktu_mulai = date("Y-m-d H:i", $model_->waktu_mulai);
             $model_->waktu_selesai = date("Y-m-d H:i", $model_->waktu_selesai);
-            if($model_->status == 1 ){ 
-            $temp1 = [
-                'title' => $model_->nama_rapat,
-                'start' => $model_->waktu_mulai,
-                'end' => $model_->waktu_selesai,
-                'color' => '#FFB100'
-                
-            ];
-            array_push($hasil, $temp1);
-            }else if($model_->status == 3){
+            if ($model_->status == 1) {
+                $temp1 = [
+                    'title' => $model_->nama_rapat,
+                    'start' => $model_->waktu_mulai,
+                    'end' => $model_->waktu_selesai,
+                    'color' => '#FFB100'
+
+                ];
+                array_push($hasil, $temp1);
+            } else if ($model_->status == 3) {
                 $temp3 = [
                     'title' => $model_->nama_rapat,
                     'start' => $model_->waktu_mulai,
                     'end' => $model_->waktu_selesai,
                     'color' => '#367E18'
                 ];
-            array_push($hasil, $temp3);
-
-            }else if($model_->status == 4){
+                array_push($hasil, $temp3);
+            } else if ($model_->status == 4) {
                 $temp4 = [
                     'title' => $model_->nama_rapat,
                     'start' => $model_->waktu_mulai,
                     'end' => $model_->waktu_selesai,
                     'color' => '#0F3460'
                 ];
-            array_push($hasil, $temp4);
-
+                array_push($hasil, $temp4);
             }
-
         }
 
         foreach ($model2 as $model2_) {
             $model2_->waktu_mulai = date("Y-m-d H:i", $model2_->waktu_mulai);
             $model2_->waktu_selesai = date("Y-m-d H:i", $model2_->waktu_selesai);
-            if($model2_->status == 1 ){ 
+            if ($model2_->status == 1) {
                 $temp1 = [
                     'title' => $model2_->nama_rapat,
                     'start' => $model2_->waktu_mulai,
                     'end' => $model2_->waktu_selesai,
                     'color' => '#FFB100'
-                    
+
                 ];
                 array_push($hasil2, $temp1);
-                }else if($model2_->status == 3){
-                    $temp3 = [
-                        'title' => $model2_->nama_rapat,
-                        'start' => $model2_->waktu_mulai,
-                        'end' => $model2_->waktu_selesai,
-                        'color' => '#367E18'
-                    ];
+            } else if ($model2_->status == 3) {
+                $temp3 = [
+                    'title' => $model2_->nama_rapat,
+                    'start' => $model2_->waktu_mulai,
+                    'end' => $model2_->waktu_selesai,
+                    'color' => '#367E18'
+                ];
                 array_push($hasil2, $temp3);
-    
-                }else if($model2_->status == 4){
-                    $temp4 = [
-                        'title' => $model2_->nama_rapat,
-                        'start' => $model2_->waktu_mulai,
-                        'end' => $model2_->waktu_selesai,
-                        'color' => '#0F3460'
-                    ];
+            } else if ($model2_->status == 4) {
+                $temp4 = [
+                    'title' => $model2_->nama_rapat,
+                    'start' => $model2_->waktu_mulai,
+                    'end' => $model2_->waktu_selesai,
+                    'color' => '#0F3460'
+                ];
                 array_push($hasil2, $temp4);
-    
-                }
+            }
         }
 
         foreach ($model3 as $model3_) {
             $model3_->waktu_mulai = date("Y-m-d H:i", $model3_->waktu_mulai);
             $model3_->waktu_selesai = date("Y-m-d H:i", $model3_->waktu_selesai);
-            if($model3_->status == 1 ){ 
+            if ($model3_->status == 1) {
                 $temp1 = [
                     'title' => $model3_->nama_rapat,
                     'start' => $model3_->waktu_mulai,
                     'end' => $model3_->waktu_selesai,
                     'color' => '#FFB100'
-                    
+
                 ];
                 array_push($hasil3, $temp1);
-                }else if($model3_->status == 3){
-                    $temp3 = [
-                        'title' => $model3_->nama_rapat,
-                        'start' => $model3_->waktu_mulai,
-                        'end' => $model3_->waktu_selesai,
-                        'color' => '#367E18'
-                    ];
+            } else if ($model3_->status == 3) {
+                $temp3 = [
+                    'title' => $model3_->nama_rapat,
+                    'start' => $model3_->waktu_mulai,
+                    'end' => $model3_->waktu_selesai,
+                    'color' => '#367E18'
+                ];
                 array_push($hasil3, $temp3);
-    
-                }else if($model3_->status == 4){
-                    $temp4 = [
-                        'title' => $model3_->nama_rapat,
-                        'start' => $model3_->waktu_mulai,
-                        'end' => $model3_->waktu_selesai,
-                        'color' => '#0F3460'
-                    ];
+            } else if ($model3_->status == 4) {
+                $temp4 = [
+                    'title' => $model3_->nama_rapat,
+                    'start' => $model3_->waktu_mulai,
+                    'end' => $model3_->waktu_selesai,
+                    'color' => '#0F3460'
+                ];
                 array_push($hasil3, $temp4);
-    
-                }
+            }
         }
         $hasil = json_encode($hasil);
         $hasil2 = json_encode($hasil2);
         $hasil3 = json_encode($hasil3);
 
+        if ($role == "agenda_rapat") {
+            $render = "index";
+        } else {
+            $render = "index-admin";
+        }
 
-        return $this->render('index-admin', [
+
+        return $this->render($render, [
             'role' => $role,
             'hasil' => $hasil,
             'hasil2' => $hasil2,
             'hasil3' => $hasil3,
             'model' => $model,
-            'tempat_rapat' => $tempat_rapat
+            'tempat_rapat' => $tempat_rapat,
 
         ]);
     }
@@ -234,15 +234,17 @@ class SiteController extends Controller
         $model = new JadwalRapat();
         $waktu_mulai = strtotime($this->request->post('waktu_mulai'));
         $waktu_selesai = strtotime($this->request->post('waktu_selesai'));
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $model->attributes = [
-            'nama_rapat' =>$this->request->post('nama_rapat'),
+            'nama_rapat' => $this->request->post('nama_rapat'),
             'jumlah_peserta' => $this->request->post('jumlah_peserta'),
             'waktu_mulai' => $waktu_mulai,
             'waktu_selesai' => $waktu_selesai,
             'status' => 1,
+            'id_sub_unit' => $sub_unit,
             'id_tempat' => $this->request->post('nama_tempat'),
         ];
-        if($model->save()){
+        if ($model->save()) {
             return $this->asJson([
                 'status' => true
             ]);
@@ -252,5 +254,4 @@ class SiteController extends Controller
             ]);
         }
     }
-    
 }

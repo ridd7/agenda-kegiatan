@@ -8,9 +8,12 @@ use app\models\PegawaiGolongan;
 use app\models\PegawaiJabatan;
 use app\models\User;
 use app\models\UserSearch;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
+use yii\helpers\ArrayHelper;
+use yii\helpers\Json;
 
 /**
  * UserController implements the CRUD actions for User model.
@@ -44,7 +47,11 @@ class UserController extends Controller
     {
         $searchModel = new UserSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($role != "admin_sistem") {
+            $sub_unit = Yii::$app->manajemen->getIDSKPD();
+            $dataProvider->query->andWhere(['id_sub_unit' => $sub_unit]);
+        }
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -73,32 +80,35 @@ class UserController extends Controller
     {
         $model = new User();
         $pegawai = new Pegawai();
-        $bidang = new PegawaiBidang();
-        $golongan = new PegawaiGolongan();
-        $jabatan = new PegawaiJabatan();
         $auth = \Yii::$app->authManager;
         $role = '';
+        $roles = Yii::$app->manajemen->getPenugasan();
+
 
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $pegawai->load($this->request->post())) {
-
-                $modelbidang = PegawaiBidang::findOne(['nama_bidang' =>  $this->request->post($bidang->nama_bidang)]);
-                $modelgolongan = PegawaiGolongan::findOne(['nama_golongan' => $this->request->post($golongan->nama_golongan)]);
-                $modeljabatan = PegawaiJabatan::findOne(['nama_jabatan' => $this->request->post($jabatan->nama_jabatan)]);
-                $pegawai->id_bidang = $modelbidang->id;
-                $pegawai->nip = $model->username;
-                $pegawai->id_golongan = $modelgolongan->id;
-                $pegawai->id_jabatan = $modeljabatan->id;
-                $pegawai->save(false);
-                $model->id_pegawai = $pegawai->id;
-                $model->generateAuthKey();
-                $model->setPassword($model->password_hash);
-                if ($model->save()) {
-                    $authorRole = $auth->getRole($this->request->post()['drops']);
-                    $auth->assign($authorRole, $model->getId());
+                if ($roles != 'admin_sistem') {
+                    $sub_unit = Yii::$app->manajemen->getIDSKPD();
+                    $pegawai->id_sub_unit = $sub_unit;
                 }
-
-                return $this->redirect(['index']);
+                $pegawai->nip = $model->username;
+                if ($pegawai->save()) {
+                    $model->id_pegawai = $pegawai->id;
+                    $model->generateAuthKey();
+                    $model->setPassword($model->password_hash);
+                    if ($model->save()) {
+                        if ($roles == 'admin_sistem') {
+                            $authorRole = $auth->getRole($this->request->post()['drops']);
+                            var_dump($authorRole);
+                            die;
+                            $auth->assign($authorRole, $model->getId());
+                        } else {
+                            $authorRole = $auth->getRole($this->request->post()['drops']);
+                            $auth->assign($authorRole, $model->getId());
+                        }
+                        return $this->redirect(['index']);
+                    }
+                }
             }
         } else {
             $model->loadDefaultValues();
@@ -106,11 +116,9 @@ class UserController extends Controller
 
         return $this->renderAjax('create', [
             'model' => $model,
-            'bidang' => $bidang,
-            'golongan' => $golongan,
-            'jabatan' => $jabatan,
             'pegawai' => $pegawai,
-            'role' => $role
+            'role' => $role,
+            'roles' => $roles,
         ]);
     }
 
@@ -143,53 +151,30 @@ class UserController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $roles = Yii::$app->manajemen->getPenugasan();
         $pegawai = Pegawai::findOne(['id' => $model->id_pegawai]);
-        if(!$pegawai){
-            $pegawai = new Pegawai();
-        }
-        if ($pegawai->id_bidang) {
-            $bidang = PegawaiBidang::findOne(['id' => $pegawai->id_bidang]);
-        } else {
-            $bidang = new PegawaiBidang();
-        }
-        if ($pegawai->id_golongan) {
-            $golongan = PegawaiGolongan::findOne(['id' => $pegawai->id_golongan]);
-        } else {
-            $golongan = new PegawaiGolongan();
-        }
-        if ($pegawai->id_jabatan) {
-            $jabatan = PegawaiJabatan::findOne(['id' => $pegawai->id_jabatan]);
-        } else {
-            $jabatan = new PegawaiJabatan();
-        }
         $auth = \Yii::$app->authManager;
         $role = $auth->getRolesByUser($id);
         $role = end($role)->name;
-        if ($this->request->isPost && $model->load($this->request->post()) && $pegawai->load($this->request->post()) && $bidang->load($this->request->post()) && $golongan->load($this->request->post()) && $jabatan->load($this->request->post())) {
-            $modelbidang = PegawaiBidang::findOne(['nama_bidang' =>  $bidang->nama_bidang]);
-            $modelgolongan = PegawaiGolongan::findOne(['nama_golongan' => $golongan->nama_golongan]);
-            $modeljabatan = PegawaiJabatan::findOne(['nama_jabatan' => $jabatan->nama_jabatan]);
-            $pegawai->id_bidang = $modelbidang->id;
+        if ($this->request->isPost && $model->load($this->request->post()) && $pegawai->load($this->request->post())) {
             $pegawai->nip = $model->username;
-            $pegawai->id_golongan = $modelgolongan->id;
-            $pegawai->id_jabatan = $modeljabatan->id;
             $pegawai->save();
             $model->id_pegawai = $pegawai->id;
             if ($model->save()) {
-                $auth->revokeAll($model->getId());
-                $authorRole = $auth->getRole($this->request->post()['drops']);
-                $auth->assign($authorRole, $model->getId());
+                if ($roles == "admin_sistem") {
+                    $auth->revokeAll($model->getId());
+                    $authorRole = $auth->getRole($this->request->post()['drops']);
+                    $auth->assign($authorRole, $model->getId());
+                }
             }
             return $this->redirect(['index']);
         }
 
         return $this->renderAjax('update', [
             'model' => $model,
-            'bidang' => $bidang,
-            'golongan' => $golongan,
-            'jabatan' => $jabatan,
             'pegawai' => $pegawai,
-            'role' => $role
+            'role' => $role,
+            'roles' => $roles
 
         ]);
     }
@@ -203,8 +188,11 @@ class UserController extends Controller
      */
     public function actionDelete($id)
     {
-        
-        $this->findModel($id)->delete();
+        $model = $this->findModel($id);
+        $pegawai = Pegawai::findOne(['id' => $model->id_pegawai]);
+        if ($pegawai->delete()) {
+            $model->delete();
+        }
 
 
         return $this->redirect(['index']);
@@ -224,5 +212,35 @@ class UserController extends Controller
         }
 
         throw new NotFoundHttpException('The requested page does not exist.');
+    }
+
+    public function actionSubJabatan()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        $out = [];
+        if (isset($_POST['depdrop_parents'])) {
+            $parents = $_POST['depdrop_parents'];
+            if ($parents != null) {
+                $cat_id = $parents[0];
+                $out = PegawaiJabatan::find()->where(['id_sub_unit' => $cat_id])->select(['id AS id', 'nama_jabatan AS name'])->asArray()->all();
+                return ['output' => $out, 'selected' => ''];
+            }
+        }
+        return ['output' => $out, 'selected' => ''];
+    }
+
+    public function actionSubBidang()
+    {
+        Yii::$app->response->format = \yii\web\Response::FORMAT_JSON;
+        $out = [];
+        if (isset($_POST['depdrop_parents'])) {
+            $parents = $_POST['depdrop_parents'];
+            if ($parents != null) {
+                $cat_id = $parents[0];
+                $out = PegawaiBidang::find()->where(['id_sub_unit' => $cat_id])->select(['id AS id', 'nama_bidang AS name'])->asArray()->all();
+                return ['output' => $out, 'selected' => ''];
+            }
+        }
+        return ['output' => $out, 'selected' => ''];
     }
 }

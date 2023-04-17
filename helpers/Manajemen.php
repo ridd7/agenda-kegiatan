@@ -2,6 +2,8 @@
 
 namespace app\helpers;
 
+use app\models\Pegawai;
+use app\models\User;
 use Yii;
 use yii\base\Component;
 
@@ -23,5 +25,13 @@ class Manajemen extends Component
         $value = Yii::$app->authManager->getRolesByUser($id);
 
         return isset(end($value)->name) ? end($value)->name : 'Guest';
+    }
+
+    public function getIDSKPD($id = 0)
+    {
+        if ($id == 0) $id = Yii::$app->user->getId();
+        $user = User::findOne(['id' => $id]);
+        $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+        return $pegawai->id_sub_unit;
     }
 }

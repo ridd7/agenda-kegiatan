@@ -48,7 +48,7 @@ class JadwalRapatController extends Controller
         $searchModel = new JadwalRapatSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->sort->defaultOrder = ['created_at' => SORT_DESC];
-        $model = JadwalRapat::find()->where(['<=', 'waktu_selesai',strtotime(date("Y-m-d H:i")) ])->andWhere(['status' => 3])->all();
+        $model = JadwalRapat::find()->where(['<=', 'waktu_selesai', strtotime(date("Y-m-d H:i"))])->andWhere(['status' => 3])->all();
         foreach ($model as $models) {
             $models->status = 4;
             $models->save();
@@ -130,23 +130,20 @@ class JadwalRapatController extends Controller
         if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
-            ]);  
-        }else if(JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0)
-        {
+            ]);
+        } else if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
-            ]);  
-        }else if(JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0)
-        {
+            ]);
+        } else if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($waktu_mulai), strtotime($waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => true
-            ]);  
-        }else {
+            ]);
+        } else {
             return $this->asJson([
                 'status' => false
             ]);
         }
-        
     }
 
     public function actionCreate()
@@ -154,6 +151,7 @@ class JadwalRapatController extends Controller
         $request = Yii::$app->request;
         $model = new JadwalRapat();
         $tempat_rapat = new JadwalRapatTempat();
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
 
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
@@ -173,6 +171,7 @@ class JadwalRapatController extends Controller
                 $model->waktu_mulai = strtotime($model->waktu_mulai);
                 $model->waktu_selesai = strtotime($model->waktu_selesai);
                 $model->status = 1;
+                $model->id_sub_unit = $sub_unit;
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
                 $model->id_tempat = $tempat->id;
                 $model->save();
@@ -180,7 +179,7 @@ class JadwalRapatController extends Controller
                     'forceReload' => '#crud-datatable-pjax',
                     'title' => "Data",
                     'content' => 'Data Berhasil Disimpan <i class="fa fa-check text-success"></i>',
-                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left','id' => 'tambah-form', 'data-dismiss' => "modal"])
+                    'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'id' => 'tambah-form', 'data-dismiss' => "modal"])
                 ];
             }
         }
@@ -212,7 +211,7 @@ class JadwalRapatController extends Controller
                         'tempat_rapat' => $tempat_rapat,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
-                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary','id' => 'tambah-form', 'type' => "submit"])
+                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
             } else if ($model->load($request->post()) && $tempat_rapat->load($request->post())) {
                 $model->waktu_mulai = strtotime($model->waktu_mulai);
@@ -259,7 +258,7 @@ class JadwalRapatController extends Controller
     {
         $request = Yii::$app->request;
         $model_makanan = new \yii\base\DynamicModel(['makanan', 'harga', 'sumber_dana']);
-        $model_makanan->addRule(['makanan', 'sumber_dana','harga'], 'required');
+        $model_makanan->addRule(['makanan', 'sumber_dana', 'harga'], 'required');
         $model_makanan->addRule(['harga'], 'integer');
         $file_absensi = new \yii\base\DynamicModel(['file_absensi']);
         $file_video = new \yii\base\DynamicModel(['file_video']);
@@ -294,7 +293,7 @@ class JadwalRapatController extends Controller
                         Html::button("Simpan", ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                 ];
             } else if ($model_makanan->load($request->post())  && $file_absensi->load($request->post()) && $file_video->load($request->post()) && $file_notulensi->load($request->post()) && $file_hasil_rapat->load($request->post())) {
-                if(empty($model_makanan->makanan)){
+                if (empty($model_makanan->makanan)) {
 
                     Yii::$app->session->setFlash(Alert::TYPE_ERROR, [
                         'title' => 'Gagal',
@@ -314,7 +313,7 @@ class JadwalRapatController extends Controller
                         'footer' => Html::button("Close", ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                             Html::button("Simpan", ['class' => 'btn btn-primary', 'id' => 'tambah-form', 'type' => "submit"])
                     ];
-                }else{
+                } else {
                     $modelk = JadwalRapatKonsumsi::find()->where(['id_rapat' => $id])->all();
                     if ($file_absensi) {
                         $file_absen = UploadedFile::getInstances($file_absensi, 'file_absensi');
@@ -334,7 +333,7 @@ class JadwalRapatController extends Controller
                             Yii::$app->saveFile->saveFile($file_vid_, $file_mime_type, $file_extension, $field, 'File Video Rapat', 'JadwalRapatFile', 'FileAgenda');
                         }
                     }
-    
+
                     if ($file_notulensi) {
                         $file_notu = UploadedFile::getInstances($file_notulensi, 'file_notulensi');
                         foreach ($file_notu as $file_notu_) {
@@ -375,8 +374,8 @@ class JadwalRapatController extends Controller
                         $model_makanans->sumber_dana = $model_makanan->sumber_dana;
                         $model_makanans->save();
                     }
-    
-    
+
+
                     return [
                         'forceReload' => '#crud-datatable-pjax',
                         'title' => "Berhasil",
@@ -384,7 +383,6 @@ class JadwalRapatController extends Controller
                         'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"])
                     ];
                 }
-
             }
         }
     }
@@ -428,7 +426,7 @@ class JadwalRapatController extends Controller
             return $this->redirect(['index']);
         }
     }
-    
+
     public function actionLihatFile($id)
     {
         $searchModel = new JadwalRapatSearch();

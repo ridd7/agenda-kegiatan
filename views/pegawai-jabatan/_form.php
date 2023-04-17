@@ -17,14 +17,18 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'nama_jabatan')->textInput(['maxlength' => true]) ?>
 
-    <?= $form->field($model, 'id_sub_unit')->widget(Select2::classname(), [
-        'name' => 'sub_unit',
-        'data' => ArrayHelper::map(
-            DataSubUnit::find()->all(),'id','sub_unit'
-        ),
-        'options' => ['placeholder' => 'Pilih Bidang'],
+    <?php if ($role == "admin_sistem") {
+        echo $form->field($model, 'id_sub_unit')->widget(Select2::classname(), [
+            'name' => 'sub_unit',
+            'data' => ArrayHelper::map(
+                DataSubUnit::find()->all(),
+                'id',
+                'sub_unit'
+            ),
+            'options' => ['placeholder' => 'Pilih Asal SKPD'],
 
-    ])
+        ]);
+    };
     ?>
 
     <div class="form-group">

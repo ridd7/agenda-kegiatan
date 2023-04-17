@@ -29,6 +29,19 @@ echo "<div id='modalContent'></div>";
 Modal::end();
 
 ?>
+
+<?php
+$role = Yii::$app->manajemen->getPenugasan();
+if ($role == "admin_sistem") {
+    $filter_bidang = ArrayHelper::map(PegawaiBidang::find()->all(), 'nama_bidang', 'nama_bidang');
+    $filter_jabatan = ArrayHelper::map(PegawaiJabatan::find()->all(), 'nama_jabatan', 'nama_jabatan');
+} else {
+    $sub_unit = Yii::$app->manajemen->getIDSKPD();
+    $filter_bidang = ArrayHelper::map(PegawaiBidang::find()->where(['id_sub_unit' => $sub_unit])->all(), 'nama_bidang', 'nama_bidang');
+    $filter_jabatan = ArrayHelper::map(PegawaiJabatan::find()->where(['id_sub_unit' => $sub_unit])->all(), 'nama_jabatan', 'nama_jabatan');
+}
+
+?>
 <div class="mx-auto">
     <div class="card shadow mb-4">
         <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
@@ -65,23 +78,9 @@ Modal::end();
                             'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
                         ],
                         [
-                            'header' => 'Asal SKPD',
-                            // 'attribute' => 'nama_skpd',
-                            'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'headerOptions' => ['style' => 'text-align: center !important;color: white;background-image: url("img/backgroundxx.png")'],
-                            'value' => function($model){
-                               if($model->subUnit->sub_unit){
-                                return $model->subUnit->sub_unit;
-                               }else{
-                                return '';
-                               }
-                            },
-                            'contentOptions' => ['style' => 'width:20%;text-align: center !important;background-image: url("img/background2.png")'],
-                        ],
-                        [
                             'header' => 'Nama Bidang',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'filter' => ArrayHelper::map(PegawaiBidang::find()->asArray()->all(), 'nama_bidang', 'nama_bidang'),
+                            'filter' => $filter_bidang,
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'options' => ['prompt' => ''],
@@ -102,7 +101,7 @@ Modal::end();
                             'value' => function ($model) {
                                 return $model->jabatan->nama_jabatan;
                             },
-                            'filter' => ArrayHelper::map(PegawaiJabatan::find()->asArray()->all(), 'nama_jabatan', 'nama_jabatan'),
+                            'filter' => $filter_jabatan,
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'options' => ['prompt' => ''],

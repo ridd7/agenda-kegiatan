@@ -14,6 +14,7 @@ use app\models\AgendaDataDisposisi;
 use app\models\AgendaDisposisi;
 use app\models\AgendaFile;
 use app\models\AgendaKegiatan;
+use app\models\DataSubUnit;
 use app\models\JadwalRapat;
 use app\models\JadwalRapatFile;
 use app\models\JadwalRapatKonsumsi;
@@ -61,6 +62,8 @@ class AuthController extends Controller
                 $user = Yii::$app->user->identity;
                 $id = Yii::$app->user->id;
                 $value = Yii::$app->authManager->getRolesByUser(Yii::$app->user->id);
+                $sub_unit = Yii::$app->manajemen->getIDSKPD();
+                $nama = DataSubUnit::findOne(['id' => $sub_unit]);
                 $role = end($value)->name;
                 $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
                 if ($pegawai) {
@@ -74,6 +77,8 @@ class AuthController extends Controller
                     'isSuccess' => 200,
                     'role' => $role,
                     'id' => $id,
+                    'skpd' => $sub_unit,
+                    'nama' => $nama->sub_unit,
                     'nama_pegawai' => $nama_pegawai,
                     'message' => 'login berhasil!',
                     'token' => User::generateJwtToken(Yii::$app->user->identity->id),
@@ -293,7 +298,8 @@ class AuthController extends Controller
     public function actionGetAgenda()
     {
         $hasil = [];
-        $agenda = AgendaKegiatan::find()->all();
+        $id_skpd = $this->request->post('id_skpd');
+        $agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $id_skpd])->all();
         foreach ($agenda as $agendas) {
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
@@ -338,11 +344,12 @@ class AuthController extends Controller
     {
         $hasil = [];
         $tanggal = $this->request->post('tanggal');
+        $id_skpd = $this->request->post('id_skpd');
         $day = strtotime($tanggal)+(3600*7);
         $day = date('Y-m-d', $day);
         $day = strtotime($day);
         $day_end = $day+(3600*24)-1;
-        $agenda = AgendaKegiatan::find()->where(['between','tgl_kegiatan', $day , $day_end])->all();
+        $agenda = AgendaKegiatan::find()->where(['between','tgl_kegiatan', $day , $day_end])->andWhere(['id_sub_unit' => $id_skpd])->all();
         foreach ($agenda as $agendas) {
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);

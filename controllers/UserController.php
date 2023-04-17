@@ -99,8 +99,6 @@ class UserController extends Controller
                     if ($model->save()) {
                         if ($roles == 'admin_sistem') {
                             $authorRole = $auth->getRole($this->request->post()['drops']);
-                            var_dump($authorRole);
-                            die;
                             $auth->assign($authorRole, $model->getId());
                         } else {
                             $authorRole = $auth->getRole($this->request->post()['drops']);

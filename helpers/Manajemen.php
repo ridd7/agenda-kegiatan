@@ -2,6 +2,7 @@
 
 namespace app\helpers;
 
+use app\models\DataSubUnit;
 use app\models\Pegawai;
 use app\models\User;
 use Yii;
@@ -33,5 +34,14 @@ class Manajemen extends Component
         $user = User::findOne(['id' => $id]);
         $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
         return $pegawai->id_sub_unit;
+    }
+
+    public function getNamaSKPD($id = 0)
+    {
+        if ($id == 0) $id = Yii::$app->user->getId();
+        $user = User::findOne(['id' => $id]);
+        $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
+        $sub_unit = DataSubUnit::findOne(['id' => $pegawai->id_sub_unit]);
+        return $sub_unit->sub_unit;
     }
 }

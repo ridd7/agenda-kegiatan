@@ -148,7 +148,11 @@ return [
             $file = AgendaFile::find()->where(['id_kegiatan' => $model->id])->all();
             if ($file) {
                 foreach ($file as $file) {
-                    $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
+                    if (Yii::$app->manajemen->getNamaSKPD() != "Badan Perencanaan Pembangunan Daerah") {
+                        $url = Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
+                    } else {
+                        $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
+                    }
                     $file_ .= Html::a(
                         $file->nama_file_asli,
                         $url,

@@ -63,7 +63,6 @@ class AuthController extends Controller
                 $id = Yii::$app->user->id;
                 $value = Yii::$app->authManager->getRolesByUser(Yii::$app->user->id);
                 $sub_unit = Yii::$app->manajemen->getIDSKPD();
-                $nama = DataSubUnit::findOne(['id' => $sub_unit]);
                 $role = end($value)->name;
                 $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
                 if ($pegawai) {
@@ -77,8 +76,8 @@ class AuthController extends Controller
                     'isSuccess' => 200,
                     'role' => $role,
                     'id' => $id,
-                    'skpd' => $sub_unit,
-                    'nama' => $nama->sub_unit,
+                    'skpd' => Yii::$app->manajemen->getIDSKPD(),
+                    'nama' => Yii::$app->manajemen->getNamaSKPD(),
                     'nama_pegawai' => $nama_pegawai,
                     'message' => 'login berhasil!',
                     'token' => User::generateJwtToken(Yii::$app->user->identity->id),
@@ -100,9 +99,9 @@ class AuthController extends Controller
     {
         $hasil = [];
         $model = JadwalRapatFile::findAll(['jadwal_rapat_id' => $this->request->post('id')]);
-        foreach($model as $file){
-            if(Yii::$app->FileAgenda->has($file->nama_file)){
-                array_push($hasil,[
+        foreach ($model as $file) {
+            if (Yii::$app->FileAgenda->has($file->nama_file)) {
+                array_push($hasil, [
                     'id' => $file->id,
                     'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
                     'nama_file' => $file->nama_file_asli,
@@ -110,7 +109,6 @@ class AuthController extends Controller
                     'keterangan' => $file->keterangan
                 ]);
             }
-            
         }
 
         $provider = new ArrayDataProvider([
@@ -218,6 +216,7 @@ class AuthController extends Controller
 
     public function actionInsertRapat()
     {
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $nama_rapat = $this->request->post('nama_rapat');
         $ruang_rapat = $this->request->post('ruang_rapat');
         $tanggal = $this->request->post('tanggal');
@@ -225,7 +224,7 @@ class AuthController extends Controller
         $waktu_selesai = $this->request->post('waktu_selesai');
         $jumlah_peserta = $this->request->post('jumlah_peserta');
 
-        if(!$jumlah_peserta){
+        if (!$jumlah_peserta) {
             return $this->asJson([
                 'status' => 400,
                 'message' => 'Jumlah Peserta Tidak Boleh Kosong',
@@ -235,21 +234,21 @@ class AuthController extends Controller
 
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $ruang_rapat]);
         $model = new JadwalRapat();
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['>','waktu_selesai',strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai)])->andWhere(['>', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['>','waktu_selesai',strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0|| JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai)])->andWhere(['>', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['>','waktu_selesai',strtotime($tanggal .', '. $waktu_mulai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 ||JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['<', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai)])->andWhere(['>', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
@@ -258,6 +257,7 @@ class AuthController extends Controller
         $model->attributes = [
             'nama_rapat' => $nama_rapat,
             'id_tempat' => $tempat->id,
+            'id_sub_unit' => $sub_unit,
             'jumlah_peserta' => $jumlah_peserta,
             'waktu_mulai' => strtotime($tanggal . $waktu_mulai),
             'waktu_selesai' => strtotime($tanggal . $waktu_selesai),
@@ -282,24 +282,29 @@ class AuthController extends Controller
     {
         $id = $this->request->post('id');
         $file = AgendaFile::findOne(['id_kegiatan' => $id]);
-        if($file){
+        $sub_unit = Yii::$app->manajemen->getNamaSKPD();
+        if ($file) {
+            if ($sub_unit == 'Badan Perencanaan Pembangunan Daerah') {
+                $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
+            } else {
+                $url = Yii::$app->FileAgenda->getPresignedUrl($sub_unit . '/' . $file->nama_file);
+            }
             return $this->asJson([
                 'status' => 200,
-                'url' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                'url' => $url,
             ]);
-        }else{
+        } else {
             return $this->asJson([
                 'status' => 400,
             ]);
         }
-
     }
 
     public function actionGetAgenda()
     {
         $hasil = [];
-        $id_skpd = $this->request->post('id_skpd');
-        $agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $id_skpd])->all();
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
+        $agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $sub_unit])->all();
         foreach ($agenda as $agendas) {
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
@@ -309,11 +314,11 @@ class AuthController extends Controller
             $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
             $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
             $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
-            if($file_model){
-                        array_push($filek, [
-                            'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file_model->nama_file),
-                            'nama_file' => $file_model->nama_file_asli
-                        ]);
+            if ($file_model) {
+                array_push($filek, [
+                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file_model->nama_file),
+                    'nama_file' => $file_model->nama_file_asli
+                ]);
             }
 
             $temp = [
@@ -344,12 +349,12 @@ class AuthController extends Controller
     {
         $hasil = [];
         $tanggal = $this->request->post('tanggal');
-        $id_skpd = $this->request->post('id_skpd');
-        $day = strtotime($tanggal)+(3600*7);
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
+        $day = strtotime($tanggal) + (3600 * 7);
         $day = date('Y-m-d', $day);
         $day = strtotime($day);
-        $day_end = $day+(3600*24)-1;
-        $agenda = AgendaKegiatan::find()->where(['between','tgl_kegiatan', $day , $day_end])->andWhere(['id_sub_unit' => $id_skpd])->all();
+        $day_end = $day + (3600 * 24) - 1;
+        $agenda = AgendaKegiatan::find()->where(['between', 'tgl_kegiatan', $day, $day_end])->andWhere(['id_sub_unit' => $sub_unit])->all();
         foreach ($agenda as $agendas) {
             $jam = date("H:i", $agendas->tgl_kegiatan);
             $agendas->tgl_kegiatan = date("Y-m-d", $agendas->tgl_kegiatan);
@@ -358,9 +363,9 @@ class AuthController extends Controller
             $disposisi = ArrayHelper::getColumn($agendas->getDisposisi()->asArray()->all(), 'id_disposisi');
             $disposisi = AgendaDataDisposisi::findAll(['id' => $disposisi]);
             $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
-            if($file_model){
+            if ($file_model) {
                 $nama_file = $file_model->nama_file_asli;
-            }else{
+            } else {
                 $nama_file = "";
             }
 
@@ -390,7 +395,7 @@ class AuthController extends Controller
     }
 
     public function actionUploadFile()
-    { 
+    {
         $id = $this->request->post('id');
         $anggaran = $this->request->post('anggaran');
         $konsumsi1 = $this->request->post('konsumsi1');
@@ -399,58 +404,57 @@ class AuthController extends Controller
         $file_video = UploadedFile::getInstancesByName('file_video');
         $file_rapat = UploadedFile::getInstancesByName('file_rapat');
         $file_notulensi = UploadedFile::getInstancesByName('file_notulensi');
-        if($konsumsi1){
+        if ($konsumsi1) {
             $konsum = JadwalRapatKonsumsi::findOne(['id_rapat' => $id]);
-            if($konsum){
+            if ($konsum) {
                 JadwalRapatKonsumsi::deleteAll(['id_rapat' => $id]);
             }
             $model = new JadwalRapatKonsumsi();
-            $konsum =explode(' ',$konsumsi1);
-            $model->nama_makanan = $konsum[0] .' '.$konsum[1] ;
+            $konsum = explode(' ', $konsumsi1);
+            $model->nama_makanan = $konsum[0] . ' ' . $konsum[1];
             $model->harga_satuan = $konsum[3];
             $model->sumber_dana = $anggaran;
             $model->id_rapat = $id;
-            if($model->save()){
-                if($konsumsi2){
+            if ($model->save()) {
+                if ($konsumsi2) {
                     $model2 = new JadwalRapatKonsumsi();
-                    $konsum2 = explode(' ',$konsumsi2);
-                    $model2->nama_makanan = $konsum2[0] .' '.$konsum[1];
+                    $konsum2 = explode(' ', $konsumsi2);
+                    $model2->nama_makanan = $konsum2[0] . ' ' . $konsum[1];
                     $model2->harga_satuan = $konsum2[3];
                     $model2->id_rapat = $id;
                     $model2->sumber_dana = $anggaran;
                     $model2->save();
                 }
             }
-
         }
-        foreach($file_absensi as $file_absen){
-                $file_mime_type = [$file_absen->type];
-                $file_extension = ['.' . $file_absen->extension];
-                $field = ["jadwal_rapat_id" => $id];
-                Yii::$app->saveFile->saveFile($file_absen, $file_mime_type, $file_extension, $field,  'Berkas Absensi', 'JadwalRapatFile', 'FileAgenda');
-        }
-
-        foreach($file_video as $file_video_){
-                $file_mime_type = [$file_video_->type];
-                $file_extension = ['.' . $file_video_->extension];
-                $field = ["jadwal_rapat_id" => $id];
-                Yii::$app->saveFile->saveFile($file_video_, $file_mime_type, $file_extension, $field,  'File Video Rapat', 'JadwalRapatFile', 'FileAgenda');
+        foreach ($file_absensi as $file_absen) {
+            $file_mime_type = [$file_absen->type];
+            $file_extension = ['.' . $file_absen->extension];
+            $field = ["jadwal_rapat_id" => $id];
+            Yii::$app->saveFile->saveFile($file_absen, $file_mime_type, $file_extension, $field,  'Berkas Absensi', 'JadwalRapatFile', 'FileAgenda');
         }
 
-        foreach($file_notulensi as $file_notulensi_){
+        foreach ($file_video as $file_video_) {
+            $file_mime_type = [$file_video_->type];
+            $file_extension = ['.' . $file_video_->extension];
+            $field = ["jadwal_rapat_id" => $id];
+            Yii::$app->saveFile->saveFile($file_video_, $file_mime_type, $file_extension, $field,  'File Video Rapat', 'JadwalRapatFile', 'FileAgenda');
+        }
+
+        foreach ($file_notulensi as $file_notulensi_) {
             $file_mime_type = [$file_notulensi_->type];
             $file_extension = ['.' . $file_notulensi_->extension];
             $field = ["jadwal_rapat_id" => $id];
             Yii::$app->saveFile->saveFile($file_notulensi_, $file_mime_type, $file_extension, $field,  'Berkas Notulensi', 'JadwalRapatFile', 'FileAgenda');
         }
 
-        foreach($file_rapat as $file_rapat_){
+        foreach ($file_rapat as $file_rapat_) {
             $file_mime_type = [$file_rapat_->type];
             $file_extension = ['.' . $file_rapat_->extension];
             $field = ["jadwal_rapat_id" => $id];
             Yii::$app->saveFile->saveFile($file_rapat_, $file_mime_type, $file_extension, $field,  'Deskripsi Hasil Rapat', 'JadwalRapatFile', 'FileAgenda');
-    }
-        
+        }
+
         return $this->asJson([
             'status' => 200,
             'message' => 'Berhasil Menyimpan File',
@@ -458,29 +462,27 @@ class AuthController extends Controller
         ]);
     }
 
- 
+
 
     public function actionDeleteFile()
     {
         $id = $this->request->post('id');
         $model = JadwalRapatFile::findOne(['id' => $id]);
-        if(Yii::$app->FileAgenda->has($model->nama_file)){
-            if(Yii::$app->FileAgenda->delete($model->nama_file)){
-                if($model->delete()){
+        if (Yii::$app->FileAgenda->has($model->nama_file)) {
+            if (Yii::$app->FileAgenda->delete($model->nama_file)) {
+                if ($model->delete()) {
                     return $this->asJson([
                         'status' => 200,
                         'message' => 'Berhasil Menghapus File'
                     ]);
-                }else{
+                } else {
                     return $this->asJson([
                         'status' => 400,
                         'message' => 'Gagal Menghapus File'
                     ]);
                 }
             };
-
         }
-
     }
     public function actionGetRapat()
     {
@@ -494,10 +496,10 @@ class AuthController extends Controller
             $tempat = JadwalRapatTempat::findOne(['id' => $agendas->id_tempat]);
             $user = User::findOne(['id' => $agendas->created_by]);
             $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
-            $bidang = PegawaiBidang::findOne(['id' => $pegawai->id_bidang]);    
-            if($bidang){
+            $bidang = PegawaiBidang::findOne(['id' => $pegawai->id_bidang]);
+            if ($bidang) {
                 $nama_bidang = $bidang->nama_bidang;
-            }else{
+            } else {
                 $nama_bidang = '';
             }
             $temp = [];
@@ -547,29 +549,29 @@ class AuthController extends Controller
         $waktu_selesai = $this->request->post('waktu_selesai');
         $jumlah_peserta = $this->request->post('jumlah_peserta');
         $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $ruang_rapat]);
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 3])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 1])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
 
-        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal .', '. $waktu_mulai), strtotime($tanggal.', '. $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
+        if (JadwalRapat::find()->where(['between', 'waktu_mulai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0 || JadwalRapat::find()->where(['between', 'waktu_selesai', strtotime($tanggal . ', ' . $waktu_mulai), strtotime($tanggal . ', ' . $waktu_selesai)])->andWhere(['status' => 4])->andWhere(['id_tempat' => $tempat->id])->count() > 0) {
             return $this->asJson([
                 'status' => 300,
                 'message' => 'Jadwal Ruang Rapat Sudah Ada'
             ]);
         }
         $model = JadwalRapat::findOne(['id' => $id]);
-        if($model){
-            
+        if ($model) {
+
             $model->attributes = [
                 'nama_rapat' => $nama_rapat,
                 'id_tempat' => $ruang_rapat ? $tempat->id : $model->id_tempat,
@@ -579,20 +581,18 @@ class AuthController extends Controller
                 'status' => 1
             ];
 
-            if($model->save())
-            {
+            if ($model->save()) {
                 return $this->asJson([
                     'status' => 200,
                     'message' => 'Berhasil Mengubah Jadwal',
                 ]);
-            }else{
+            } else {
                 return $this->asJson([
                     'status' => 400,
                     'message' => 'Gagal Mengubah Jadwal',
                 ]);
             }
         }
-
     }
 
     public function actionView()
@@ -602,12 +602,12 @@ class AuthController extends Controller
         $konsum = [];
         $konsum_ = 0;
         $model = JadwalRapat::findOne(['id' => $id]);
-        $tempat = JadwalRapatTempat::findOne(['id' => $model->id_tempat ]);
+        $tempat = JadwalRapatTempat::findOne(['id' => $model->id_tempat]);
         $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $model->id]);
         $file = JadwalRapatFile::findAll(['jadwal_rapat_id' => $model->id]);
-        foreach($file as $file){
-            if(Yii::$app->FileAgenda->has($file->nama_file)){
-                array_push($temp,[
+        foreach ($file as $file) {
+            if (Yii::$app->FileAgenda->has($file->nama_file)) {
+                array_push($temp, [
                     'id' => $file->id,
                     'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
                     'nama_file' => $file->nama_file_asli,
@@ -616,14 +616,14 @@ class AuthController extends Controller
                 ]);
             }
         }
-        foreach($konsumsi as $konsumsi){
+        foreach ($konsumsi as $konsumsi) {
             $harga = $konsumsi->harga_satuan * $model->jumlah_peserta;
             $konsum_ += $harga;
-            array_push($konsum,[
-               'id' => $konsumsi->id,
-               'nama_makanan' => $konsumsi->nama_makanan,
-               'harga_satuan' => $konsumsi->harga_satuan,
-               'sumber_dana' => $konsumsi->sumber_dana,
+            array_push($konsum, [
+                'id' => $konsumsi->id,
+                'nama_makanan' => $konsumsi->nama_makanan,
+                'harga_satuan' => $konsumsi->harga_satuan,
+                'sumber_dana' => $konsumsi->sumber_dana,
             ]);
         }
 
@@ -660,7 +660,8 @@ class AuthController extends Controller
         ]);
     }
 
-    public function actionGetBidang(){
+    public function actionGetBidang()
+    {
         $model = PegawaiBidang::find()->all();
         $provider = new ArrayDataProvider([
             'allModels' => $model,

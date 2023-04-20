@@ -8,6 +8,7 @@ use app\models\AgendaFile;
 use Yii;
 use app\models\AgendaKegiatan;
 use app\models\AgendaKegiatanSearch;
+use app\models\DataSubUnit;
 use app\models\JadwalRapat;
 use app\models\JadwalRapatFile;
 use app\models\JadwalRapatKonsumsi;
@@ -234,7 +235,11 @@ class AgendaKegiatanController extends Controller
                                 $file_mime_type = [$file->type];
                                 $file_extension = ['.' . $file->extension];
                                 $field = ["id_kegiatan" => $agenda_id];
-                                Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                                if (Yii::$app->manajemen->getNamaSKPD() != "Badan Perencanaan Pembangunan Daerah") {
+                                    Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
+                                } else {
+                                    Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                                }
                             }
                     }
                 }
@@ -336,7 +341,11 @@ class AgendaKegiatanController extends Controller
                             $file_mime_type = [$file->type];
                             $file_extension = ['.' . $file->extension];
                             $field = ["id_kegiatan" => $agenda_id];
-                            Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                            if (Yii::$app->manajemen->getNamaSKPD() != "Badan Perencanaan Pembangunan Daerah") {
+                                Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
+                            } else {
+                                Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                            }
                         }
                 }
 
@@ -470,7 +479,12 @@ class AgendaKegiatanController extends Controller
             if ($id != null) {
                 $file = AgendaFile::findOne(['id' => $id]);
                 if ($file) {
-                    Yii::$app->FileAgenda->delete($file->nama_file);
+                    if (Yii::$app->manajemen->getNamaSKPD() != "Badan Perencanaan Pembangunan Daerah") {
+                        Yii::$app->FileAgenda->delete(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
+                    } else {
+                        Yii::$app->FileAgenda->delete($file->nama_file);
+                    }
+
                     $file->delete();
                 }
                 return Json::encode(['message' => 'Berkas berhasil dihapus.']);

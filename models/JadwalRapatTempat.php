@@ -1,6 +1,7 @@
 <?php
 
 namespace app\models;
+
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
 use Yii;
@@ -35,8 +36,9 @@ class JadwalRapatTempat extends \yii\db\ActiveRecord
     {
         return [
             [['nama_tempat', 'maks_peserta'], 'required'],
-            [['maks_peserta', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['maks_peserta', 'id_sub_unit', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_tempat'], 'string', 'max' => 255],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
         ];
     }
 
@@ -55,6 +57,7 @@ class JadwalRapatTempat extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
+            'id_sub_unit' => 'Asal SKPD',
             'nama_tempat' => 'Nama Tempat',
             'maks_peserta' => 'Maks Peserta',
             'created_by' => 'Created By',
@@ -72,5 +75,10 @@ class JadwalRapatTempat extends \yii\db\ActiveRecord
     public function getJadwalRapats()
     {
         return $this->hasMany(JadwalRapat::class, ['id_tempat' => 'id']);
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
 }

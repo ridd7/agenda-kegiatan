@@ -1,5 +1,8 @@
 <?php
 
+use app\models\DataSubUnit;
+use kartik\select2\Select2;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
@@ -15,6 +18,18 @@ use yii\widgets\ActiveForm;
     <?= $form->field($model, 'nama_tempat')->textInput(['maxlength' => true]) ?>
 
     <?= $form->field($model, 'maks_peserta')->textInput() ?>
+
+    <?= $form->field($model, 'id_sub_unit')->widget(Select2::classname(), [
+        'name' => 'sub_unit',
+        'data' => ArrayHelper::map(
+            DataSubUnit::find()->all(),
+            'id',
+            'sub_unit'
+        ),
+        'options' => ['placeholder' => 'Pilih Bidang'],
+
+    ])
+    ?>
 
     <div class="form-group">
         <?= Html::submitButton('Save', ['class' => 'btn btn-success']) ?>

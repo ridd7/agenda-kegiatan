@@ -7,6 +7,7 @@ use app\models\PegawaiBidang;
 use app\models\PegawaiJabatan;
 use app\models\PegawaiGolongan;
 use app\models\PegawaiSearch;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -43,7 +44,11 @@ class PegawaiController extends Controller
     {
         $searchModel = new PegawaiSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($role != "admin_sistem") {
+            $sub_unit = Yii::$app->manajemen->getIDSKPD();
+            $dataProvider->query->andWhere(['pegawai.id_sub_unit' => $sub_unit]);
+        }
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -127,9 +132,9 @@ class PegawaiController extends Controller
      */
     public function actionDelete($id)
     {
-        $this->findModel($id)->delete();
+        if ($this->findModel($id)->delete())
 
-        return $this->redirect(['index']);
+            return $this->redirect(['index']);
     }
 
     /**

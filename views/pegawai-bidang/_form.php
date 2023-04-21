@@ -1,5 +1,8 @@
 <?php
 
+use app\models\DataSubUnit;
+use kartik\select2\Select2;
+use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
 use yii\widgets\ActiveForm;
 
@@ -14,6 +17,19 @@ use yii\widgets\ActiveForm;
 
     <?= $form->field($model, 'nama_bidang')->textInput(['maxlength' => true]) ?>
 
+    <?php if ($role == "admin_sistem") {
+        echo $form->field($model, 'id_sub_unit')->widget(Select2::classname(), [
+            'name' => 'sub_unit',
+            'data' => ArrayHelper::map(
+                DataSubUnit::find()->all(),
+                'id',
+                'sub_unit'
+            ),
+            'options' => ['placeholder' => 'Pilih Asal SKPD'],
+
+        ]);
+    };
+    ?>
 
     <div class="form-group">
         <?= Html::submitButton($model->isNewRecord ? 'Simpan' : 'Ubah', ['class' => 'btn btn-success']) ?>

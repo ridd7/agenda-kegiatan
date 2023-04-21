@@ -40,7 +40,7 @@ use yii\helpers\Url;
     </div>
 
     <?= $form->field($model2, 'disposisi')->widget(Select2::classname(), [
-        'data' => ArrayHelper::map(\app\models\AgendaDataDisposisi::find()->All(), 'id', 'nama_disposisi'),
+        'data' => ArrayHelper::map(\app\models\AgendaDataDisposisi::find()->where(['id_sub_unit' => $sub_unit])->all(), 'id', 'nama_disposisi'),
         'theme' => Select2::THEME_KRAJEE,
         'options' => [
             'placeholder' => 'Disposisi',

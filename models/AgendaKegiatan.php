@@ -51,8 +51,9 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
             [['nama_rapat', 'tgl_kegiatan', 'tempat', 'no_surat', 'asal_surat'], 'required'],
             [['nama_rapat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'string'],
             [['no_surat_bappeda'], 'safe'],
-            [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at','id_sub_unit'], 'integer'],
             [['tempat'], 'string', 'max' => 200],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
         ];
     }
 
@@ -65,6 +66,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
             'id' => 'ID',
             'nama_rapat' => 'Nama Rapat',
             'tgl_kegiatan' => 'Tgl Kegiatan',
+            'id_sub_unit' => 'Id Sub Unit',
             'tempat' => 'Tempat',
             'no_surat' => 'No Surat',
             'asal_surat' => 'Asal Surat',
@@ -143,6 +145,11 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
         
         return $hari[ (int)$pecahkan[0] ]. ', '. $pecahkan[3] . ' ' . $bulan[ (int)$pecahkan[2] ] . ' ' . $pecahkan[1];
         
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
 
 }

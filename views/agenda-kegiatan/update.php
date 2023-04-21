@@ -10,7 +10,8 @@ use yii\helpers\Html;
     <?= $this->render('_form', [
         'model' => $model,
         'model2' => $model2,
-        'file_agenda' => $file_agenda
+        'file_agenda' => $file_agenda,
+        'sub_unit' => $sub_unit,
     ]) ?>
 
 </div>

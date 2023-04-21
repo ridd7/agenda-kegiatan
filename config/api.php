@@ -22,6 +22,11 @@ return [
         'saveFile' => [
             'class' => 'app\helpers\SaveFile',
         ],
+        
+        'manajemen' => [
+            'class' => 'app\helpers\Manajemen',
+        ],
+
         'user' => [
             'identityClass' => 'app\models\User',
             'loginUrl' => null,

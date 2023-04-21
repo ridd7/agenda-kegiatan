@@ -51,10 +51,11 @@ class JadwalRapat extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['id_kegiatan', 'id_tempat', 'id_sub_unit','jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['waktu_mulai', 'waktu_selesai', 'id_tempat'], 'required'],
             [['jumlah_peserta'], 'safe'],
             [['nama_rapat'], 'string', 'max' => 220],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
             [['id_kegiatan'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaKegiatan::class, 'targetAttribute' => ['id_kegiatan' => 'id']],
             [['id_tempat'], 'exist', 'skipOnError' => true, 'targetClass' => JadwalRapatTempat::class, 'targetAttribute' => ['id_tempat' => 'id']],
         ];
@@ -73,6 +74,7 @@ class JadwalRapat extends \yii\db\ActiveRecord
             'id_tempat' => 'Id Tempat',
             'jumlah_peserta' => 'Jumlah Peserta',
             'status' => 'Status',
+            'id_sub_unit' => 'Asal SKPD',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
             'created_at' => 'Created At',
@@ -119,6 +121,11 @@ class JadwalRapat extends \yii\db\ActiveRecord
     public function getTempat()
     {
         return $this->hasOne(JadwalRapatTempat::class, ['id' => 'id_tempat']);
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
     
     public function tgl_indo($tanggal)

@@ -42,8 +42,9 @@ class PegawaiBidang extends \yii\db\ActiveRecord
     {
         return [
             [['nama_bidang'], 'required'],
-            [['created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['id_sub_unit','created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_bidang'], 'string', 'max' => 220],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
         ];
     }
 
@@ -57,6 +58,7 @@ class PegawaiBidang extends \yii\db\ActiveRecord
             'nama_bidang' => 'Nama Bidang',
             'created_by' => 'Created By',
             'updated_by' => 'Updated By',
+            'id_sub_unit' => 'Asal SKPD',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
         ];
@@ -70,5 +72,10 @@ class PegawaiBidang extends \yii\db\ActiveRecord
     public function getPegawais()
     {
         return $this->hasMany(Pegawai::class, ['id_bidang' => 'id']);
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
 }

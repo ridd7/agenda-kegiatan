@@ -29,6 +29,19 @@ echo "<div id='modalContent'></div>";
 Modal::end();
 
 ?>
+
+<?php
+$role = Yii::$app->manajemen->getPenugasan();
+if ($role == "admin_sistem") {
+    $filter_bidang = ArrayHelper::map(PegawaiBidang::find()->all(), 'nama_bidang', 'nama_bidang');
+    $filter_jabatan = ArrayHelper::map(PegawaiJabatan::find()->all(), 'nama_jabatan', 'nama_jabatan');
+} else {
+    $sub_unit = Yii::$app->manajemen->getIDSKPD();
+    $filter_bidang = ArrayHelper::map(PegawaiBidang::find()->where(['id_sub_unit' => $sub_unit])->all(), 'nama_bidang', 'nama_bidang');
+    $filter_jabatan = ArrayHelper::map(PegawaiJabatan::find()->where(['id_sub_unit' => $sub_unit])->all(), 'nama_jabatan', 'nama_jabatan');
+}
+
+?>
 <div class="mx-auto">
     <div class="card shadow mb-4">
         <div class="card-header py-3" style="background-image: url('img/backgroundxx.png')">
@@ -67,7 +80,7 @@ Modal::end();
                         [
                             'header' => 'Nama Bidang',
                             'filterOptions' => ['style' => 'background-image: url("img/backgroundxx.png")'],
-                            'filter' => ArrayHelper::map(PegawaiBidang::find()->asArray()->all(), 'nama_bidang', 'nama_bidang'),
+                            'filter' => $filter_bidang,
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'options' => ['prompt' => ''],
@@ -88,7 +101,7 @@ Modal::end();
                             'value' => function ($model) {
                                 return $model->jabatan->nama_jabatan;
                             },
-                            'filter' => ArrayHelper::map(PegawaiJabatan::find()->asArray()->all(), 'nama_jabatan', 'nama_jabatan'),
+                            'filter' => $filter_jabatan,
                             'filterType' => GridView::FILTER_SELECT2,
                             'filterWidgetOptions' => [
                                 'options' => ['prompt' => ''],

@@ -4,6 +4,7 @@ namespace app\controllers;
 
 use app\models\AgendaDataDisposisi;
 use app\models\AgendaDataDisposisiSearch;
+use Yii;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
@@ -40,7 +41,11 @@ class AgendaDataDisposisiController extends Controller
     {
         $searchModel = new AgendaDataDisposisiSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
-
+        $role = Yii::$app->manajemen->getPenugasan();
+        if ($role != "admin_sistem") {
+            $sub_unit = Yii::$app->manajemen->getIDSKPD();
+            $dataProvider->query->andWhere(['id_sub_unit' => $sub_unit]);
+        }
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
@@ -68,10 +73,17 @@ class AgendaDataDisposisiController extends Controller
     public function actionCreate()
     {
         $model = new AgendaDataDisposisi();
+        $role = Yii::$app->manajemen->getPenugasan();
 
         if ($this->request->isPost) {
-            if ($model->load($this->request->post()) && $model->save()) {
-                return $this->redirect(['index']);
+            if ($model->load($this->request->post())) {
+                if ($role != "admin_sistem") {
+                    $sub_unit = Yii::$app->manajemen->getIDSKPD();
+                    $model->id_sub_unit = $sub_unit;
+                }
+                if ($model->save()) {
+                    return $this->redirect(['index']);
+                };
             }
         } else {
             $model->loadDefaultValues();
@@ -79,6 +91,7 @@ class AgendaDataDisposisiController extends Controller
 
         return $this->renderAjax('create', [
             'model' => $model,
+            'role' => $role
         ]);
     }
 
@@ -92,13 +105,22 @@ class AgendaDataDisposisiController extends Controller
     public function actionUpdate($id)
     {
         $model = $this->findModel($id);
+        $role = Yii::$app->manajemen->getPenugasan();
 
-        if ($this->request->isPost && $model->load($this->request->post()) && $model->save()) {
-            return $this->redirect(['index']);
+        if ($this->request->isPost && $model->load($this->request->post())) {
+            if ($role != "admin_sistem") {
+                $sub_unit = Yii::$app->manajemen->getIDSKPD();
+                $model->id_sub_unit = $sub_unit;
+            }
+            if ($model->save()) {
+                return $this->redirect(['index']);
+            };
         }
 
         return $this->renderAjax('update', [
             'model' => $model,
+            'role' => $role
+
         ]);
     }
 

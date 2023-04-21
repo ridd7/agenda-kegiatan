@@ -8,6 +8,7 @@ use app\models\AgendaFile;
 use Yii;
 use app\models\AgendaKegiatan;
 use app\models\AgendaKegiatanSearch;
+use app\models\DataSubUnit;
 use app\models\JadwalRapat;
 use app\models\JadwalRapatFile;
 use app\models\JadwalRapatKonsumsi;
@@ -48,13 +49,16 @@ class AgendaKegiatanController extends Controller
     public function actionIndex()
     {
         $role = Yii::$app->manajemen->getPenugasan();
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $searchModel = new AgendaKegiatanSearch();
         $dataProvider = $searchModel->search(Yii::$app->request->queryParams);
+        $dataProvider->query->andWhere(['agenda_kegiatan.id_sub_unit' => $sub_unit]);
         $dataProvider->sort->defaultOrder = ['created_at' => SORT_DESC];
         return $this->render('index', [
             'searchModel' => $searchModel,
             'dataProvider' => $dataProvider,
-            'role' => $role
+            'role' => $role,
+            'sub_unit' => $sub_unit,
         ]);
     }
 
@@ -112,6 +116,7 @@ class AgendaKegiatanController extends Controller
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $model2 = new JadwalRapat();
         $model_catatan = new \yii\base\DynamicModel(['catatan']);
         $model_catatan->addRule(['catatan'], 'safe');
@@ -138,6 +143,7 @@ class AgendaKegiatanController extends Controller
                 $model2->nama_rapat = $model->nama_rapat;
                 $model2->waktu_mulai = strtotime($model2->waktu_mulai);
                 $model2->waktu_selesai = strtotime($model2->waktu_selesai);
+                $model2->id_sub_unit = $sub_unit;
                 $model2->status = 1;
                 $model2->id_kegiatan = $model->id;
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
@@ -184,6 +190,7 @@ class AgendaKegiatanController extends Controller
     {
         $request = Yii::$app->request;
         $model = new AgendaKegiatan();
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $model2 = new \yii\base\DynamicModel(['disposisi', 'tgl_kegiatan']);
         $model2->addRule(['disposisi', 'tgl_kegiatan'], 'safe');
         $model2->addRule(['tgl_kegiatan'], 'required');
@@ -201,7 +208,8 @@ class AgendaKegiatanController extends Controller
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
                         'model2' => $model2,
-                        'file_agenda' => $file_agenda
+                        'file_agenda' => $file_agenda,
+                        'sub_unit' => $sub_unit,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Create'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -209,6 +217,7 @@ class AgendaKegiatanController extends Controller
                 ];
             } else if ($model->load($request->post()) && $model2->load($request->post()) && $file_agenda->load($request->post())) {
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
+                $model->id_sub_unit = $sub_unit;
                 if ($model->save()) {
                     $agenda_id = $model->id;
                     if ($model2->disposisi) {
@@ -226,7 +235,7 @@ class AgendaKegiatanController extends Controller
                                 $file_mime_type = [$file->type];
                                 $file_extension = ['.' . $file->extension];
                                 $field = ["id_kegiatan" => $agenda_id];
-                                Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                                Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
                             }
                     }
                 }
@@ -244,7 +253,8 @@ class AgendaKegiatanController extends Controller
                     'content' => $this->renderAjax('create', [
                         'model' => $model,
                         'model2' => $model2,
-                        'file_agenda' => $file_agenda
+                        'file_agenda' => $file_agenda,
+                        'sub_unit' => $sub_unit,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -276,6 +286,7 @@ class AgendaKegiatanController extends Controller
     {
         $request = Yii::$app->request;
         $model = $this->findModel($id);
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $model2 = new \yii\base\DynamicModel(['disposisi', 'tgl_kegiatan']);
         $model2->addRule(['disposisi', 'tgl_kegiatan'], 'safe');
         $model2->addRule(['tgl_kegiatan'], 'required');
@@ -298,7 +309,8 @@ class AgendaKegiatanController extends Controller
                     'content' => $this->renderAjax('update', [
                         'model' => $model,
                         'model2' => $model2,
-                        'file_agenda' => $file_agenda
+                        'file_agenda' => $file_agenda,
+                        'sub_unit' => $sub_unit,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -325,7 +337,7 @@ class AgendaKegiatanController extends Controller
                             $file_mime_type = [$file->type];
                             $file_extension = ['.' . $file->extension];
                             $field = ["id_kegiatan" => $agenda_id];
-                            Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda');
+                            Yii::$app->saveFile->saveFiles($file, $file_mime_type, $file_extension, $field, ['file' => 'berkas_agenda'], 'AgendaFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
                         }
                 }
 
@@ -341,7 +353,8 @@ class AgendaKegiatanController extends Controller
                     'content' => $this->renderAjax('update', [
                         'model' => $model,
                         'model2' => $model2,
-                        'file_agenda' => $file_agenda
+                        'file_agenda' => $file_agenda,
+                        'sub_unit' => $sub_unit,
                     ]),
                     'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), ['class' => 'btn btn-default pull-left', 'data-dismiss' => "modal"]) .
                         Html::button(Yii::t('yii2-ajaxcrud', 'Save'), ['class' => 'btn btn-primary', 'type' => "submit"])
@@ -357,7 +370,8 @@ class AgendaKegiatanController extends Controller
                 return $this->render('update', [
                     'model' => $model,
                     'model2' => $model2,
-                    'file_agenda' => $file_agenda
+                    'file_agenda' => $file_agenda,
+                    'sub_unit' => $sub_unit,
                 ]);
             }
         }
@@ -376,7 +390,7 @@ class AgendaKegiatanController extends Controller
         $file = AgendaFile::find()->where(['id_kegiatan' => $id])->all();
         if ($file) {
             foreach ($file as $file) {
-                Yii::$app->FileAgenda->delete($file->nama_file);
+                Yii::$app->FileAgenda->delete(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
             }
         }
         AgendaDisposisi::deleteAll(['id_agenda' => $id]);
@@ -457,7 +471,7 @@ class AgendaKegiatanController extends Controller
             if ($id != null) {
                 $file = AgendaFile::findOne(['id' => $id]);
                 if ($file) {
-                    Yii::$app->FileAgenda->delete($file->nama_file);
+                    Yii::$app->FileAgenda->delete(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
                     $file->delete();
                 }
                 return Json::encode(['message' => 'Berkas berhasil dihapus.']);

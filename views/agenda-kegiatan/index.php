@@ -29,7 +29,7 @@ CrudAsset::register($this);
             <div class="row">
                 <div class="col-sm-12 col-md-9 d-flex flex-row">
                     <p>
-                        <?php if ($role == 'subbag_umum') { ?>
+                        <?php if ($role == 'subbag_umum' || $role == 'agenda_rapat') { ?>
                             <?= Html::a('<i class="fa fa-pencil-alt"></i> Tambah Agenda Kegiatan', Url::toRoute(['agenda-kegiatan/create']), [
                                 'class' => 'btn btn-primary',
                                 'title' => "Tambah Agenda Kegiatan",

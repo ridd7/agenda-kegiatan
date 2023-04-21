@@ -43,8 +43,9 @@ class PegawaiJabatan extends \yii\db\ActiveRecord
     {
         return [
             [['nama_jabatan'], 'required'],
-            [['created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
+            [['id_sub_unit','created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['nama_jabatan'], 'string', 'max' => 220],
+            [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
         ];
     }
 
@@ -60,6 +61,7 @@ class PegawaiJabatan extends \yii\db\ActiveRecord
             'updated_by' => 'Updated By',
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
+            'id_sub_unit' => 'Asal SKPD',
         ];
     }
 
@@ -71,5 +73,10 @@ class PegawaiJabatan extends \yii\db\ActiveRecord
     public function getPegawais()
     {
         return $this->hasMany(Pegawai::class, ['id_jabatan' => 'id']);
+    }
+
+    public function getSubUnit()
+    {
+        return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
 }

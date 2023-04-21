@@ -43,7 +43,7 @@ return [
                 'autoclose' => true,
                 'format' => 'yyyy-mm-dd'
             ],
-            
+
             'options' => [
                 'data-pjax' => 0,
                 'autocomplete' => "off"
@@ -110,7 +110,7 @@ return [
         'class' => '\kartik\grid\DataColumn',
         'enableSorting' => false,
         'attribute' => 'disposisi',
-        'filter' => ArrayHelper::map(AgendaDataDisposisi::find()->asArray()->all(), 'nama_disposisi', 'nama_disposisi'),
+        'filter' => ArrayHelper::map(AgendaDataDisposisi::find()->where(['id_sub_unit' => $sub_unit])->asArray()->all(), 'nama_disposisi', 'nama_disposisi'),
         'filterType' => GridView::FILTER_SELECT2,
         'filterWidgetOptions' => [
             'options' => ['prompt' => ''],
@@ -148,7 +148,7 @@ return [
             $file = AgendaFile::find()->where(['id_kegiatan' => $model->id])->all();
             if ($file) {
                 foreach ($file as $file) {
-                    $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
+                    $url = Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
                     $file_ .= Html::a(
                         $file->nama_file_asli,
                         $url,

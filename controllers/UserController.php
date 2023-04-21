@@ -88,8 +88,7 @@ class UserController extends Controller
         if ($this->request->isPost) {
             if ($model->load($this->request->post()) && $pegawai->load($this->request->post())) {
                 if ($roles != 'admin_sistem') {
-                    $sub_unit = Yii::$app->manajemen->getIDSKPD();
-                    $pegawai->id_sub_unit = $sub_unit;
+                    $pegawai->id_sub_unit = Yii::$app->manajemen->getIDSKPD();
                 }
                 $pegawai->nip = $model->username;
                 if ($pegawai->save()) {
@@ -101,7 +100,7 @@ class UserController extends Controller
                             $authorRole = $auth->getRole($this->request->post()['drops']);
                             $auth->assign($authorRole, $model->getId());
                         } else {
-                            $authorRole = $auth->getRole($this->request->post()['drops']);
+                            $authorRole = $auth->getRole('pegawai_opd');
                             $auth->assign($authorRole, $model->getId());
                         }
                         return $this->redirect(['index']);

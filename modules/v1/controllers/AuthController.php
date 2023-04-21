@@ -100,10 +100,10 @@ class AuthController extends Controller
         $hasil = [];
         $model = JadwalRapatFile::findAll(['jadwal_rapat_id' => $this->request->post('id')]);
         foreach ($model as $file) {
-            if (Yii::$app->FileAgenda->has($file->nama_file)) {
+            if (Yii::$app->FileAgenda->has(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file)) {
                 array_push($hasil, [
                     'id' => $file->id,
-                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file),
                     'nama_file' => $file->nama_file_asli,
                     'mime_type' => $file->mime_type,
                     'keterangan' => $file->keterangan
@@ -151,9 +151,9 @@ class AuthController extends Controller
             }
             $files = JadwalRapatFile::findAll(['jadwal_rapat_id' => $agendas->id]);
             foreach ($files as $file) {
-                if (Yii::$app->FileAgenda->has($file->nama_file)) {
+                if (Yii::$app->FileAgenda->has(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file)) {
                     array_push($filek, [
-                        'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                        'url_file' => Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file),
                         'nama_file' => $file->nama_file_asli
                     ]);
                 }
@@ -282,13 +282,8 @@ class AuthController extends Controller
     {
         $id = $this->request->post('id');
         $file = AgendaFile::findOne(['id_kegiatan' => $id]);
-        $sub_unit = Yii::$app->manajemen->getNamaSKPD();
         if ($file) {
-            if ($sub_unit == 'Badan Perencanaan Pembangunan Daerah') {
-                $url = Yii::$app->FileAgenda->getPresignedUrl($file->nama_file);
-            } else {
-                $url = Yii::$app->FileAgenda->getPresignedUrl($sub_unit . '/' . $file->nama_file);
-            }
+            $url = Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
             return $this->asJson([
                 'status' => 200,
                 'url' => $url,
@@ -316,7 +311,7 @@ class AuthController extends Controller
             $disposisi = ArrayHelper::getColumn($disposisi, 'nama_disposisi');
             if ($file_model) {
                 array_push($filek, [
-                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file_model->nama_file),
+                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file_model->nama_file),
                     'nama_file' => $file_model->nama_file_asli
                 ]);
             }
@@ -431,28 +426,28 @@ class AuthController extends Controller
             $file_mime_type = [$file_absen->type];
             $file_extension = ['.' . $file_absen->extension];
             $field = ["jadwal_rapat_id" => $id];
-            Yii::$app->saveFile->saveFile($file_absen, $file_mime_type, $file_extension, $field,  'Berkas Absensi', 'JadwalRapatFile', 'FileAgenda');
+            Yii::$app->saveFile->saveFile($file_absen, $file_mime_type, $file_extension, $field,  'Berkas Absensi', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
         }
 
         foreach ($file_video as $file_video_) {
             $file_mime_type = [$file_video_->type];
             $file_extension = ['.' . $file_video_->extension];
             $field = ["jadwal_rapat_id" => $id];
-            Yii::$app->saveFile->saveFile($file_video_, $file_mime_type, $file_extension, $field,  'File Video Rapat', 'JadwalRapatFile', 'FileAgenda');
+            Yii::$app->saveFile->saveFile($file_video_, $file_mime_type, $file_extension, $field,  'File Video Rapat', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
         }
 
         foreach ($file_notulensi as $file_notulensi_) {
             $file_mime_type = [$file_notulensi_->type];
             $file_extension = ['.' . $file_notulensi_->extension];
             $field = ["jadwal_rapat_id" => $id];
-            Yii::$app->saveFile->saveFile($file_notulensi_, $file_mime_type, $file_extension, $field,  'Berkas Notulensi', 'JadwalRapatFile', 'FileAgenda');
+            Yii::$app->saveFile->saveFile($file_notulensi_, $file_mime_type, $file_extension, $field,  'Berkas Notulensi', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
         }
 
         foreach ($file_rapat as $file_rapat_) {
             $file_mime_type = [$file_rapat_->type];
             $file_extension = ['.' . $file_rapat_->extension];
             $field = ["jadwal_rapat_id" => $id];
-            Yii::$app->saveFile->saveFile($file_rapat_, $file_mime_type, $file_extension, $field,  'Deskripsi Hasil Rapat', 'JadwalRapatFile', 'FileAgenda');
+            Yii::$app->saveFile->saveFile($file_rapat_, $file_mime_type, $file_extension, $field,  'Deskripsi Hasil Rapat', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
         }
 
         return $this->asJson([
@@ -468,8 +463,8 @@ class AuthController extends Controller
     {
         $id = $this->request->post('id');
         $model = JadwalRapatFile::findOne(['id' => $id]);
-        if (Yii::$app->FileAgenda->has($model->nama_file)) {
-            if (Yii::$app->FileAgenda->delete($model->nama_file)) {
+        if (Yii::$app->FileAgenda->has(Yii::$app->manajemen->getNamaSKPD() . '/' . $model->nama_file)) {
+            if (Yii::$app->FileAgenda->delete(Yii::$app->manajemen->getNamaSKPD() . '/' . $model->nama_file)) {
                 if ($model->delete()) {
                     return $this->asJson([
                         'status' => 200,
@@ -606,10 +601,10 @@ class AuthController extends Controller
         $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $model->id]);
         $file = JadwalRapatFile::findAll(['jadwal_rapat_id' => $model->id]);
         foreach ($file as $file) {
-            if (Yii::$app->FileAgenda->has($file->nama_file)) {
+            if (Yii::$app->FileAgenda->has(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file)) {
                 array_push($temp, [
                     'id' => $file->id,
-                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl($file->nama_file),
+                    'url_file' => Yii::$app->FileAgenda->getPresignedUrl(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file),
                     'nama_file' => $file->nama_file_asli,
                     'mime_type' => $file->mime_type,
                     'keterangan' => $file->keterangan

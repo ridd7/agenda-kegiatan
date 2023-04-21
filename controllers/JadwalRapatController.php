@@ -321,7 +321,7 @@ class JadwalRapatController extends Controller
                             $file_mime_type = [$file_absen_->type];
                             $file_extension = ['.' . $file_absen_->extension];
                             $field = ["jadwal_rapat_id" => $id];
-                            Yii::$app->saveFile->saveFile($file_absen_, $file_mime_type, $file_extension, $field,  'Berkas Absensi', 'JadwalRapatFile', 'FileAgenda');
+                            Yii::$app->saveFile->saveFile($file_absen_, $file_mime_type, $file_extension, $field,  'Berkas Absensi', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
                         }
                     }
                     if ($file_video) {
@@ -330,7 +330,7 @@ class JadwalRapatController extends Controller
                             $file_mime_type = [$file_vid_->type];
                             $file_extension = ['.' . $file_vid_->extension];
                             $field = ["jadwal_rapat_id" => $id];
-                            Yii::$app->saveFile->saveFile($file_vid_, $file_mime_type, $file_extension, $field, 'File Video Rapat', 'JadwalRapatFile', 'FileAgenda');
+                            Yii::$app->saveFile->saveFile($file_vid_, $file_mime_type, $file_extension, $field, 'File Video Rapat', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
                         }
                     }
 
@@ -340,7 +340,7 @@ class JadwalRapatController extends Controller
                             $file_mime_type = [$file_notu_->type];
                             $file_extension = ['.' . $file_notu_->extension];
                             $field = ["jadwal_rapat_id" => $id];
-                            Yii::$app->saveFile->saveFile($file_notu_, $file_mime_type, $file_extension, $field, 'Berkas Notulensi', 'JadwalRapatFile', 'FileAgenda');
+                            Yii::$app->saveFile->saveFile($file_notu_, $file_mime_type, $file_extension, $field, 'Berkas Notulensi', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
                         }
                     }
                     if ($file_hasil_rapat) {
@@ -349,7 +349,7 @@ class JadwalRapatController extends Controller
                             $file_mime_type = [$file_rapat_->type];
                             $file_extension = ['.' . $file_rapat_->extension];
                             $field = ["jadwal_rapat_id" => $id];
-                            Yii::$app->saveFile->saveFile($file_rapat_, $file_mime_type, $file_extension, $field, 'Deskripsi Hasil Rapat', 'JadwalRapatFile', 'FileAgenda');
+                            Yii::$app->saveFile->saveFile($file_rapat_, $file_mime_type, $file_extension, $field, 'Deskripsi Hasil Rapat', 'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/');
                         }
                     }
                     if ($modelk) {
@@ -401,7 +401,7 @@ class JadwalRapatController extends Controller
         $file = JadwalRapatFile::find()->where(['jadwal_rapat_id' => $id])->all();
         if ($file) {
             foreach ($file as $file) {
-                Yii::$app->FileAgenda->delete($file->nama_file);
+                Yii::$app->FileAgenda->delete(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
             }
         }
         JadwalRapatKonsumsi::deleteAll(['id_rapat' => $id]);
@@ -471,7 +471,7 @@ class JadwalRapatController extends Controller
             if ($id != null) {
                 $file = JadwalRapatFile::findOne(['id' => $id]);
                 if ($file) {
-                    Yii::$app->FileAgenda->delete($file->nama_file);
+                    Yii::$app->FileAgenda->delete(Yii::$app->manajemen->getNamaSKPD() . '/' . $file->nama_file);
                     $file->delete();
                 }
                 return Json::encode(['message' => 'Berkas berhasil dihapus.']);

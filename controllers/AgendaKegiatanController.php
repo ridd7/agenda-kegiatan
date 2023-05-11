@@ -478,4 +478,19 @@ class AgendaKegiatanController extends Controller
             }
         }
     }
+
+    public function actionCetakAgenda()
+    {
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
+        $tanggal = strtotime('+1 day');
+        $data_agenda = AgendaKegiatan::findAll(['id_sub_unit' => $sub_unit],['tgl_kegiatan' => $tanggal]);
+        $nama_file = 'Agenda Kegiatan Tanggal ' . date('d-m-Y', $tanggal);
+        $content = $this->renderPartial('cetak-agenda',[
+            'data_agenda' => $data_agenda
+        ]);
+
+        
+        return Yii::$app->print->cetak_pdf($content,'Folio','L',1,$nama_file,null, true, false, false, false, false, true);
+
+    }
 }

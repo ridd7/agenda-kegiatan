@@ -45,6 +45,9 @@ return [
         'manajemen' => [
             'class' => 'app\helpers\Manajemen',
         ],
+        'print' => [
+            'class' => 'app\helpers\Printer'
+        ],
         'saveFile' => [
             'class' => 'app\helpers\SaveFile',
         ],

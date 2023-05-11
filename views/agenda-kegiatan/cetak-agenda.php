@@ -13,13 +13,13 @@
 
 			</tr>
 			<tr>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">1</th>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">2</th>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">3</th>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">4</th>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">5</th>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">6</th>
-				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;" rowspan="2">7</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">1</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">2</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">3</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">4</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">5</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">6</th>
+				<th style="border:.5pt solid #000;text-align: center;font-style: italic;background-color:#FFFF00;">7</th>
 
 			</tr>
 		</thead>
@@ -35,6 +35,7 @@
                     <td style="border:.5pt solid #000;text-align: center;vertical-align: middle;"><?= date('H:i',$value->tgl_kegiatan) ?></td>
                     <td style="border:.5pt solid #000;text-align: center;vertical-align: middle;"><?= $value->tempat?></td>
                     <td style="border:.5pt solid #000;text-align: center;vertical-align: middle;"><?= $value->asal_surat?></td>
+                    <td style="border:.5pt solid #000;text-align: center;vertical-align: middle;">Ali</td>
                     <td style="border:.5pt solid #000;text-align: center;vertical-align: middle;"><?= $value->catatan?></td>
 
 

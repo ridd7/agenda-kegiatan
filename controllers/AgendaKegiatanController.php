@@ -482,15 +482,52 @@ class AgendaKegiatanController extends Controller
     public function actionCetakAgenda()
     {
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
-        $tanggal = strtotime('+1 day');
-        $data_agenda = AgendaKegiatan::findAll(['id_sub_unit' => $sub_unit],['tgl_kegiatan' => $tanggal]);
+        $tanggals = $this->ChangeTanggal(date('N-Y-m-d', strtotime('tomorrow')));
+        $tanggal = strtotime('05/09/2023');
+        $day = date('Y-m-d', $tanggal);
+        $day = strtotime($day);
+        $day_end = $day + (3600 * 24) - 1;
+        $data_agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $sub_unit])->andWhere(['between', 'tgl_kegiatan', $day, $day_end])->all();
         $nama_file = 'Agenda Kegiatan Tanggal ' . date('d-m-Y', $tanggal);
-        $content = $this->renderPartial('cetak-agenda',[
-            'data_agenda' => $data_agenda
+
+        $content = $this->renderPartial('cetak-agenda', [
+            'data_agenda' => $data_agenda,
+            'tanggal' => $tanggals
         ]);
 
-        
-        return Yii::$app->print->cetak_pdf($content,'Folio','L',1,$nama_file,null, true, false, false, false, false, true);
 
+        return Yii::$app->print->cetak_pdf($content, 'Folio', 'L', 1, $nama_file, null, false, true, true, true, true, true);
+    }
+
+    protected function ChangeTanggal($tanggal)
+    {
+        $bulan = array(
+            1 =>   'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember'
+        );
+
+        $hari = array(
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            7 => 'Minggu'
+        );
+
+        $pecahkan = explode('-', $tanggal);
+
+        return $hari[(int)$pecahkan[0]] . ', ' . $pecahkan[3] . ' ' . $bulan[(int)$pecahkan[2]] . ' ' . $pecahkan[1];
     }
 }

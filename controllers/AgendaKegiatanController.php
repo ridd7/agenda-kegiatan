@@ -482,8 +482,8 @@ class AgendaKegiatanController extends Controller
     public function actionCetakAgenda()
     {
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
-        $tanggals = $this->ChangeTanggal(date('N-Y-m-d', strtotime('tomorrow')));
-        $tanggal = strtotime('05/09/2023');
+        $tanggals = $this->ChangeTanggal(date('Y-m-d', strtotime('tomorrow')));
+        $tanggal = strtotime('02/13/2023');
         $day = date('Y-m-d', $tanggal);
         $day = strtotime($day);
         $day_end = $day + (3600 * 24) - 1;
@@ -495,7 +495,7 @@ class AgendaKegiatanController extends Controller
             'tanggal' => $tanggals
         ]);
 
-
+        // return $content;
         return Yii::$app->print->cetak_pdf($content, 'Folio', 'L', 1, $nama_file, null, false, true, true, true, true, true);
     }
 
@@ -528,6 +528,6 @@ class AgendaKegiatanController extends Controller
 
         $pecahkan = explode('-', $tanggal);
 
-        return $hari[(int)$pecahkan[0]] . ', ' . $pecahkan[3] . ' ' . $bulan[(int)$pecahkan[2]] . ' ' . $pecahkan[1];
+        return  $pecahkan[2] . ' ' . $bulan[(int)$pecahkan[1]] . ' ' . $pecahkan[0];
     }
 }

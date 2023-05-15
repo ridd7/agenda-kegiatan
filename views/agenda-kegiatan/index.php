@@ -41,7 +41,7 @@ CrudAsset::register($this);
                         <?php } ?>
 
                         <?php if ($role == 'subbag_umum') { ?>
-                            <?= Html::a('<i class="fa fa-pencil-alt"></i> Cetak Data', Url::toRoute(['agenda-kegiatan/cetak-agenda']), [
+                            <?= Html::a('<i class="fas fa-download"></i> Cetak Data', Url::toRoute(['agenda-kegiatan/cetak-agenda']), [
                                 'class' => 'btn btn-success',
                                 'title' => "Tambah Agenda Kegiatan",
                             ]) ?>

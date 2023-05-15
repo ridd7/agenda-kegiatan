@@ -483,7 +483,7 @@ class AgendaKegiatanController extends Controller
     {
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $tanggals = $this->ChangeTanggal(date('Y-m-d', strtotime('tomorrow')));
-        $tanggal = strtotime('02/13/2023');
+        $tanggal = strtotime('tomorrow');
         $day = date('Y-m-d', $tanggal);
         $day = strtotime($day);
         $day_end = $day + (3600 * 24) - 1;

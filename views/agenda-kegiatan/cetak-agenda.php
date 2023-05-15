@@ -21,9 +21,9 @@ use app\models\AgendaDisposisi;
 			<tr>
 				<th style="border:.2pt solid #000;text-align: left;color:#FFFFFF;vertical-align: middle;height:60px; ;color:white;background-color: #009879;">
 					No</th>
-				<th style="border:.2pt solid #000;text-align: center;color:#FFFFFF;vertical-align: middle;;color:white;;width:32%;background-color: #009879;">
+				<th style="border:.2pt solid #000;text-align: center;color:#FFFFFF;vertical-align: middle;;color:white;background-color: #009879;">
 					Nama Rapat</th>
-				<th style="border:.2pt solid #000;text-align: center;color:#FFFFFF;vertical-align: middle;;color:white;;width:6%;background-color: #009879;">
+				<th style="border:.2pt solid #000;text-align: center;color:#FFFFFF;vertical-align: middle;;color:white;background-color: #009879;">
 					Waktu</th>
 				<th style="border:.2pt solid #000;text-align: center;color:#FFFFFF;vertical-align: middle;;color:white;background-color: #009879;">
 					Tempat Acara</th>

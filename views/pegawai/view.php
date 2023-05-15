@@ -27,30 +27,7 @@ $this->params['breadcrumbs'][] = $this->title;
             'jabatan.nama_jabatan',
             'golongan.nama_golongan',
             'golongan.nama_pangkat',
-            [
-                'attribute' => 'created_by',
-                'value' => function ($model) {
-                    $user = User::findOne(['id' => $model->created_by]);
-                    if ($user->id_pegawai) {
-                        $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
-                        return $pegawai->nama_pegawai;
-                    } else {
-                        return $user->username;
-                    }
-                }
-            ],
-            [
-                'attribute' => 'updated_by',
-                'value' => function ($model) {
-                    $user = User::findOne(['id' => $model->updated_by]);
-                    if ($user->id_pegawai) {
-                        $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
-                        return $pegawai->nama_pegawai;
-                    } else {
-                        return $user->username;
-                    }
-                }
-            ],
+
             [
                 'attribute' => 'created_at',
                 'value' => function ($model) {

@@ -478,4 +478,56 @@ class AgendaKegiatanController extends Controller
             }
         }
     }
+
+    public function actionCetakAgenda()
+    {
+        $sub_unit = Yii::$app->manajemen->getIDSKPD();
+        $tanggals = $this->ChangeTanggal(date('Y-m-d', strtotime('tomorrow')));
+        $tanggal = strtotime('tomorrow');
+        $day = date('Y-m-d', $tanggal);
+        $day = strtotime($day);
+        $day_end = $day + (3600 * 24) - 1;
+        $data_agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $sub_unit])->andWhere(['between', 'tgl_kegiatan', $day, $day_end])->all();
+        $nama_file = 'Agenda Kegiatan Tanggal ' . date('d-m-Y', $tanggal);
+
+        $content = $this->renderPartial('cetak-agenda', [
+            'data_agenda' => $data_agenda,
+            'tanggal' => $tanggals
+        ]);
+
+        // return $content;
+        return Yii::$app->print->cetak_pdf($content, 'Folio', 'L', 1, $nama_file, null, false, true, true, true, true, true);
+    }
+
+    protected function ChangeTanggal($tanggal)
+    {
+        $bulan = array(
+            1 =>   'Januari',
+            'Februari',
+            'Maret',
+            'April',
+            'Mei',
+            'Juni',
+            'Juli',
+            'Agustus',
+            'September',
+            'Oktober',
+            'November',
+            'Desember'
+        );
+
+        $hari = array(
+            1 => 'Senin',
+            2 => 'Selasa',
+            3 => 'Rabu',
+            4 => 'Kamis',
+            5 => 'Jumat',
+            6 => 'Sabtu',
+            7 => 'Minggu'
+        );
+
+        $pecahkan = explode('-', $tanggal);
+
+        return  $pecahkan[2] . ' ' . $bulan[(int)$pecahkan[1]] . ' ' . $pecahkan[0];
+    }
 }

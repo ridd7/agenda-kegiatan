@@ -1,13 +1,14 @@
 <?php
 
+use kartik\date\DatePicker;
 use yii\helpers\Url;
 use yii\helpers\Html;
 use yii\bootstrap4\Modal;
 use kartik\grid\GridView;
+use kartik\select2\Select2;
 use yii2ajaxcrud\ajaxcrud\CrudAsset;
-use mdm\admin\components\Helper;
-use yii2ajaxcrud\ajaxcrud\BulkButtonWidget;
-use yii\web\View;
+use yii\bootstrap4\ActiveForm;
+
 
 /* @var $this yii\web\View */
 /* @var $searchModel app\models\AgendaKegiatanSearch */
@@ -20,7 +21,29 @@ CrudAsset::register($this);
 
 ?>
 <div class="agenda-kegiatan-index">
+    <div class="card shadow mb-4">
+        <div class="card-header" style="background-color:#557153">
+            <h6 class="m-0 font-weight-bold" style="color: white;"><b>Cetak Agenda Kegiatan</b></h6>
+        </div>
+        <div class="card-body">
+            <?php $form = ActiveForm::begin([
+                'action' => ['cetak-agenda'],
+                'options' => ['target' => '_blank'],
+            ]); ?>
+            <?= $form->field($model_search, 'tanggal')->widget(DatePicker::classname(), [
+                'options' => ['placeholder' => 'Masukkan Tanggal Kegiatan'],
+                'pluginOptions' => [
+                    'autoclose' => true,
+                    'format' => 'dd-mm-yyyy'
+                ]
+            ])->label('Tanggal Kegiatan') ?>
+            <div class=" form-group" id="button_submit" style="justify-content: center;display:flex;">
+                <?= Html::submitButton(' <i class="fas fa-download"></i> Cetak Data', ['class' => 'btn btn-success', 'style' => 'width:20%;']) ?>
+            </div>
+            <?php ActiveForm::end(); ?>
 
+        </div>
+    </div>
     <div class="card shadow mb-4">
         <div class="card-header py-3" style="background-color:#557153">
             <h6 class="m-0 font-weight-bold" style="color: white;"><b><?= Html::encode($this->title) ?></b></h6>
@@ -50,6 +73,7 @@ CrudAsset::register($this);
                         <?php } ?>
                     </p>
                 </div>
+
             </div>
 
             <div id="ajaxCrudDatatable">

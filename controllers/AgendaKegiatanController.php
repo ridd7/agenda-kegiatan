@@ -48,6 +48,8 @@ class AgendaKegiatanController extends Controller
      */
     public function actionIndex()
     {
+        $model_search = new \yii\base\DynamicModel(['tanggal']);
+        $model_search->addRule(['tanggal'], 'safe');
         $role = Yii::$app->manajemen->getPenugasan();
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $searchModel = new AgendaKegiatanSearch();
@@ -59,6 +61,7 @@ class AgendaKegiatanController extends Controller
             'dataProvider' => $dataProvider,
             'role' => $role,
             'sub_unit' => $sub_unit,
+            'model_search' => $model_search
         ]);
     }
 
@@ -481,14 +484,14 @@ class AgendaKegiatanController extends Controller
 
     public function actionCetakAgenda()
     {
+        $tanggal = $this->request->post("DynamicModel");
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
-        $tanggals = $this->ChangeTanggal(date('Y-m-d', strtotime('tomorrow')));
-        $tanggal = strtotime('tomorrow');
-        $day = date('Y-m-d', $tanggal);
-        $day = strtotime($day);
-        $day_end = $day + (3600 * 24) - 1;
-        $data_agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $sub_unit])->andWhere(['between', 'tgl_kegiatan', $day, $day_end])->all();
-        $nama_file = 'Agenda Kegiatan Tanggal ' . date('d-m-Y', $tanggal);
+        $time = strtotime($tanggal['tanggal']);
+        $day = date('Y-m-d', $time);
+        $tanggals = $this->ChangeTanggal(date('Y-m-d', $time));
+        $day_end = $time + (3600 * 24) - 1;
+        $data_agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $sub_unit])->andWhere(['between', 'tgl_kegiatan', $time, $day_end])->all();
+        $nama_file = 'Agenda Kegiatan Tanggal ' . $day;
 
         $content = $this->renderPartial('cetak-agenda', [
             'data_agenda' => $data_agenda,

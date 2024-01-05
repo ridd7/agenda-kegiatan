@@ -62,15 +62,6 @@ CrudAsset::register($this);
                         <?php } else if ($role == 'bidang_bappeda') { ?>
 
                         <?php } ?>
-
-                        <?php if ($role == 'subbag_umum') { ?>
-                            <?= Html::a('<i class="fas fa-download"></i> Cetak Data', Url::toRoute(['agenda-kegiatan/cetak-agenda']), [
-                                'class' => 'btn btn-success',
-                                'title' => "Tambah Agenda Kegiatan",
-                            ]) ?>
-                        <?php } else if ($role == 'bidang_bappeda') { ?>
-
-                        <?php } ?>
                     </p>
                 </div>
 

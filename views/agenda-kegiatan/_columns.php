@@ -18,7 +18,6 @@ return [
         'filterOptions' => ['style' => 'background-color:#285430'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
         'class' => 'kartik\grid\SerialColumn',
-        'width' => '30px',
         'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
 
     ],
@@ -27,7 +26,7 @@ return [
         'attribute' => 'nama_rapat',
         'enableSorting' => false,
         'filterOptions' => ['style' => 'background-color:#285430'],
-        'contentOptions' => ['style' => 'width:20%;text-align: center !important;background-image: url("img/background2.png")'],
+        'contentOptions' => ['style' => 'width:"50%";text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
@@ -56,7 +55,7 @@ return [
             return $tanggal;
         },
         'filterOptions' => ['style' => 'background-color:#285430'],
-        'contentOptions' => ['style' => 'width:10%;text-align: center !important;background-image: url("img/background2.png")'],
+        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
 
@@ -70,7 +69,7 @@ return [
             return date('H:i', $model->tgl_kegiatan);
         },
         'filterOptions' => ['style' => 'background-color:#285430'],
-        'contentOptions' => ['style' => 'width:5%;text-align: center !important;background-image: url("img/background2.png")'],
+        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
         'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
     ],
     [
@@ -78,8 +77,8 @@ return [
         'attribute' => 'tempat',
         'enableSorting' => false,
         'filterOptions' => ['style' => 'background-color:#285430'],
-        'contentOptions' => ['style' => 'text-align: center !important;background-image: url("img/background2.png")'],
-        'headerOptions' => ['style' => 'text-align: center !important;color: white;background-color:#285430'],
+        'contentOptions' => ['style' => ['max-width' => '250px;', 'height' => '100px', 'text-align' => 'center !important;', 'background-image' => 'url("img/background2.png")']],
+        'headerOptions' => ['style' => 'width:"10%";text-align: center !important;color: white;background-color:#285430'],
     ],
     [
         'class' => '\kartik\grid\DataColumn',

@@ -49,7 +49,7 @@ class AgendaKegiatanController extends Controller
     public function actionIndex()
     {
         $model_search = new \yii\base\DynamicModel(['tanggal']);
-        $model_search->addRule(['tanggal'], 'safe');
+        $model_search->addRule(['tanggal'], 'required');
         $role = Yii::$app->manajemen->getPenugasan();
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
         $searchModel = new AgendaKegiatanSearch();

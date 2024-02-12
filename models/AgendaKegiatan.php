@@ -1,6 +1,7 @@
 <?php
 
 namespace app\models;
+
 use yii\behaviors\BlameableBehavior;
 use yii\behaviors\TimestampBehavior;
 use Yii;
@@ -48,10 +49,10 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['nama_rapat', 'tgl_kegiatan', 'tempat', 'no_surat', 'asal_surat'], 'required'],
+            [['nama_rapat', 'tgl_kegiatan', 'tempat'], 'required'],
             [['nama_rapat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'string'],
-            [['no_surat_bappeda'], 'safe'],
-            [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at','id_sub_unit'], 'integer'],
+            [['no_surat_bappeda', 'no_surat', 'asal_surat'], 'safe'],
+            [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at', 'id_sub_unit'], 'integer'],
             [['tempat'], 'string', 'max' => 200],
             [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
         ];
@@ -91,7 +92,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
 
     public function getData()
     {
-        return $this->hasMany(AgendaDataDisposisi::class, ['id' => 'id_disposisi'])->viaTable('agenda_disposisi',['id_agenda' => 'id']);
+        return $this->hasMany(AgendaDataDisposisi::class, ['id' => 'id_disposisi'])->viaTable('agenda_disposisi', ['id_agenda' => 'id']);
     }
 
     /**
@@ -116,7 +117,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
 
     public function tgl_indo($tanggal)
     {
-        $bulan = array (
+        $bulan = array(
             1 =>   'Januari',
             'Februari',
             'Maret',
@@ -130,8 +131,8 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
             'November',
             'Desember'
         );
-        
-        $hari = array (
+
+        $hari = array(
             1 => 'Senin',
             2 => 'Selasa',
             3 => 'Rabu',
@@ -140,16 +141,14 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
             6 => 'Sabtu',
             7 => 'Minggu'
         );
-        
+
         $pecahkan = explode('-', $tanggal);
-        
-        return $hari[ (int)$pecahkan[0] ]. ', '. $pecahkan[3] . ' ' . $bulan[ (int)$pecahkan[2] ] . ' ' . $pecahkan[1];
-        
+
+        return $hari[(int)$pecahkan[0]] . ', ' . $pecahkan[3] . ' ' . $bulan[(int)$pecahkan[2]] . ' ' . $pecahkan[1];
     }
 
     public function getSubUnit()
     {
         return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
     }
-
 }

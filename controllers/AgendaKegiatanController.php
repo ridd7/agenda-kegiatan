@@ -491,7 +491,7 @@ class AgendaKegiatanController extends Controller
         $tanggals = $this->ChangeTanggal(date('Y-m-d', $time));
         $day_end = $time + (3600 * 24) - 1;
         $data_agenda = AgendaKegiatan::find()->where(['id_sub_unit' => $sub_unit])->andWhere(['between', 'tgl_kegiatan', $time, $day_end])->orderBy(['tgl_kegiatan' => SORT_ASC])->all();
-        $nama_file = 'Agenda Kegiatan Tanggal ' . $day;
+        $nama_file = 'Agenda Kegiatan Tanggal ' . $tanggals;
 
         $content = $this->renderPartial('cetak-agenda', [
             'data_agenda' => $data_agenda,

@@ -14,6 +14,7 @@ use yii\web\View;
 use yii\widgets\Pjax;
 use kartik\number\NumberControl;
 use yii\helpers\Url;
+use mdm\admin\components\Helper;
 
 /** @var yii\web\View $this */
 /** @var app\models\JadwalRapat $model */
@@ -64,41 +65,41 @@ use yii\helpers\Url;
 
     <div class="row">
         <div class="col-md-5">
-        <?php echo '<label class="control-label">Upload File Absensi</label>';?>
+            <?php echo '<label class="control-label">Upload File Absensi</label>'; ?>
 
         </div>
         <div class="col-md-7">
-        <?= $form->field($file_absensi, 'file_absensi[]')->fileInput(['multiple' => true])->label(false) ?>
+            <?= $form->field($file_absensi, 'file_absensi[]')->fileInput(['multiple' => true])->label(false) ?>
         </div>
     </div>
 
     <div class="row">
         <div class="col-md-5">
-        <?php echo '<label class="control-label">Upload File Video Rapat </label>';?>
+            <?php echo '<label class="control-label">Upload File Video Rapat </label>'; ?>
 
         </div>
         <div class="col-md-7">
-        <?= $form->field($file_video, 'file_video[]')->fileInput(['multiple' => true])->label(false) ?>
+            <?= $form->field($file_video, 'file_video[]')->fileInput(['multiple' => true])->label(false) ?>
         </div>
     </div>
 
     <div class="row">
         <div class="col-md-5">
-        <?php echo '<label class="control-label">Upload File Notulensi</label>';?>
+            <?php echo '<label class="control-label">Upload File Notulensi</label>'; ?>
 
         </div>
         <div class="col-md-7">
-        <?= $form->field($file_notulensi, 'file_notulensi[]')->fileInput(['multiple' => true])->label(false) ?>
+            <?= $form->field($file_notulensi, 'file_notulensi[]')->fileInput(['multiple' => true])->label(false) ?>
         </div>
     </div>
 
     <div class="row">
         <div class="col-md-5">
-        <?php echo '<label class="control-label">Upload File Deskripsi Hasil Rapat</label>';?>
+            <?php echo '<label class="control-label">Upload File Deskripsi Hasil Rapat</label>'; ?>
 
         </div>
         <div class="col-md-7">
-    <?= $form->field($file_hasil_rapat, 'file_hasil_rapat[]')->fileInput(['multiple' => true])->label(false) ?>
+            <?= $form->field($file_hasil_rapat, 'file_hasil_rapat[]')->fileInput(['multiple' => true])->label(false) ?>
 
         </div>
     </div>

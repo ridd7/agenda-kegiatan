@@ -20,7 +20,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
     public function rules()
     {
         return [
-            [['id', 'tgl_kegiatan', 'created_by', 'updated_by', 'id_sub_unit', 'created_at', 'updated_at'], 'integer'],
+            [['id', 'tgl_kegiatan', 'created_by', 'updated_by', 'id_sub_unit', 'created_at', 'updated_at', 'id_jadwal'], 'integer'],
             [['nama_rapat', 'tempat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan', 'disposisi'], 'safe'],
         ];
     }
@@ -74,6 +74,7 @@ class AgendaKegiatanSearch extends AgendaKegiatan
         $query->andFilterWhere([
             'id' => $this->id,
             'id_sub_unit' => $this->id_sub_unit,
+            'id_jadwal' => $this->id_jadwal,
             'created_by' => $this->created_by,
             'updated_by' => $this->updated_by,
             'created_at' => $this->created_at,

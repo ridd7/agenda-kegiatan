@@ -245,6 +245,15 @@ class SiteController extends Controller
             'id_tempat' => $this->request->post('nama_tempat'),
         ];
         if ($model->save()) {
+            $model2 = new AgendaKegiatan();
+            $model2->nama_rapat = $this->request->post('nama_rapat');
+            $model2->tgl_kegiatan = $waktu_mulai;
+            $model2->no_surat = "-";
+            $model2->tempat = "Ruang Rapat Bappeda";
+            $model2->asal_surat = "Bappeda Kota Medan";
+            $model2->id_sub_unit = $sub_unit;
+            $model2->id_jadwal = $model->id;
+            $model2->save();
             return $this->asJson([
                 'status' => true
             ]);

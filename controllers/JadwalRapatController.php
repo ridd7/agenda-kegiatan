@@ -2,6 +2,7 @@
 
 namespace app\controllers;
 
+use app\models\AgendaKegiatan;
 use app\models\JadwalRapat;
 use app\models\JadwalRapatFile;
 use app\models\JadwalRapatSearch;
@@ -157,6 +158,7 @@ class JadwalRapatController extends Controller
             Yii::$app->response->format = Response::FORMAT_JSON;
 
             if ($request->isGet) {
+
                 return [
                     'title' => "Jadwalkan Ruang Rapat",
                     'content' => $this->renderAjax('create', [
@@ -219,7 +221,12 @@ class JadwalRapatController extends Controller
                 $model->status = 1;
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
                 $model->id_tempat = $tempat->id;
-                $model->save();
+                if ($model->save()) {
+                    $model2 = AgendaKegiatan::findOne(['id_jadwal' => $model->id]);
+                    $model2->nama_rapat = $model->nama_rapat;
+                    $model2->tgl_kegiatan = $model->waktu_mulai;
+                    $model2->save();
+                }
 
                 return [
                     'forceReload' => '#crud-datatable-pjax',

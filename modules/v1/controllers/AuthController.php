@@ -264,6 +264,15 @@ class AuthController extends Controller
             'status' => 1,
         ];
         if ($model->save()) {
+            $model2 = new AgendaKegiatan();
+            $model2->nama_rapat = $nama_rapat;
+            $model2->tgl_kegiatan = strtotime($tanggal . $waktu_mulai);
+            $model2->no_surat = "-";
+            $model2->tempat = "Ruang Rapat Bappeda";
+            $model2->asal_surat = "Bappeda Kota Medan";
+            $model2->id_sub_unit = $sub_unit;
+            $model2->id_jadwal = $model->id;
+            $model2->save();
             return $this->asJson([
                 'status' => 200,
                 'message' => 'Berhasil Menjadwalkan Ruang Rapat',
@@ -566,7 +575,6 @@ class AuthController extends Controller
         }
         $model = JadwalRapat::findOne(['id' => $id]);
         if ($model) {
-
             $model->attributes = [
                 'nama_rapat' => $nama_rapat,
                 'id_tempat' => $ruang_rapat ? $tempat->id : $model->id_tempat,
@@ -577,6 +585,10 @@ class AuthController extends Controller
             ];
 
             if ($model->save()) {
+                $model2 = AgendaKegiatan::findOne(['id_jadwal' => $model->id]);
+                $model2->nama_rapat = $model->nama_rapat;
+                $model2->tgl_kegiatan = $model->waktu_mulai;
+                $model2->save();
                 return $this->asJson([
                     'status' => 200,
                     'message' => 'Berhasil Mengubah Jadwal',

@@ -219,6 +219,30 @@ class AgendaKegiatanController extends Controller
 
                 ];
             } else if ($model->load($request->post()) && $model2->load($request->post()) && $file_agenda->load($request->post())) {
+                $cek = AgendaKegiatan::find()
+                    ->where(['no_surat' => $model->no_surat])
+                    ->exists();
+
+                if ($cek) {
+                    return [
+                        'title' => Yii::t('yii2-ajaxcrud', 'Create New') . " Agenda Kegiatan",
+                        'content' => '<div class="alert alert-danger">Agenda rapat dengan No. Surat tersebut sudah dibuat.</div>' .
+                            $this->renderAjax('create', [
+                                'model' => $model,
+                                'model2' => $model2,
+                                'file_agenda' => $file_agenda,
+                                'sub_unit' => $sub_unit,
+                            ]),
+                        'footer' => Html::button(Yii::t('yii2-ajaxcrud', 'Close'), [
+                            'class' => 'btn btn-default pull-left',
+                            'data-dismiss' => "modal"
+                        ]) .
+                        Html::button(Yii::t('yii2-ajaxcrud', 'Save'), [
+                            'class' => 'btn btn-primary',
+                            'type' => "submit"
+                        ]),
+                    ];
+                }
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
                 $model->id_sub_unit = $sub_unit;
                 if ($model->save()) {

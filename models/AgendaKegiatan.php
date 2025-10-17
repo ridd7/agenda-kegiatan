@@ -52,6 +52,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
             [['nama_rapat', 'tgl_kegiatan', 'tempat'], 'required'],
             [['nama_rapat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'string'],
             [['no_surat_bappeda', 'no_surat', 'asal_surat'], 'safe'],
+            ['no_surat', 'unique', 'on' => ['create', 'update'], 'message' => 'Agenda rapat dengan nomor surat itu sudah dibuat.'],
             [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at', 'id_sub_unit', 'id_jadwal'], 'integer'],
             [['tempat'], 'string', 'max' => 200],
             [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],

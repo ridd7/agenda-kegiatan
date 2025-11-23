@@ -4,23 +4,29 @@ namespace app\models;
 
 use yii\base\Model;
 use yii\data\ActiveDataProvider;
-use app\models\JadwalRapat;
 use Yii;
+
 date_default_timezone_set("Asia/Jakarta");
-/**
- * JadwalRapatSearch represents the model behind the search form of `app\models\JadwalRapat`.
- */
+
 class JadwalRapatSearch extends JadwalRapat
 {
     public $nama_tempat;
+    public $pengusul;
+
     /**
      * {@inheritdoc}
      */
     public function rules()
     {
         return [
-            [['id', 'id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
-            [[ 'nama_rapat', 'nama_tempat', 'waktu_mulai', 'waktu_selesai'], 'safe'],
+            [
+                ['id', 'id_kegiatan', 'id_tempat', 'jumlah_peserta', 'status'], 
+                'integer'
+            ],
+            [
+                ['nama_rapat', 'nama_tempat', 'pengusul', 'waktu_mulai', 'waktu_selesai'], 
+                'safe'
+            ],
         ];
     }
 
@@ -29,85 +35,96 @@ class JadwalRapatSearch extends JadwalRapat
      */
     public function scenarios()
     {
-        // bypass scenarios() implementation in the parent class
         return Model::scenarios();
     }
 
     /**
-     * Creates data provider instance with search query applied
-     *
-     * @param array $params
-     *
-     * @return ActiveDataProvider
+     * Membuat data provider dengan query yang sudah difilter
      */
     public function search($params)
     {
         $role = Yii::$app->manajemen->getPenugasan();
+        $tableName = self::tableName(); // 'jadwal_rapat'
+
+        // Query dasar: kalau role bidang_bappeda hanya lihat datanya sendiri
         if ($role == "bidang_bappeda") {
-            $query = JadwalRapat::find()->where(['jadwal_rapat.created_by' => Yii::$app->user->identity->id]);
-            $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
-        } else if ($role == "subbag_umum") {
-            $query = JadwalRapat::find();
-            $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
+            $query = self::find()->where([$tableName . '.created_by' => Yii::$app->user->id]);
         } else {
-            $query = JadwalRapat::find();
-            $query->leftJoin('jadwal_rapat_tempat', 'jadwal_rapat.id_tempat = jadwal_rapat_tempat.id');
+            $query = self::find();
         }
 
-        // add conditions that should always apply here
+        // Join dengan user dan pegawai (untuk pencarian pengusul)
+        $query->joinWith(['createdBy' => function ($q) {
+            $q->joinWith('pegawaii');
+        }]);
 
+        // Join dengan tempat rapat
+        $query->leftJoin('jadwal_rapat_tempat tempat', $tableName . '.id_tempat = tempat.id');
+
+        // DataProvider setup
         $dataProvider = new ActiveDataProvider([
             'query' => $query,
+            'pagination' => ['pageSize' => 20],
+            'sort' => [
+                'defaultOrder' => [
+                    'waktu_mulai' => SORT_DESC,
+                ],
+            ],
         ]);
 
+        // Sorting custom
+        $dataProvider->sort->attributes['pengusul'] = [
+            'asc' => ['pegawai.nama_pegawai' => SORT_ASC],
+            'desc' => ['pegawai.nama_pegawai' => SORT_DESC],
+        ];
+
+        $dataProvider->sort->attributes['nama_tempat'] = [
+            'asc' => ['tempat.nama_tempat' => SORT_ASC],
+            'desc' => ['tempat.nama_tempat' => SORT_DESC],
+        ];
+
+        // Load parameter filter dari GET/POST
         $this->load($params);
 
-        if(isset($this->waktu_mulai) && $this->waktu_mulai>1000){
-
-            //     $this->tgl_kegiatan = strtotime($this->tgl_kegiatan);
-                $day = strtotime($this->waktu_mulai)+(3600*7);
-                $day = date('Y-m-d', $day);
-                // echo $day; die;
-                $day_mulai = strtotime($day);
-                $day_mulai_final = $day_mulai+(3600*24)-1;
-            }
-
-        if(isset($this->waktu_selesai) && $this->waktu_selesai>1000){
-        //     $this->tgl_kegiatan = strtotime($this->tgl_kegiatan);
-                $days = strtotime($this->waktu_selesai)+(3600*7);
-                $days = date('Y-m-d', $days);
-                // echo $day; die;
-                $day_selesai = strtotime($days);
-                $day_selesai_final = $day_selesai+(3600*24)-1;
+        if (!$this->validate()) {
+            return $dataProvider;
         }
 
-        // grid filtering conditions
+        // Filter dasar
         $query->andFilterWhere([
-            'id' => $this->id,
-            'id_kegiatan' => $this->id_kegiatan,
-            'id_tempat' => $this->id_tempat,
-            'jumlah_peserta' => $this->jumlah_peserta,
-            'status' => $this->status,
-            'created_by' => $this->created_by,
-            'updated_by' => $this->updated_by,
-            'created_at' => $this->created_at,
-            'updated_at' => $this->updated_at,
+            $tableName . '.id' => $this->id,
+            $tableName . '.id_kegiatan' => $this->id_kegiatan,
+            $tableName . '.id_tempat' => $this->id_tempat,
+            $tableName . '.jumlah_peserta' => $this->jumlah_peserta,
+            $tableName . '.status' => $this->status,
         ]);
 
-        if(isset($this->waktu_mulai)&& $this->waktu_mulai>1000){
-            $query->andFilterWhere(['between','waktu_mulai', $day_mulai , $day_mulai_final]);
-            // echo $query->createCommand()->getRawSql();
-            // die;
+        // Filter berdasarkan nama rapat
+        $query->andFilterWhere(['like', $tableName . '.nama_rapat', $this->nama_rapat]);
+
+        // Filter berdasarkan nama tempat
+        $query->andFilterWhere(['like', 'tempat.nama_tempat', $this->nama_tempat]);
+
+        // Filter berdasarkan nama pengusul (pegawai)
+        if (!empty($this->pengusul)) {
+            $query->andFilterWhere(['like', 'pegawai.nama_pegawai', $this->pengusul]);
         }
 
-        if(isset($this->waktu_selesai)&& $this->waktu_selesai>1000){
-            $query->andFilterWhere(['between','waktu_selesai', $day_selesai , $day_selesai_final]);
-            // echo $query->createCommand()->getRawSql();
-            // die;
+        // Filter waktu mulai (tanggal harian)
+        if (!empty($this->waktu_mulai)) {
+            $hariMulai = strtotime($this->waktu_mulai);
+            $start = strtotime(date('Y-m-d 00:00:00', $hariMulai));
+            $end = strtotime(date('Y-m-d 23:59:59', $hariMulai));
+            $query->andFilterWhere(['between', $tableName . '.waktu_mulai', $start, $end]);
         }
 
-        $query->andFilterWhere(['like', 'nama_rapat', $this->nama_rapat])
-            ->andFilterWhere(['like', 'jadwal_rapat_tempat.nama_tempat', $this->nama_tempat]);
+        // Filter waktu selesai (tanggal harian)
+        if (!empty($this->waktu_selesai)) {
+            $hariSelesai = strtotime($this->waktu_selesai);
+            $start = strtotime(date('Y-m-d 00:00:00', $hariSelesai));
+            $end = strtotime(date('Y-m-d 23:59:59', $hariSelesai));
+            $query->andFilterWhere(['between', $tableName . '.waktu_selesai', $start, $end]);
+        }
 
         return $dataProvider;
     }

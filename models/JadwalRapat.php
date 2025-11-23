@@ -54,6 +54,7 @@ class JadwalRapat extends \yii\db\ActiveRecord
             [['id_kegiatan', 'id_tempat', 'id_sub_unit','jumlah_peserta', 'status', 'created_by', 'updated_by', 'created_at', 'updated_at'], 'integer'],
             [['waktu_mulai', 'waktu_selesai', 'id_tempat'], 'required'],
             [['jumlah_peserta'], 'safe'],
+            [['deskripsi_hasil_rapat'], 'string'],
             [['nama_rapat'], 'string', 'max' => 220],
             [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
             [['id_kegiatan'], 'exist', 'skipOnError' => true, 'targetClass' => AgendaKegiatan::class, 'targetAttribute' => ['id_kegiatan' => 'id']],
@@ -80,6 +81,7 @@ class JadwalRapat extends \yii\db\ActiveRecord
             'created_at' => 'Created At',
             'updated_at' => 'Updated At',
             'nama_rapat' => 'Nama Rapat',
+            'deskripsi_hasil_rapat' => 'Deskripsi Hasil Rapat',
         ];
     }
 
@@ -91,6 +93,10 @@ class JadwalRapat extends \yii\db\ActiveRecord
     public function getFiles()
     {
         return $this->hasMany(JadwalRapatFile::class, ['jadwal_rapat_id' => 'id']);
+    }
+    public function getCreatedBy()
+    {
+        return $this->hasOne(User::class, ['id' => 'created_by']);
     }
 
     /**

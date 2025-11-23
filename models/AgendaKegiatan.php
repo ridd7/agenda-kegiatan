@@ -49,10 +49,19 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     public function rules()
     {
         return [
-            [['nama_rapat', 'tgl_kegiatan', 'tempat'], 'required'],
+            [['nama_rapat', 'tempat'], 'required', 'message' => '{attribute} wajib diisi.'],
             [['nama_rapat', 'no_surat', 'asal_surat', 'no_surat_bappeda', 'catatan'], 'string'],
             [['no_surat_bappeda', 'no_surat', 'asal_surat'], 'safe'],
-            ['no_surat', 'unique', 'on' => ['create', 'update'], 'message' => 'Agenda rapat dengan nomor surat itu sudah dibuat.'],
+            [   'no_surat',
+                'unique',
+                'targetAttribute' => 'no_surat',
+                'filter' => function ($query) {
+                    if (!$this->isNewRecord) {
+                        $query->andWhere(['not', ['id' => $this->id]]);
+                    }
+                },
+                'message' => 'Agenda rapat dengan nomor surat tersebut sudah dibuat.',
+            ],
             [['tgl_kegiatan', 'created_by', 'updated_by', 'created_at', 'updated_at', 'id_sub_unit', 'id_jadwal'], 'integer'],
             [['tempat'], 'string', 'max' => 200],
             [['id_sub_unit'], 'exist', 'skipOnError' => true, 'targetClass' => DataSubUnit::class, 'targetAttribute' => ['id_sub_unit' => 'id']],
@@ -66,7 +75,7 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     {
         return [
             'id' => 'ID',
-            'nama_rapat' => 'Nama Rapat',
+            'nama_rapat' => 'Nama Rapat/Kegiatan',
             'tgl_kegiatan' => 'Tgl Kegiatan',
             'id_sub_unit' => 'Id Sub Unit',
             'tempat' => 'Tempat',
@@ -152,5 +161,21 @@ class AgendaKegiatan extends \yii\db\ActiveRecord
     public function getSubUnit()
     {
         return $this->hasOne(DataSubUnit::class, ['id' => 'id_sub_unit']);
+    }
+
+    public function getDokumentasi()
+    {
+        return $this->hasMany(AgendaDokumentasiKegiatan::class, ['id_kegiatan' => 'id'])
+                    ->orderBy(['kategori' => SORT_ASC, 'created_at' => SORT_DESC]);
+    }
+
+    public function getDokumentasiCount()
+    {
+        return $this->getDokumentasi()->count();
+    }
+
+    public function getDokumentasiByKategori($kategori)
+    {
+        return $this->getDokumentasi()->where(['kategori' => $kategori]);
     }
 }

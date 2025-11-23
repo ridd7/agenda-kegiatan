@@ -10,24 +10,35 @@ use yii\helpers\Url;
 
 /* @var $this yii\web\View */
 /* @var $model app\models\AgendaKegiatan */
-/* @var $form yii\widgets\ActiveForm */
+/* @var $model2 yii\base\DynamicModel */
+/* @var $file_agenda app\models\AgendaFile */
+/* @var $sub_unit integer */
 ?>
+
+<style>
+    .required label:after {
+        content:" *";
+        color:red;
+    }
+</style>
 
 <div class="agenda-kegiatan-form">
 
-    <?php $form = ActiveForm::begin(); ?>
+<?php $form = ActiveForm::begin([
+    'fieldConfig' => [
+        'labelOptions' => ['class' => 'required'],
+    ],
+]); ?>
 
     <?= $form->field($model, 'nama_rapat')->textarea(['rows' => 1]) ?>
 
     <?= $form->field($model2, 'tgl_kegiatan')->widget(DateTimePicker::classname(), [
         'options' => ['placeholder' => 'Tanggal Kegiatan'],
         'pluginOptions' => [
-            'format' => 'd-m-yyyy hh:ii',
+            'format' => 'dd-mm-yyyy hh:ii',
             'autoclose' => true,
-
         ]
     ])->label('Tanggal Kegiatan') ?>
-
     <?= $form->field($model, 'tempat')->textInput(['maxlength' => true]) ?>
 
     <div class="row">
@@ -57,12 +68,13 @@ use yii\helpers\Url;
         $file = [];
         $json_file = [];
         $json_file[] = [
-            'filetype' => $file_agenda->mime_type, 'type' => ($file_agenda->mime_type == 'application/pdf') ? 'pdf' : (($file_agenda->mime_type == 'video/mp4' ||  $file_agenda->mime_type == 'video/3gpp') ? 'video' : 'image'), 'caption' =>  $file_agenda->nama_file_asli, 'key' =>  $file_agenda->id,
+            'filetype' => $file_agenda->mime_type,
+            'type' => ($file_agenda->mime_type == 'application/pdf') ? 'pdf' :
+                    (($file_agenda->mime_type == 'video/mp4' || $file_agenda->mime_type == 'video/3gpp') ? 'video' : 'image'),
+            'caption' => $file_agenda->nama_file_asli,
+            'key' => $file_agenda->id,
         ];
-    }
-
-
-    ?>
+    } ?>
 
     <?= $form->field($file_agenda, 'nama_file_asli')->widget(FileInput::classname(), [
         'options' => ['accept' => 'application/pdf'],
@@ -77,17 +89,16 @@ use yii\helpers\Url;
             'showRemove' => true,
             'browseLabel' => 'Cari File',
         ]
-    ])->label('Upload File');
-    ?>
-
-
+    ])->label('Upload File') ?>
 
     <?php if (!Yii::$app->request->isAjax) { ?>
         <div class="form-group">
-            <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', ['class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary']) ?>
+            <?= Html::submitButton($model->isNewRecord ? 'Create' : 'Update', [
+                'class' => $model->isNewRecord ? 'btn btn-success' : 'btn btn-primary'
+            ]) ?>
         </div>
     <?php } ?>
 
-    <?php ActiveForm::end(); ?>
+<?php ActiveForm::end(); ?>
 
 </div>

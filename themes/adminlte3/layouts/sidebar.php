@@ -5,6 +5,7 @@ use app\models\User;
 use mdm\admin\components\MenuHelper;
 
 
+
 $user = User::findOne(['id' => Yii::$app->user->identity->id]);
 $pegawai = Pegawai::findOne(['id' => $user->id_pegawai]);
 if (!$user->id_pegawai) {
@@ -13,6 +14,39 @@ if (!$user->id_pegawai) {
     $username = $pegawai->nama_pegawai;
 }
 ?>
+<style>
+/* Atur area nama pengguna di sidebar */
+.sidebar .user-panel {
+    text-align: center;
+    padding: 10px 10px 0 10px;
+    word-wrap: break-word;
+    overflow-wrap: break-word;
+    white-space: normal;
+    width: 100%;
+}
+
+/* H5 biar tidak terlalu besar tapi tetap tebal */
+.sidebar .user-panel h5 {
+    font-size: 16px;
+    line-height: 1.3;
+    color: #fff;
+    font-weight: 600;
+    margin: 0;
+    word-break: break-word;
+}
+
+/* Agar link tidak keluar batas */
+.sidebar .user-panel .info a {
+    display: inline-block;
+    width: 100%;
+    max-width: 180px; /* batas maksimum lebar nama */
+    white-space: normal;
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    color: #fff;
+    text-decoration: none;
+}
+</style>
 
 <aside class="main-sidebar sidebar-dark-primary elevation-4" style="background-image: url('img/backgroundxx.png')">
     <!-- Brand Logo -->

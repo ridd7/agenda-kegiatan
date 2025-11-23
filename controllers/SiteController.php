@@ -201,20 +201,43 @@ class SiteController extends Controller
     public function actionLogin()
     {
         $this->layout = 'main-login';
+
+        // Jika sudah login, langsung arahkan ke halaman sesuai role
         if (!Yii::$app->user->isGuest) {
-            return $this->goHome();
+            return $this->redirect($this->getRedirectByRole());
         }
 
         $model = new LoginForm();
+
         if ($model->load(Yii::$app->request->post()) && $model->login()) {
-            return $this->goBack();
+            // Setelah berhasil login → arahkan sesuai role
+            return $this->redirect($this->getRedirectByRole());
         }
 
+        // Jika gagal login, tampilkan form lagi
         $model->password = '';
         return $this->render('login', [
             'model' => $model,
         ]);
     }
+
+    /**
+     * Tentukan halaman redirect berdasarkan role user
+     */
+    protected function getRedirectByRole()
+    {
+        // Ambil role user dari komponen manajemen
+        $role = Yii::$app->manajemen->getPenugasan();
+        // Atau kalau kamu simpan di identity: $role = Yii::$app->user->identity->role;
+
+        switch ($role) {
+            case 'admin_bidang':
+                return ['/hasil-rapat/index'];
+            default:
+                return ['/site/index']; // fallback kalau role tidak dikenali
+        }
+    }
+
 
     /**
      * Logout action.

@@ -5,6 +5,7 @@ use app\models\AgendaDisposisi;
 use app\models\AgendaFile;
 use kartik\grid\GridView;
 use kartik\widgets\DatePicker;
+use app\models\JadwalRapat;
 use mdm\admin\components\Helper;
 use yii\helpers\ArrayHelper;
 use yii\helpers\Html;
@@ -13,14 +14,18 @@ use yii\helpers\Url;
 $role = Yii::$app->manajemen->getPenugasan();
 $canUpload = ($role == 'subbag_umum' || $role == 'agenda_rapat');
 
+// Style umum untuk border vertikal
+$headerBorder = 'border-right: 1px solid rgba(255,255,255,0.3);';
+$cellBorder = 'border-right: 1px solid #dee2e6;';
+
 return [
 
     // Kolom Nomor Urut
     [
         'class' => 'kartik\grid\SerialColumn',
         'header' => 'No',
-        'headerOptions' => ['style' => 'width: 50px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
-        'contentOptions' => ['style' => 'text-align: center; font-weight: 600; vertical-align: middle;'],
+        'headerOptions' => ['style' => 'width: 50px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
+        'contentOptions' => ['style' => 'text-align: center; font-weight: 600; vertical-align: middle; ' . $cellBorder],
     ],
 
     // Nama Kegiatan (dengan text-wrapping)
@@ -28,7 +33,7 @@ return [
         'attribute' => 'nama_rapat',
         'format' => 'raw',
         'enableSorting' => false,
-        'headerOptions' => ['style' => 'width: 150px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
+        'headerOptions' => ['style' => 'width: 150px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
         'contentOptions' => [
             'style' => '
                 text-align: left; 
@@ -38,7 +43,7 @@ return [
                 word-wrap: break-word;
                 overflow-wrap: break-word;
                 line-height: 1.4;
-            '
+                ' . $cellBorder
         ],
         'value' => function ($model) {
             return '<div style="font-weight: 500; font-size: 16px; line-height: 1.5;">' . Html::encode($model->nama_rapat) . '</div>';
@@ -64,7 +69,7 @@ return [
                 'placeholder' => 'Pilih tanggal...'
             ]
         ]),
-        'headerOptions' => ['style' => 'width: 130px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
+        'headerOptions' => ['style' => 'width: 130px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
         'contentOptions' => [
             'style' => '
                 text-align: center; 
@@ -72,7 +77,7 @@ return [
                 padding: 8px;
                 white-space: normal;
                 word-wrap: break-word;
-            '
+                ' . $cellBorder
         ],
         'value' => function ($model) {
             $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->tgl_kegiatan));
@@ -85,29 +90,68 @@ return [
         }
     ],
 
-    // Tempat - dikompakkan
+    // Tempat
     [
-        'attribute' => 'tempat',
+        'attribute' => 'Lokasi',
         'enableSorting' => false,
-        'headerOptions' => ['style' => 'width: 90px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
+        'format' => 'raw',
+        'headerOptions' => [
+            'style' => '
+                width: 90px; 
+                text-align: center; 
+                background-color: #285430; 
+                color: white; 
+                font-weight: 600; 
+                vertical-align: middle;
+                ' . $headerBorder
+        ],
         'contentOptions' => [
             'style' => '
-                text-align: center; 
-                vertical-align: middle; 
+                text-align: center;
+                vertical-align: middle;
                 font-size: 16px;
                 white-space: normal;
                 word-wrap: break-word;
                 padding: 8px;
                 line-height: 1.3;
-            '
+                ' . $cellBorder
         ],
+        'value' => function ($model) {
+
+            $html = '<div style="line-height: 1.5;">';
+
+            // Prioritas 1: Dari jadwal rapat (ruang rapat)
+            $jadwalRapat = JadwalRapat::findOne(['id_kegiatan' => $model->id]);
+
+            if ($jadwalRapat && $jadwalRapat->tempat) {
+                $html .= '<small style="color: #10A19D; font-weight: 600;">'
+                    . '<i class="fas fa-door-open" style="color: #10A19D;"></i> '
+                    . Html::encode($jadwalRapat->tempat->nama_tempat)
+                    . '</small>';
+            }
+            // Prioritas 2: Dari kolom tempat di agenda_kegiatan
+            elseif ($model->tempat) {
+                $html .= '<small style="color: #495057; font-weight: 600; font-size: 14px;">'
+                    . '<i class="fas fa-map-marker-alt" style="color: #6c757d;"></i> '
+                    . Html::encode($model->tempat)
+                    . '</small>';
+            }
+            else {
+                $html .= '<span class="text-muted">-</span>';
+            }
+
+            $html .= '</div>';
+
+            return $html;
+        }
     ],
+
 
     // No Surat (dengan text-wrapping)
     [
         'attribute' => 'no_surat',
         'enableSorting' => false,
-        'headerOptions' => ['style' => 'width: 90px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
+        'headerOptions' => ['style' => 'width: 90px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
         'contentOptions' => [
             'style' => '
                 text-align: center; 
@@ -118,7 +162,7 @@ return [
                 overflow-wrap: break-word;
                 line-height: 1.3;
                 padding: 8px;
-            '
+                ' . $cellBorder
         ],
     ],
 
@@ -126,16 +170,16 @@ return [
     [
         'attribute' => 'asal_surat',
         'enableSorting' => false,
-        'headerOptions' => ['style' => 'width: 110px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
-        'contentOptions' => ['style' => 'text-align: center; vertical-align: middle; font-size: 16px;'],
+        'headerOptions' => ['style' => 'width: 110px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
+        'contentOptions' => ['style' => 'text-align: center; vertical-align: middle; font-size: 16px; ' . $cellBorder],
     ],
 
     // No Surat Bappeda
     [
         'attribute' => 'no_surat_bappeda',
         'enableSorting' => false,
-        'headerOptions' => ['style' => 'width: 110px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
-        'contentOptions' => ['style' => 'text-align: center; vertical-align: middle; font-size: 16px;'],
+        'headerOptions' => ['style' => 'width: 110px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
+        'contentOptions' => ['style' => 'text-align: center; vertical-align: middle; font-size: 16px; ' . $cellBorder],
     ],
 
     // Disposisi (dengan text-wrapping, style seperti contoh)
@@ -176,7 +220,7 @@ return [
             }
             return '<span class="text-muted" style="font-size: 12px;">Tidak Ada</span>';
         },
-        'headerOptions' => ['style' => 'width: 80px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
+        'headerOptions' => ['style' => 'width: 80px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
         'contentOptions' => [
             'style' => '
                 text-align: center;
@@ -187,7 +231,7 @@ return [
                 overflow-wrap: break-word;
                 max-width: 90px;
                 padding: 8px;
-            '
+                ' . $cellBorder
         ],
     ],
 
@@ -196,8 +240,8 @@ return [
         'attribute' => 'catatan',
         'format' => 'raw',
         'enableSorting' => false,
-        'headerOptions' => ['style' => 'width: 130px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
-        'contentOptions' => ['style' => 'text-align: left; vertical-align: middle; font-size: 16px; padding: 12px;'],
+        'headerOptions' => ['style' => 'width: 130px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
+        'contentOptions' => ['style' => 'text-align: left; vertical-align: middle; font-size: 16px; padding: 12px; ' . $cellBorder],
         'value' => function ($model) {
             if (!$model->catatan) return '<span class="text-muted">-</span>';
             $preview = mb_substr($model->catatan, 0, 60);
@@ -258,8 +302,8 @@ return [
         $html .= '</div>';
         return $html;
     },
-    'headerOptions' => ['style' => 'min-width:150px; text-align:center; background-color:#285430; color:white; font-weight:600;'],
-    'contentOptions' => ['style' => 'text-align:left; padding:12px;'],
+    'headerOptions' => ['style' => 'min-width:150px; text-align:center; background-color:#285430; color:white; font-weight:600; ' . $headerBorder],
+    'contentOptions' => ['style' => 'text-align:left; padding:12px; ' . $cellBorder],
 ],
 
 // Bahan Kegiatan - BUTTON VERSION (keterangan WAJIB tampil)
@@ -345,8 +389,8 @@ return [
         $html .= '</div>';
         return $html;
     },
-    'headerOptions' => ['style' => 'min-width: 200px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
-    'contentOptions' => ['style' => 'text-align: left; vertical-align: middle; padding: 12px; background: #fafafa;'],
+    'headerOptions' => ['style' => 'min-width: 200px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle; ' . $headerBorder],
+    'contentOptions' => ['style' => 'text-align: left; vertical-align: middle; padding: 12px; background: #fafafa; ' . $cellBorder],
 ],
 
     // Dokumentasi Kegiatan - INLINE PER KATEGORI (tombol upload/hapus per baris)
@@ -495,20 +539,20 @@ return [
         return $html . '</div>';
     },
     'headerOptions' => [
-        'style' => 'min-width: 220px; text-align:center; background-color:#285430; color:white; vertical-align:middle; font-weight:600;'
+        'style' => 'min-width: 220px; text-align:center; background-color:#285430; color:white; vertical-align:middle; font-weight:600; ' . $headerBorder
     ],
     'contentOptions' => [
-        'style' => 'text-align:left; vertical-align:top; padding:12px; background:#fafafa;'
+        'style' => 'text-align:left; vertical-align:top; padding:12px; background:#fafafa; ' . $cellBorder
     ]
 ],
 
-    // Aksi
+    // Aksi (kolom terakhir tanpa border kanan)
     [
         'class' => 'kartik\grid\ActionColumn',
         'header' => 'Aksi',
         'headerOptions' => ['style' => 'min-width: 150px; text-align: center; background-color: #285430; color: white; font-weight: 600; vertical-align: middle;'],
         'contentOptions' => ['style' => 'text-align: center; vertical-align: middle; padding: 12px;'],
-        'template' => Helper::filterActionColumn('{view} {update} {delete} {change}'),
+        'template' => Helper::filterActionColumn('{view} {update} {delete}'),
         'urlCreator' => function ($action, $model, $key, $index) {
             return Url::to([$action, 'id' => $key]);
         },
@@ -551,19 +595,6 @@ return [
                         'data-request-method' => 'post',
                         'data-confirm-title' => 'Konfirmasi',
                         'data-confirm-message' => 'Apakah Anda yakin ingin menghapus data ini?',
-                        'style' => 'border-radius: 4px; margin: 2px; padding: 6px 10px;'
-                    ]
-                );
-            },
-            'change' => function ($url, $model) {
-                return Html::a(
-                    '<i class="fas fa-paper-plane"></i>',
-                    ['agenda-kegiatan/ubah', 'id' => $model->id],
-                    [
-                        'class' => 'btn btn-sm btn-primary',
-                        'title' => 'Gunakan Ruang Rapat',
-                        'role' => 'modal-remote',
-                        'data-toggle' => 'tooltip',
                         'style' => 'border-radius: 4px; margin: 2px; padding: 6px 10px;'
                     ]
                 );

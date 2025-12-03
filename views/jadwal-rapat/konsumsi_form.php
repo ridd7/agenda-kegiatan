@@ -27,16 +27,15 @@ if (!empty($konsumsi)) {
     foreach ($konsumsi as $k) {
         if (isset($selected[$k->nama_makanan])) {
             $selected[$k->nama_makanan] = true;
-            // ambil satu aja, karena sumber dana global (seragam)
             $sumberDanaLama = $k->sumber_dana ?: $sumberDanaLama;
         }
     }
 }
 
-// jumlah peserta dari model (dipakai untuk hitung total)
+// jumlah peserta dari model
 $jumlahPeserta = (int)($model->jumlah_peserta ?? 0);
 
-// helper format rupiah server-side
+// helper format rupiah
 $fmt = fn($n) => number_format($n, 0, ',', '.');
 
 ?>
@@ -49,6 +48,34 @@ $fmt = fn($n) => number_format($n, 0, ',', '.');
 ]); ?>
 
     <div class="konsumsi-section" style="background:#fff;border-radius:8px;padding:20px">
+        
+        <!-- Info Rapat -->
+        <div class="alert alert-info" style="margin-bottom: 20px;">
+            <i class="fas fa-info-circle"></i>
+            <strong>Rapat:</strong> <?= Html::encode($model->nama_rapat) ?>
+        </div>
+
+        <!-- JUMLAH PESERTA (BARU - DIGABUNGKAN) -->
+        <div class="form-group">
+            <label style="font-weight:600;color:#285430;display:flex;align-items:center;gap:8px">
+                <i class="fas fa-users"></i> Jumlah Peserta <span class="text-danger">*</span>
+            </label>
+            <input type="number" 
+                   name="jumlah_peserta" 
+                   id="input-jumlah-peserta"
+                   class="form-control form-control-lg" 
+                   value="<?= $jumlahPeserta ?>" 
+                   min="1" 
+                   placeholder="Masukkan jumlah peserta..."
+                   style="font-size: 18px; text-align: center; max-width: 200px;"
+                   required>
+            <small class="form-text text-muted">
+                Jumlah peserta akan digunakan untuk menghitung total biaya konsumsi.
+            </small>
+        </div>
+
+        <hr style="margin: 25px 0;">
+
         <!-- Sumber Dana -->
         <div class="form-group">
             <label style="font-weight:600;color:#285430;display:flex;align-items:center;gap:8px">
@@ -77,7 +104,7 @@ $fmt = fn($n) => number_format($n, 0, ',', '.');
             <i class="fas fa-utensils"></i> Pilihan Konsumsi
         </label>
 
-        <div class="form-group" id="pilihan-konsumsi" data-peserta="<?= $jumlahPeserta ?>">
+        <div class="form-group" id="pilihan-konsumsi">
             <?php foreach ($menuHarga as $nama => $harga): ?>
                 <div class="form-check mb-2" style="background:#f8f9fa;border:1px solid #dee2e6;border-radius:6px;padding:12px">
                     <input
@@ -89,22 +116,27 @@ $fmt = fn($n) => number_format($n, 0, ',', '.');
                         <?= $selected[$nama] ? 'checked' : '' ?>
                     >
                     <label class="form-check-label" for="check-<?= md5($nama) ?>">
-                        <?= Html::encode($nama) ?> — <b>Rp <?= $fmt($harga) ?></b>
+                        <?= Html::encode($nama) ?> — <b>Rp <?= $fmt($harga) ?></b> / orang
                     </label>
                 </div>
             <?php endforeach; ?>
         </div>
 
-        <!-- Payload tersembunyi agar kompatibel dengan actionKonsumsi() lama -->
+        <!-- Payload tersembunyi -->
         <div id="payload-hidden" style="display:none"></div>
 
         <!-- Total -->
-        <div id="total-wrapper" style="display:none;background:linear-gradient(135deg,#557153 0%,#285430 100%);color:#fff;border-radius:8px;padding:14px 18px;margin-top:16px;display:flex;justify-content:space-between;align-items:center">
-            <div style="font-size:15px;font-weight:600">
-                <i class="fas fa-calculator"></i>
-                Total Estimasi Biaya (<span id="lbl-peserta"><?= $jumlahPeserta ?></span> Peserta):
+        <div id="total-wrapper" style="display:none;background:linear-gradient(135deg,#557153 0%,#285430 100%);color:#fff;border-radius:8px;padding:14px 18px;margin-top:16px">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+                <div style="font-size:15px;font-weight:600">
+                    <i class="fas fa-calculator"></i>
+                    Total Estimasi Biaya (<span id="lbl-peserta"><?= $jumlahPeserta ?></span> Peserta):
+                </div>
+                <div id="total-amount" style="font-size:22px;font-weight:700">Rp 0</div>
             </div>
-            <div id="total-amount" style="font-size:22px;font-weight:700">Rp 0</div>
+            <div style="margin-top: 10px; font-size: 13px; opacity: 0.9;">
+                <div id="detail-perhitungan"></div>
+            </div>
         </div>
     </div>
 
@@ -112,39 +144,36 @@ $fmt = fn($n) => number_format($n, 0, ',', '.');
 </div>
 
 <?php
-// siapkan data awal untuk JS (preselected + sumber dana lama)
-$pre = [
+$preJson = json_encode([
     'selected' => $selected,
     'sumberDana' => $sumberDanaLama,
     'harga' => $menuHarga,
     'peserta' => $jumlahPeserta,
-];
-$preJson = json_encode($pre);
+]);
+
 $js = <<<JS
 (function(){
   'use strict';
 
   const pre = $preJson;
 
-  const \$wrap = $('#pilihan-konsumsi');
   const \$payload = $('#payload-hidden');
   const \$sumber = $('#sumber-dana-global');
   const \$totalWrap = $('#total-wrapper');
   const \$totalAmount = $('#total-amount');
+  const \$lblPeserta = $('#lbl-peserta');
+  const \$detailPerhitungan = $('#detail-perhitungan');
+  const \$inputPeserta = $('#input-jumlah-peserta');
 
   function rupiah(n){
     const s = (n||0).toString();
     return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
   }
 
-  // rebuild payload hidden agar kirim:
-  // makanan[]  (string)
-  // harga[]    (int)
-  // sumber_dana[] (string)
   function rebuildPayload(){
     \$payload.empty();
     const sumber = \$sumber.val() || '';
-    // setiap item tercentang -> push trio input
+    
     $('.makanan-checkbox:checked').each(function(){
       const nama  = $(this).data('nama');
       const harga = parseInt($(this).data('harga')) || 0;
@@ -156,16 +185,26 @@ $js = <<<JS
   }
 
   function hitungTotal(){
-    const peserta = parseInt(\$wrap.data('peserta')) || 0;
+    const peserta = parseInt(\$inputPeserta.val()) || 0;
     let subtotal = 0;
+    let details = [];
+    
     $('.makanan-checkbox:checked').each(function(){
-      subtotal += parseInt($(this).data('harga')) || 0;
+      const nama = $(this).data('nama');
+      const harga = parseInt($(this).data('harga')) || 0;
+      subtotal += harga;
+      details.push(nama + ' (Rp ' + rupiah(harga) + ' × ' + peserta + ' = Rp ' + rupiah(harga * peserta) + ')');
     });
-    const total = subtotal * (peserta > 0 ? peserta : 0);
-    if (total > 0){
+    
+    const total = subtotal * peserta;
+    
+    \$lblPeserta.text(peserta);
+    
+    if (total > 0 && peserta > 0){
       \$totalWrap.show();
       \$totalAmount.text('Rp ' + rupiah(total));
-    }else{
+      \$detailPerhitungan.html(details.join('<br>'));
+    } else {
       \$totalWrap.hide();
     }
   }
@@ -176,13 +215,17 @@ $js = <<<JS
     hitungTotal();
   });
 
-  // Event: sumber dana berubah -> update payload
+  // Event: sumber dana berubah
   \$sumber.on('change', function(){
     rebuildPayload();
   });
 
-  // INIT: set kondisi awal (preselected)
-  // paksa rebuild + total awal
+  // Event: jumlah peserta berubah
+  \$inputPeserta.on('input change', function(){
+    hitungTotal();
+  });
+
+  // INIT
   rebuildPayload();
   hitungTotal();
 

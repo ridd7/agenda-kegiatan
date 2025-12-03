@@ -2,24 +2,17 @@
 
 namespace app\controllers;
 
-use app\models\AgendaKegiatan;
 use app\models\JadwalRapat;
 use app\models\JadwalRapatFile;
 use app\models\JadwalRapatSearch;
 use app\models\JadwalRapatTempat;
 use app\models\JadwalRapatKonsumsi;
-use dominus77\sweetalert2\Alert;
 use Yii;
-use yii\base\DynamicModel;
 use yii\helpers\Html;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
 use yii\filters\VerbFilter;
-use yii\helpers\Json;
 use yii\web\Response;
-use yii\web\UploadedFile;
-use yii\data\ActiveDataProvider;
-use yii\db\Expression;
 
 class JadwalRapatController extends Controller
 {
@@ -40,17 +33,6 @@ class JadwalRapatController extends Controller
         $searchModel = new JadwalRapatSearch();
         $dataProvider = $searchModel->search($this->request->queryParams);
         $dataProvider->sort->defaultOrder = ['created_at' => SORT_DESC];
-
-        // Rapat selesai otomatis → ubah status ke 4
-        $done = JadwalRapat::find()
-            ->where(['<=', 'waktu_selesai', strtotime(date("Y-m-d H:i"))])
-            ->andWhere(['status' => 3])
-            ->all();
-
-        foreach ($done as $d) {
-            $d->status = 4;
-            $d->save(false);
-        }
 
         return $this->render('index', compact('searchModel', 'dataProvider'));
     }
@@ -81,7 +63,7 @@ class JadwalRapatController extends Controller
                     'konsumsi' => $konsumsi,
                     'files' => $files
                 ]),
-                'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
+                'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
             ];
         }
 
@@ -92,7 +74,7 @@ class JadwalRapatController extends Controller
         ]);
     }
 
-    /* ======================= UPDATE RAPAT ============================== */
+    /* ======================= UPDATE RAPAT (FIXED) ============================== */
     
     public function actionUpdate($id)
     {
@@ -104,89 +86,82 @@ class JadwalRapatController extends Controller
 
             if ($request->isGet) {
                 return [
-                    'title' => "Edit Jadwal Rapat",
+                    'title' => '<i class="fas fa-edit"></i> Edit Waktu Rapat',
                     'content' => $this->renderAjax('update', ['model' => $model]),
-                    'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
+                    'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
                                Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => 'submit'])
                 ];
             }
 
-            if ($model->load($request->post()) && $model->save()) {
+            // Handle POST - konversi waktu dari format DD-MM-YYYY HH:ii ke timestamp
+            $postData = $request->post();
+            
+            if (isset($postData['JadwalRapat']['waktu_mulai']) && !empty($postData['JadwalRapat']['waktu_mulai'])) {
+                $waktuMulai = $postData['JadwalRapat']['waktu_mulai'];
+                // Jika bukan timestamp, konversi
+                if (!is_numeric($waktuMulai)) {
+                    $model->waktu_mulai = strtotime(str_replace('-', '/', $waktuMulai));
+                } else {
+                    $model->waktu_mulai = (int)$waktuMulai;
+                }
+            }
+            
+            if (isset($postData['JadwalRapat']['waktu_selesai']) && !empty($postData['JadwalRapat']['waktu_selesai'])) {
+                $waktuSelesai = $postData['JadwalRapat']['waktu_selesai'];
+                if (!is_numeric($waktuSelesai)) {
+                    $model->waktu_selesai = strtotime(str_replace('-', '/', $waktuSelesai));
+                } else {
+                    $model->waktu_selesai = (int)$waktuSelesai;
+                }
+            }
+
+            if ($model->save()) {
                 return [
                     'forceReload' => '#crud-datatable-pjax',
                     'title' => "Berhasil",
-                    'content' => 'Jadwal rapat berhasil diupdate.',
-                    'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
+                    'content' => '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Waktu rapat berhasil diupdate.</div>',
+                    'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
                 ];
             }
 
             return [
-                'title' => "Edit Jadwal Rapat",
+                'title' => '<i class="fas fa-edit"></i> Edit Waktu Rapat',
                 'content' => $this->renderAjax('update', ['model' => $model]),
-                'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
+                'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
                            Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => 'submit'])
             ];
         }
 
-        if ($model->load($request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Jadwal rapat berhasil diupdate.');
-            return $this->redirect(['index']);
+        // Non-ajax fallback
+        if ($model->load($request->post())) {
+            // Konversi waktu
+            if (!is_numeric($model->waktu_mulai)) {
+                $model->waktu_mulai = strtotime(str_replace('-', '/', $model->waktu_mulai));
+            }
+            if (!is_numeric($model->waktu_selesai)) {
+                $model->waktu_selesai = strtotime(str_replace('-', '/', $model->waktu_selesai));
+            }
+            
+            if ($model->save()) {
+                Yii::$app->session->setFlash('success', 'Jadwal rapat berhasil diupdate.');
+                return $this->redirect(['index']);
+            }
         }
 
         return $this->render('update', ['model' => $model]);
     }
 
-    /* ======================= UPLOAD FILE PENDUKUNG (ALIAS untuk actionUploadHasil) ============================== */
-    
-    public function actionUpload($id)
-    {
-        // Redirect ke actionUploadHasil untuk backward compatibility
-        return $this->actionUploadHasil($id);
-    }
-
-    /* ======================= UBAH STATUS RAPAT ============================== */
-    
-    public function actionUbahStatus($id)
-    {
-        $request = Yii::$app->request;
-        $model = $this->findModel($id);
-
-        if ($request->isAjax) {
-            Yii::$app->response->format = Response::FORMAT_JSON;
-
-            if ($request->isGet) {
-                return [
-                    'title' => "Ubah Status Rapat",
-                    'content' => $this->renderAjax('ubah_status', ['model' => $model]),
-                    'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
-                               Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => 'submit'])
-                ];
-            }
-
-            if ($model->load($request->post()) && $model->save()) {
-                return [
-                    'forceReload' => '#crud-datatable-pjax',
-                    'title' => "Berhasil",
-                    'content' => 'Status rapat berhasil diubah.',
-                    'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
-                ];
-            }
-        }
-
-        if ($model->load($request->post()) && $model->save()) {
-            Yii::$app->session->setFlash('success', 'Status rapat berhasil diubah.');
-            return $this->redirect(['index']);
-        }
-
-        return $this->render('ubah_status', ['model' => $model]);
-    }
-
-    /* ======================= INPUT KONSUMSI ============================== */
+    /* ======================= INPUT KONSUMSI & PESERTA ============================== */
 
     public function actionKonsumsi($id)
     {
         $request = Yii::$app->request;
         $model = JadwalRapat::findOne($id);
+        
+        if (!$model) {
+            throw new NotFoundHttpException('Jadwal rapat tidak ditemukan.');
+        }
+        
         $konsumsi = JadwalRapatKonsumsi::findAll(['id_rapat' => $id]) ?: [];
 
         if ($request->isAjax) {
@@ -194,19 +169,28 @@ class JadwalRapatController extends Controller
 
             if ($request->isGet) {
                 return [
-                    'title' => "Input Konsumsi Rapat",
+                    'title' => '<i class="fas fa-utensils"></i> Input Peserta & Konsumsi',
                     'content' => $this->renderAjax('konsumsi_form', [
                         'model' => $model,
                         'konsumsi' => $konsumsi
                     ]),
-                    'footer' => Html::button("Close", ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
+                    'footer' => Html::button("Tutup", ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
                         Html::submitButton("Simpan", ['class' => 'btn btn-primary'])
                 ];
             }
 
             if ($request->isPost) {
+                // Simpan jumlah peserta
+                $jumlahPeserta = $request->post('jumlah_peserta');
+                if ($jumlahPeserta) {
+                    $model->jumlah_peserta = (int)$jumlahPeserta;
+                    $model->save(false);
+                }
+
+                // Hapus konsumsi lama
                 JadwalRapatKonsumsi::deleteAll(['id_rapat' => $id]);
 
+                // Simpan konsumsi baru
                 if ($request->post('makanan')) {
                     foreach ($request->post('makanan') as $i => $nama) {
                         $m = new JadwalRapatKonsumsi();
@@ -221,122 +205,16 @@ class JadwalRapatController extends Controller
                 return [
                     'forceReload' => '#crud-datatable-pjax',
                     'title' => "Berhasil",
-                    'content' => 'Konsumsi berhasil disimpan.',
-                    'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
+                    'content' => '<div class="alert alert-success"><i class="fas fa-check-circle"></i> Data peserta dan konsumsi berhasil disimpan.</div>',
+                    'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
                 ];
             }
         }
-    }
 
-    /* ======================= UPLOAD HASIL RAPAT ============================== */
-
-    public function actionUploadHasil($id)
-    {
-        $request = Yii::$app->request;
-        $model = JadwalRapat::findOne($id);
-        if (!$model) {
-            throw new NotFoundHttpException('Jadwal rapat tidak ditemukan.');
-        }
-
-        // 4 dynamic models utk form file input
-        $file_absensi    = new DynamicModel(['file_absensi']);
-        $file_video      = new DynamicModel(['file_video']);
-        $file_notulensi  = new DynamicModel(['file_notulensi']);
-        $file_hasil_rapat= new DynamicModel(['file_hasil_rapat']);
-
-        $file_absensi->addRule('file_absensi', 'file', [
-            'skipOnEmpty' => true, 'maxFiles' => 20,
-            'extensions' => ['pdf','doc','docx','xls','xlsx']
-        ]);
-        $file_video->addRule('file_video', 'file', [
-            'skipOnEmpty' => true, 'maxFiles' => 20,
-            'extensions' => ['mp4','mov','avi','mkv']
-        ]);
-        $file_notulensi->addRule('file_notulensi', 'file', [
-            'skipOnEmpty' => true, 'maxFiles' => 20,
-            'extensions' => ['pdf','doc','docx']
-        ]);
-        $file_hasil_rapat->addRule('file_hasil_rapat', 'file', [
-            'skipOnEmpty' => true, 'maxFiles' => 20,
-            'extensions' => ['pdf','doc','docx']
-        ]);
-
-        if ($request->isAjax) {
-            Yii::$app->response->format = Response::FORMAT_JSON;
-
-            if ($request->isGet) {
-                return [
-                    'title' => "Upload File & Deskripsi Hasil Rapat",
-                    'content' => $this->renderAjax('upload_hasil_form', [
-                        'model' => $model,
-                        'file_absensi' => $file_absensi,
-                        'file_video' => $file_video,
-                        'file_notulensi' => $file_notulensi,
-                        'file_hasil_rapat' => $file_hasil_rapat,
-                    ]),
-                    'footer' => Html::button("Close", ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
-                                Html::submitButton("Upload", ['class' => 'btn btn-primary'])
-                ];
-            }
-
-            // POST
-            $model->load($request->post());
-            // simpan deskripsi jika ada
-            if (isset($model->deskripsi_hasil_rapat)) {
-                $model->save(false);
-            }
-
-            // Ambil berkas dari masing2 dynamic model
-            $absensiFiles   = UploadedFile::getInstances($file_absensi, 'file_absensi');
-            $videoFiles     = UploadedFile::getInstances($file_video, 'file_video');
-            $notulensiFiles = UploadedFile::getInstances($file_notulensi, 'file_notulensi');
-            $hasilFiles     = UploadedFile::getInstances($file_hasil_rapat, 'file_hasil_rapat');
-
-            // Simpan file sesuai label
-            foreach ($absensiFiles as $f) {
-                Yii::$app->saveFile->saveFile(
-                    $f, [$f->type], ['.' . $f->extension],
-                    ['jadwal_rapat_id' => $id], 'Berkas Absensi',
-                    'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/'
-                );
-            }
-            foreach ($videoFiles as $f) {
-                Yii::$app->saveFile->saveFile(
-                    $f, [$f->type], ['.' . $f->extension],
-                    ['jadwal_rapat_id' => $id], 'File Video Rapat',
-                    'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/'
-                );
-            }
-            foreach ($notulensiFiles as $f) {
-                Yii::$app->saveFile->saveFile(
-                    $f, [$f->type], ['.' . $f->extension],
-                    ['jadwal_rapat_id' => $id], 'Berkas Notulensi',
-                    'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/'
-                );
-            }
-            foreach ($hasilFiles as $f) {
-                Yii::$app->saveFile->saveFile(
-                    $f, [$f->type], ['.' . $f->extension],
-                    ['jadwal_rapat_id' => $id], 'Deskripsi Hasil Rapat',
-                    'JadwalRapatFile', 'FileAgenda', Yii::$app->manajemen->getNamaSKPD() . '/'
-                );
-            }
-
-            return [
-                'forceReload' => '#crud-datatable-pjax',
-                'title' => "Berhasil",
-                'content' => 'Hasil rapat berhasil diupload.',
-                'footer' => Html::button('Close', ['class' => 'btn btn-default', 'data-dismiss' => "modal"])
-            ];
-        }
-
-        // Non-ajax (opsional)
-        return $this->render('upload_hasil_form', [
+        // Non-ajax fallback
+        return $this->render('konsumsi_form', [
             'model' => $model,
-            'file_absensi' => $file_absensi,
-            'file_video' => $file_video,
-            'file_notulensi' => $file_notulensi,
-            'file_hasil_rapat' => $file_hasil_rapat,
+            'konsumsi' => $konsumsi
         ]);
     }
 

@@ -263,7 +263,7 @@ Modal::end();
                     <div class="info-card">
                         <i class="fas fa-info-circle icon"></i>
                         <div>
-                            <strong>Informasi:</strong> Halaman ini menampilkan daftar seluruh agenda kegiatan yang telah diinput oleh subbag Umum.
+                            <strong>Informasi:</strong> Halaman ini menampilkan daftar seluruh agenda kegiatan Bappeda yang telah diinput oleh Sub Bagian Umum.
                         </div>
                     </div>
                 </div>

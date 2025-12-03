@@ -2,11 +2,9 @@
 
 use app\models\JadwalRapat;
 use app\models\JadwalRapatTempat;
-use Carbon\Carbon;
-use app\models\User;
+use app\models\AgendaDataDisposisi;
 use yii\helpers\Html;
 use yii\helpers\Url;
-use yii\grid\ActionColumn;
 use kartik\grid\GridView;
 use kartik\widgets\DatePicker;
 use yii\bootstrap4\Modal;
@@ -51,47 +49,6 @@ $this->registerCss("
     .grid-container {
         background: white;
         padding: 20px;
-    }
-    
-    /* Status Badges Improvement */
-    .status-badge {
-        display: inline-block;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-weight: 500;
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        transition: all 0.3s;
-    }
-    
-    .status-diproses {
-        background: #ffc107;
-        color: #856404;
-        border: 2px solid #ffcd39;
-    }
-    
-    .status-ditolak {
-        background: #dc3545;
-        color: white;
-        border: 2px solid #c82333;
-    }
-    
-    .status-diterima {
-        background: #28a745;
-        color: white;
-        border: 2px solid #218838;
-    }
-    
-    .status-selesai {
-        background: #17a2b8;
-        color: white;
-        border: 2px solid #138496;
-    }
-    
-    .status-badge:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
     }
     
     /* Action Buttons Improvement */
@@ -169,6 +126,51 @@ $this->registerCss("
         gap: 5px;
     }
     
+    /* Disposisi Badge */
+    .disposisi-badge {
+        display: inline-block;
+        background: #e9ecef;
+        color: #495057;
+        padding: 4px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        margin: 2px;
+    }
+    
+    /* Anggaran Display */
+    .anggaran-display {
+        font-weight: 600;
+        color: #285430;
+    }
+    
+    .anggaran-display.has-value {
+        color: #28a745;
+    }
+    
+    /* Peserta Badge */
+    .peserta-badge {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        color: white;
+        padding: 6px 12px;
+        border-radius: 20px;
+        font-size: 13px;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .peserta-badge.empty {
+        background: #ffc107;
+        color: #856404;
+    }
+    
+    /* Konsumsi Item */
+    .konsumsi-item {
+        font-size: 13px;
+        color: #495057;
+        line-height: 1.6;
+    }
+    
     /* Loading State */
     .grid-view-loading {
         background: rgba(255,255,255,0.9);
@@ -191,30 +193,19 @@ $this->registerCss("
         font-weight: 600;
     }
 ");
+
+// Ambil data disposisi untuk filter dropdown
+$disposisiList = ArrayHelper::map(
+    AgendaDataDisposisi::find()->orderBy('nama_disposisi')->all(),
+    'nama_disposisi',
+    'nama_disposisi'
+);
 ?>
 
 <?php Pjax::begin(['id' => 'jadwal-rapat-pjax', 'enablePushState' => false]) ?>
 
 <!-- Modals -->
 <?php
-Modal::begin([
-    'title' => '<h3><i class="fas fa-plus-circle"></i> Sewa Ruang Rapat</h3>',
-    'id' => 'modalsopen',
-    'size' => "modal-lg",
-    'options' => ['class' => 'fade']
-]);
-echo "<div id='modalContent'></div>";
-Modal::end();
-
-Modal::begin([
-    'title' => '<h3><i class="fas fa-edit"></i> Ubah Disposisi</h3>',
-    'id' => 'openview',
-    'size' => "modal-lg",
-    'options' => ['class' => 'fade']
-]);
-echo "<div id='modalContent'></div>";
-Modal::end();
-
 Modal::begin([
     'id' => 'viewdata',
     'size' => "modal-lg",
@@ -251,8 +242,7 @@ Modal::end();
                 <div class="col-md-12">
                     <div class="info-card">
                         <i class="fas fa-info-circle icon"></i>
-                        <strong>Informasi:</strong> Klik pada status rapat untuk mengubah disposisi (hanya untuk Subbag Umum). 
-                        Rapat yang sudah selesai dapat ditambahkan file pendukung.
+                        <strong>Informasi:</strong> Halaman ini menampilkan jadwal penggunaan ruang rapat Bappeda. Untuk input jumlah peserta dan konsumsi, klik tombol <i class="fas fa-utensils"></i>.
                     </div>
                 </div>
             </div>
@@ -288,9 +278,11 @@ Modal::end();
                             'contentOptions' => ['style' => 'font-weight: 500;'],
                             'format' => 'raw',
                             'value' => function ($model) {
-                                return '<div style="line-height: 1.6;">' . 
-                                       Html::encode($model->nama_rapat) . 
-                                       '</div>';
+                                $html = '<div style="line-height: 1.6;">' . Html::encode($model->nama_rapat) . '</div>';
+                                if ($model->id_kegiatan) {
+                                    $html .= '<small class="text-muted"><i class="fas fa-link"></i> Dari Agenda Kegiatan</small>';
+                                }
+                                return $html;
                             }
                         ],
 
@@ -310,7 +302,7 @@ Modal::end();
                                     'placeholder' => 'Pilih Tanggal'
                                 ],
                             ]),
-                            'headerOptions' => ['style' => 'min-width: 180px;'],
+                            'headerOptions' => ['style' => 'min-width: 150px;'],
                             'contentOptions' => ['style' => 'text-align: center;'],
                             'value' => function ($model) {
                                 $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_mulai));
@@ -338,7 +330,7 @@ Modal::end();
                                     'placeholder' => 'Pilih Tanggal'
                                 ],
                             ]),
-                            'headerOptions' => ['style' => 'min-width: 180px;'],
+                            'headerOptions' => ['style' => 'min-width: 150px;'],
                             'contentOptions' => ['style' => 'text-align: center;'],
                             'value' => function ($model) {
                                 $tanggal = $model->tgl_indo(date('N-Y-m-d', $model->waktu_selesai));
@@ -363,90 +355,113 @@ Modal::end();
                                 'options' => ['placeholder' => 'Semua Lokasi'],
                                 'pluginOptions' => ['allowClear' => true],
                             ],
-                            'headerOptions' => ['style' => 'min-width: 150px;'],
+                            'headerOptions' => ['style' => 'min-width: 130px;'],
                             'contentOptions' => ['style' => 'text-align: center;'],
                             'format' => 'raw',
                             'value' => function ($model) {
-                                return '<span class="badge badge-info" style="font-size: 13px; padding: 8px 12px;">' .
-                                       '<i class="fas fa-map-marker-alt"></i> ' .
-                                       Html::encode($model->tempat->nama_tempat) .
-                                       '</span>';
-                            },
-                        ],
-
-                        [
-                            'header' => 'Pengusul',
-                            'attribute' => 'pengusul',
-                            'headerOptions' => ['style' => 'min-width: 150px;'],
-                            'format' => 'raw',
-                            'value' => function ($model) {
-                                if ($model->createdBy && $model->createdBy->pegawaii) {
-                                    $nama = Html::encode($model->createdBy->pegawaii->nama_pegawai);
-                                    $bidang = $model->createdBy->pegawaii->bidang->nama_bidang ?? 'Tidak Ada Bidang';
-
-                                    return '<div style="line-height: 1.8;">' .
-                                        '<div style="font-weight: 600;">' . $nama . '</div>' .
-                                        '<small class="text-muted"><i class="fas fa-building"></i> ' . $bidang . '</small>' .
-                                        '</div>';
-                                }
-                                return '<span class="text-muted">-</span>';
-                            },
-                            'filter' => Html::input('text', 'JadwalRapatSearch[pengusul]', $searchModel->pengusul, [
-                                'class' => 'form-control',
-                                'placeholder' => 'Cari nama pengusul...'
-                            ]),
-                        ],
-
-                        [
-                            'header' => 'Status',
-                            'format' => 'raw',
-                            'filterType' => GridView::FILTER_SELECT2,
-                            'filterWidgetOptions' => [
-                                'data' => [
-                                    1 => 'Diproses',
-                                    2 => 'Ditolak',
-                                    3 => 'Diterima',
-                                    4 => 'Selesai'
-                                ],
-                                'options' => ['placeholder' => 'Semua Status'],
-                                'pluginOptions' => ['allowClear' => true],
-                            ],
-                            'attribute' => 'status',
-                            'headerOptions' => ['style' => 'min-width: 150px;'],
-                            'contentOptions' => ['style' => 'text-align: center;'],
-                            'value' => function ($model) {
-                                $role = Yii::$app->manajemen->getPenugasan();
-                                $statusConfig = [
-                                    1 => ['label' => 'Diproses', 'class' => 'status-diproses', 'icon' => 'fa-spinner'],
-                                    2 => ['label' => 'Ditolak', 'class' => 'status-ditolak', 'icon' => 'fa-times-circle'],
-                                    3 => ['label' => 'Diterima', 'class' => 'status-diterima', 'icon' => 'fa-check-circle'],
-                                    4 => ['label' => 'Selesai', 'class' => 'status-selesai', 'icon' => 'fa-flag-checkered']
-                                ];
-
-                                $config = $statusConfig[$model->status] ?? ['label' => 'Unknown', 'class' => '', 'icon' => 'fa-question'];
+                                // Prioritas: 1. Dari relasi tempat (id_tempat), 2. Dari agenda_kegiatan.tempat
+                                $namaTempat = null;
                                 
-                                if ($role == 'subbag_umum') {
-                                    return Html::a(
-                                        '<i class="fas ' . $config['icon'] . '"></i> ' . $config['label'],
-                                        Url::toRoute(['jadwal-rapat/ubah-status', 'id' => $model->id]),
-                                        [
-                                            'class' => 'status-badge ' . $config['class'],
-                                            'title' => "Klik untuk mengubah status",
-                                            'role' => 'modal-remote',
-                                            'data-toggle' => 'tooltip'
-                                        ]
-                                    );
-                                } else {
-                                    return '<span class="status-badge ' . $config['class'] . '">' .
-                                           '<i class="fas ' . $config['icon'] . '"></i> ' . $config['label'] .
+                                // Cek dari relasi id_tempat
+                                if ($model->id_tempat && $model->tempat) {
+                                    $namaTempat = $model->tempat->nama_tempat;
+                                }
+                                // Jika tidak ada, cek dari agenda_kegiatan.tempat
+                                elseif ($model->id_kegiatan && $model->agendaKegiatan && $model->agendaKegiatan->tempat) {
+                                    $namaTempat = $model->agendaKegiatan->tempat;
+                                }
+                                
+                                if ($namaTempat) {
+                                    return '<span class="badge badge-info" style="font-size: 13px; padding: 8px 12px;">' .
+                                           '<i class="fas fa-map-marker-alt"></i> ' .
+                                           Html::encode($namaTempat) .
                                            '</span>';
                                 }
+                                
+                                return '<span class="text-muted">-</span>';
                             },
                         ],
 
+                        // === KOLOM DISPOSISI dengan FILTER ===
+                        [
+                            'header' => 'Disposisi/Bidang',
+                            'attribute' => 'disposisi',
+                            'filter' => $disposisiList,
+                            'filterType' => GridView::FILTER_SELECT2,
+                            'filterWidgetOptions' => [
+                                'options' => ['placeholder' => 'Semua Disposisi'],
+                                'pluginOptions' => ['allowClear' => true],
+                            ],
+                            'headerOptions' => ['style' => 'min-width: 150px;'],
+                            'contentOptions' => ['style' => 'text-align: center;'],
+                            'format' => 'raw',
+                            'value' => function ($model) {
+                                $disposisiList = $model->getDisposisiList();
+                                if (empty($disposisiList)) {
+                                    return '<span class="text-muted">-</span>';
+                                }
+                                $html = '<div style="max-width: 200px;">';
+                                foreach ($disposisiList as $d) {
+                                    $html .= '<span class="disposisi-badge">' . Html::encode($d) . '</span>';
+                                }
+                                $html .= '</div>';
+                                return $html;
+                            },
+                        ],
+
+                        // === KOLOM JUMLAH PESERTA ===
+                        [
+                            'header' => 'Peserta',
+                            'attribute' => 'jumlah_peserta',
+                            'headerOptions' => ['style' => 'width: 100px; text-align: center;'],
+                            'contentOptions' => ['style' => 'text-align: center;'],
+                            'format' => 'raw',
+                            'value' => function ($model) {
+                                if ($model->jumlah_peserta) {
+                                    return '<span class="peserta-badge"><i class="fas fa-users"></i> ' . $model->jumlah_peserta . '</span>';
+                                }
+                                return '<span class="peserta-badge empty"><i class="fas fa-exclamation-triangle"></i> Belum diisi</span>';
+                            },
+                        ],
+
+                        // === KOLOM KONSUMSI & ANGGARAN (FIXED) ===
+                        [
+                            'header' => 'Konsumsi & Anggaran',
+                            'headerOptions' => ['style' => 'min-width: 180px;'],
+                            'contentOptions' => ['style' => 'text-align: center;'],
+                            'format' => 'raw',
+                            'value' => function ($model) {
+                                $konsumsiList = $model->konsumsi;
+                                $totalAnggaran = $model->getTotalAnggaran();
+                                
+                                if (count($konsumsiList) == 0) {
+                                    return '<span class="text-muted">Belum diinput</span>';
+                                }
+                                
+                                $html = '<div class="konsumsi-item">';
+                                
+                                // Tampilkan nama item konsumsi
+                                $items = [];
+                                foreach ($konsumsiList as $k) {
+                                    $items[] = Html::encode($k->nama_makanan);
+                                }
+                                $html .= implode(', ', $items);
+                                
+                                // Tampilkan total anggaran
+                                $html .= '<div class="anggaran-display has-value" style="margin-top: 5px;">';
+                                $html .= 'Rp ' . number_format($totalAnggaran, 0, ',', '.');
+                                $html .= '</div>';
+                                $html .= '</div>';
+                                
+                                return $html;
+                            },
+                        ],
+
+                        // === KOLOM AKSI (HANYA VIEW & KONSUMSI) ===
                         [
                             'class' => '\kartik\grid\ActionColumn',
-                            'headerOptions' => ['style' => 'min-width: 280px; text-align: center;'],
+                            'header' => 'Aksi',
+                            'headerOptions' => ['style' => 'min-width: 100px; text-align: center;'],
                             'contentOptions' => ['style' => 'text-align: center;'],
                             'urlCreator' => function ($action, JadwalRapat $model, $key, $index, $column) {
                                 return Url::toRoute([$action, 'id' => $model->id]);
@@ -458,80 +473,56 @@ Modal::end();
                                     $role = Yii::$app->manajemen->getPenugasan();
                                     $isOwner = ($userId == $model->created_by);
                                     $isAdmin = ($role == 'subbag_umum');
-                                    $canEdit = ($isOwner || $isAdmin) && $model->status != 4;
-                                    $isSelesai = $model->status == 4;
+                                    
+                                    // Cek apakah user bidang_bappeda dan disposisi cocok dengan bidangnya
+                                    $isBidangMatch = false;
+                                    if ($role == 'bidang_bappeda') {
+                                        $user = \app\models\User::findOne($userId);
+                                        if ($user && $user->pegawaii && $user->pegawaii->bidang) {
+                                            $namaBidang = $user->pegawaii->bidang->nama_bidang;
+                                            $disposisiList = $model->getDisposisiList();
+                                            
+                                            foreach ($disposisiList as $disposisi) {
+                                                // Cek apakah disposisi mengandung nama bidang
+                                                if (stripos($disposisi, $namaBidang) !== false || 
+                                                    stripos($namaBidang, $disposisi) !== false ||
+                                                    // Khusus Sekretariat ↔ Sekretaris
+                                                    (strtolower($namaBidang) == 'sekretariat' && stripos($disposisi, 'sekretaris') !== false) ||
+                                                    (stripos($namaBidang, 'sekretaris') !== false && strtolower($disposisi) == 'sekretariat')) {
+                                                    $isBidangMatch = true;
+                                                    break;
+                                                }
+                                            }
+                                        }
+                                    }
+                                    
+                                    // User bisa edit jika: owner, admin, atau bidang cocok dengan disposisi
+                                    $canEdit = ($isOwner || $isAdmin || $isBidangMatch);
                                     
                                     $buttons = '<div class="action-btn-group">';
                                     
-                                    // View Button - Always show for owner/admin
-                                    if ($isOwner || $isAdmin) {
-                                        $buttons .= Html::a(
-                                            '<i class="fas fa-eye"></i>',
-                                            Url::toRoute(['jadwal-rapat/view', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-info btn-action',
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                                'title' => 'Lihat Detail',
-                                            ]
-                                        );
-                                    }
-                                    
-                                    // Edit Button - Only if not finished
-                                    if ($canEdit) {
-                                        $buttons .= Html::a(
-                                            '<i class="fas fa-edit"></i>',
-                                            Url::toRoute(['jadwal-rapat/update', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-warning btn-action',
-                                                'role' => 'modal-remote',
-                                                'data-toggle' => 'tooltip',
-                                                'title' => 'Edit Rapat',
-                                            ]
-                                        );
-                                    }
-                                    
-                                    // Delete Button - Only if not finished
-                                    if ($canEdit) {
-                                        $buttons .= Html::a(
-                                            '<i class="fas fa-trash"></i>',
-                                            Url::toRoute(['jadwal-rapat/delete', 'id' => $model->id]),
-                                            [
-                                                'role' => 'modal-remote',
-                                                'title' => 'Hapus Rapat',
-                                                'class' => 'btn btn-sm btn-danger btn-action',
-                                                'data-confirm' => false,
-                                                'data-method' => false,
-                                                'data-request-method' => 'post',
-                                                'data-toggle' => 'tooltip',
-                                                'data-confirm-title' => 'Konfirmasi Hapus',
-                                                'data-confirm-message' => 'Apakah Anda yakin ingin menghapus jadwal rapat ini?'
-                                            ]
-                                        );
-                                    }
-                                    
-                                    // === TOMBOL KHUSUS RAPAT SELESAI ===
-                                    if ($isSelesai && ($isOwner || $isAdmin)) {
+                                    // View Button
+                                    $buttons .= Html::a(
+                                        '<i class="fas fa-eye"></i>',
+                                        Url::toRoute(['jadwal-rapat/view', 'id' => $model->id]),
+                                        [
+                                            'class' => 'btn btn-sm btn-info btn-action',
+                                            'role' => 'modal-remote',
+                                            'data-toggle' => 'tooltip',
+                                            'title' => 'Lihat Detail',
+                                        ]
+                                    );
 
-                                        // 2. Input Konsumsi
+                                    // Input Peserta & Konsumsi
+                                    if ($canEdit) {
                                         $buttons .= Html::a(
                                             '<i class="fas fa-utensils"></i>',
                                             Url::toRoute(['jadwal-rapat/konsumsi', 'id' => $model->id]),
                                             [
                                                 'class' => 'btn btn-sm btn-warning btn-action',
                                                 'role' => 'modal-remote',
-                                                'title' => 'Input Konsumsi',
-                                            ]
-                                        );
-
-                                        // 3. Upload Hasil Rapat
-                                        $buttons .= Html::a(
-                                            '<i class="fas fa-file-upload"></i>',
-                                            Url::toRoute(['jadwal-rapat/upload-hasil', 'id' => $model->id]),
-                                            [
-                                                'class' => 'btn btn-sm btn-success btn-action',
-                                                'role' => 'modal-remote',
-                                                'title' => 'Upload Hasil Rapat & Deskripsi',
+                                                'data-toggle' => 'tooltip',
+                                                'title' => 'Input Peserta & Konsumsi',
                                             ]
                                         );
                                     }

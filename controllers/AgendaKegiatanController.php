@@ -13,12 +13,13 @@ use app\models\JadwalRapatKonsumsi;
 use app\models\JadwalRapatTempat;
 use yii\web\Controller;
 use yii\web\NotFoundHttpException;
-use yii\filters\VerbFilter;
 use yii\helpers\ArrayHelper;
 use \yii\web\Response;
 use yii\helpers\Html;
 use yii\helpers\Json;
 use yii\web\ForbiddenHttpException;
+use yii\filters\AccessControl;
+use yii\filters\VerbFilter;
 use yii\base\DynamicModel;
 
 use app\models\AgendaKegiatan;
@@ -32,13 +33,24 @@ use app\models\AgendaKegiatanSearch;
 class AgendaKegiatanController extends Controller
 {
     /**
-     * @inheritdoc
-     */
+     * @inheritDoc
+     */ 
     public function behaviors()
     {
         return [
+            // Access Control - Cek login & permission
+            'access' => [
+                'class' => AccessControl::class,
+                'rules' => [
+                    [
+                        'allow' => true,
+                        'roles' => ['@'], // '@' = hanya user yang sudah login
+                    ],
+                ],
+            ],
+            // Verb Filter - Cek HTTP method
             'verbs' => [
-                'class' => VerbFilter::className(),
+                'class' => VerbFilter::class,
                 'actions' => [
                     'delete' => ['post'],
                     'bulkdelete' => ['post'],
@@ -152,7 +164,6 @@ class AgendaKegiatanController extends Controller
                 $model2->waktu_mulai = strtotime($model2->waktu_mulai);
                 $model2->waktu_selesai = strtotime($model2->waktu_selesai);
                 $model2->id_sub_unit = $sub_unit;
-                $model2->status = 1;
                 $model2->id_kegiatan = $model->id;
                 $tempat = JadwalRapatTempat::findOne(['nama_tempat' => $tempat_rapat->nama_tempat]);
                 $model2->id_tempat = $tempat->id;
@@ -191,13 +202,12 @@ class AgendaKegiatanController extends Controller
         }
     }
 
-    public function actionCreate()
+public function actionCreate()
     {
         $request = Yii::$app->request;
         $model = new AgendaKegiatan();
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
 
-        // Dynamic model untuk tanggal & disposisi
         $model2 = new \yii\base\DynamicModel(['disposisi', 'tgl_kegiatan']);
         $model2->addRule(['disposisi', 'tgl_kegiatan'], 'safe');
         $model2->addRule(['tgl_kegiatan'], 'required');
@@ -205,10 +215,8 @@ class AgendaKegiatanController extends Controller
         $file_agenda = new AgendaFile();
 
         if ($request->isAjax) {
-
             Yii::$app->response->format = Response::FORMAT_JSON;
 
-            // ================= FORM AWAL (GET) =================
             if ($request->isGet) {
                 return [
                     'title' => "Tambah Agenda Kegiatan",
@@ -223,50 +231,76 @@ class AgendaKegiatanController extends Controller
                 ];
             }
 
-     if ($model->load($request->post()) && $model2->load($request->post()) && $file_agenda->load($request->post())) {
+            if ($model->load($request->post()) && $model2->load($request->post())) {
 
-    // Jalankan validasi model
-    if (!$model->validate() || !$model2->validate()) {
-        return [
-            'title' => "Tambah Agenda Kegiatan",
-            'content' => $this->renderAjax('create', [
-                'model' => $model,
-                'model2' => $model2,
-                'file_agenda' => $file_agenda,
-                'sub_unit' => $sub_unit,
-            ]),
-            'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
-                Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => "submit"])
-        ];
-    }
+                // Simpan data ruang rapat untuk dipertahankan jika validasi gagal
+                $ruangRapat = $request->post('ruang_rapat');
 
-    // Cek duplikasi no_surat jika tidak kosong / bukan "-"
-    $noSurat = trim($model->no_surat);
-    if ($noSurat !== '' && $noSurat !== '-') {
-        if (AgendaKegiatan::find()->where(['no_surat' => $noSurat])->exists()) {
-            return [
-                'title' => "Tambah Agenda Kegiatan",
-                'content' => '<div class="alert alert-danger">Agenda rapat dengan No. Surat tersebut sudah dibuat.</div>' .
-                    $this->renderAjax('create', [
-                        'model' => $model,
-                        'model2' => $model2,
-                        'file_agenda' => $file_agenda,
-                        'sub_unit' => $sub_unit,
-                    ]),
-                'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
-                    Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => "submit"])
-            ];
-        }
-    }
+                // Validasi dasar
+                if (!$model->validate() || !$model2->validate()) {
+                    return [
+                        'title' => "Tambah Agenda Kegiatan",
+                        'content' => $this->renderAjax('create', [
+                            'model' => $model,
+                            'model2' => $model2,
+                            'file_agenda' => $file_agenda,
+                            'sub_unit' => $sub_unit,
+                        ]),
+                        'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
+                            Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => "submit"])
+                    ];
+                }
 
-    // Simpan tanggal & unit
-    $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
-    $model->id_sub_unit = $sub_unit;
+                // FIXED: Cek duplikasi no_surat dengan pengecualian spasi dan strip
+                $noSurat = trim($model->no_surat);
+                // Hanya validasi jika no_surat tidak kosong, bukan spasi saja, dan bukan hanya strip
+                if ($noSurat !== '' && $noSurat !== '-' && !preg_match('/^[\s\-]*$/', $noSurat)) {
+                    $exists = AgendaKegiatan::find()
+                        ->where(['no_surat' => $noSurat])
+                        ->exists();
+                    
+                    if ($exists) {
+                        // FIXED: Tambahkan error ke model, bukan return langsung
+                        // Ini memungkinkan form tetap menampilkan data yang sudah diisi
+                        $model->addError('no_surat', 'Agenda rapat dengan No. Surat tersebut sudah dibuat.');
+                        
+                        return [
+                            'title' => "Tambah Agenda Kegiatan",
+                            'content' => $this->renderAjax('create', [
+                                'model' => $model,
+                                'model2' => $model2,
+                                'file_agenda' => $file_agenda,
+                                'sub_unit' => $sub_unit,
+                            ]),
+                            'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
+                                Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => "submit"])
+                        ];
+                    }
+                }
+
+                $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
+                $model->id_sub_unit = $sub_unit;
 
                 if ($model->save()) {
                     $agenda_id = $model->id;
 
-                    // Simpan disposisi jika ada
+                    // === SIMPAN RUANG RAPAT (JIKA ADA) ===
+                    if ($ruangRapat && !empty($ruangRapat['id_tempat']) && !empty($ruangRapat['waktu_mulai']) && !empty($ruangRapat['waktu_selesai'])) {
+                        $jadwalRapat = new JadwalRapat();
+                        $jadwalRapat->id_kegiatan = $agenda_id;
+                        $jadwalRapat->nama_rapat = $model->nama_rapat;
+                        $jadwalRapat->id_tempat = (int)$ruangRapat['id_tempat'];
+                        $jadwalRapat->waktu_mulai = strtotime($ruangRapat['waktu_mulai']);
+                        $jadwalRapat->waktu_selesai = strtotime($ruangRapat['waktu_selesai']);
+                        $jadwalRapat->jumlah_peserta = isset($ruangRapat['jumlah_peserta']) ? (int)$ruangRapat['jumlah_peserta'] : null;
+                        $jadwalRapat->id_sub_unit = $sub_unit;
+                        $jadwalRapat->created_by = Yii::$app->user->id ?? 1;
+                        $jadwalRapat->created_at = time();
+                        $jadwalRapat->updated_at = time();
+                        $jadwalRapat->save();
+                    }
+
+                    // Simpan disposisi
                     if ($model2->disposisi) {
                         foreach ($model2->disposisi as $disposisi) {
                             $model_disposisi = new AgendaDisposisi();
@@ -276,7 +310,7 @@ class AgendaKegiatanController extends Controller
                         }
                     }
 
-                    // Upload file jika ada
+                    // Upload file
                     $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
                     if ($file) {
                         $file_mime_type = [$file->type];
@@ -305,22 +339,17 @@ class AgendaKegiatanController extends Controller
             }
         }
 
-        // NON AJAX
-        if ($model->load($request->post()) && $model->save()) {
-            return $this->redirect(['view', 'id' => $model->id]);
-        }
-
+        // NON AJAX fallback
         return $this->render('create', [
             'model' => $model,
+            'model2' => $model2,
+            'file_agenda' => $file_agenda,
+            'sub_unit' => $sub_unit,
         ]);
     }
 
     /**
-     * Updates an existing AgendaKegiatan model.
-     * For ajax request will return json object
-     * and for non-ajax request if update is successful, the browser will be redirected to the 'view' page.
-     * @param integer $id
-     * @return mixed
+     * FIXED actionUpdate() - Handle jumlah_peserta + preserve data saat validasi gagal
      */
     public function actionUpdate($id)
     {
@@ -328,17 +357,14 @@ class AgendaKegiatanController extends Controller
         $model = $this->findModel($id);
         $sub_unit = Yii::$app->manajemen->getIDSKPD();
 
-        // Dynamic model untuk tgl_kegiatan & disposisi
         $model2 = new \yii\base\DynamicModel(['disposisi', 'tgl_kegiatan']);
         $model2->addRule(['disposisi', 'tgl_kegiatan'], 'safe');
         $model2->addRule(['tgl_kegiatan'], 'required');
 
-        // Set nilai awal
         $model2->tgl_kegiatan = date('d-m-Y H:i', $model->tgl_kegiatan);
         $model_disposisi = AgendaDisposisi::find()->where(['id_agenda' => $model->id])->asArray()->all();
         $model2->disposisi = ArrayHelper::getColumn($model_disposisi, 'id_disposisi');
 
-        // File
         $file_agenda = AgendaFile::findOne(['id_kegiatan' => $model->id]);
         if (!$file_agenda) {
             $file_agenda = new AgendaFile();
@@ -347,7 +373,6 @@ class AgendaKegiatanController extends Controller
         if ($request->isAjax) {
             Yii::$app->response->format = Response::FORMAT_JSON;
 
-            // === LOAD FORM AWAL ===
             if ($request->isGet) {
                 return [
                     'title' => "Ubah Agenda Kegiatan",
@@ -362,10 +387,11 @@ class AgendaKegiatanController extends Controller
                 ];
             }
 
-            // === PROSES SIMPAN ===
             if ($model->load($request->post()) && $model2->load($request->post())) {
 
-                // VALIDASI DUA MODEL
+                // Simpan data ruang rapat untuk dipertahankan jika validasi gagal
+                $ruangRapat = $request->post('ruang_rapat');
+
                 if (!$model->validate() || !$model2->validate()) {
                     return [
                         'title' => "Ubah Agenda Kegiatan",
@@ -380,13 +406,65 @@ class AgendaKegiatanController extends Controller
                     ];
                 }
 
-                // SIMPAN TANGGAL KE MODEL UTAMA
+                // FIXED: Cek duplikasi no_surat untuk UPDATE (exclude current record)
+                $noSurat = trim($model->no_surat);
+                if ($noSurat !== '' && $noSurat !== '-' && !preg_match('/^[\s\-]*$/', $noSurat)) {
+                    $exists = AgendaKegiatan::find()
+                        ->where(['no_surat' => $noSurat])
+                        ->andWhere(['!=', 'id', $model->id]) // Exclude current record
+                        ->exists();
+                    
+                    if ($exists) {
+                        $model->addError('no_surat', 'Agenda rapat dengan No. Surat tersebut sudah dibuat.');
+                        
+                        return [
+                            'title' => "Ubah Agenda Kegiatan",
+                            'content' => $this->renderAjax('update', [
+                                'model' => $model,
+                                'model2' => $model2,
+                                'file_agenda' => $file_agenda,
+                                'sub_unit' => $sub_unit,
+                            ]),
+                            'footer' => Html::button('Tutup', ['class' => 'btn btn-default', 'data-dismiss' => "modal"]) .
+                                Html::button('Simpan', ['class' => 'btn btn-primary', 'type' => "submit"])
+                        ];
+                    }
+                }
+
                 $model->tgl_kegiatan = strtotime($model2->tgl_kegiatan);
 
                 if ($model->validate() && $model->save()) {
                     $agenda_id = $model->id;
 
-                    // UPDATE DISPOSISI
+                    // === UPDATE RUANG RAPAT (JIKA ADA) - FIXED ===
+                    if ($ruangRapat && !empty($ruangRapat['id_tempat'])) {
+                        // Cek apakah sudah ada jadwal rapat untuk agenda ini
+                        $jadwalRapat = JadwalRapat::findOne(['id_kegiatan' => $agenda_id]);
+                        
+                        if (!$jadwalRapat) {
+                            // Buat baru jika belum ada
+                            $jadwalRapat = new JadwalRapat();
+                            $jadwalRapat->id_kegiatan = $agenda_id;
+                            $jadwalRapat->id_sub_unit = $sub_unit;
+                            $jadwalRapat->created_by = Yii::$app->user->id ?? 1;
+                            $jadwalRapat->created_at = time();
+                        }
+                        
+                        // Update data
+                        $jadwalRapat->nama_rapat = $model->nama_rapat;
+                        $jadwalRapat->id_tempat = (int)$ruangRapat['id_tempat'];
+                        $jadwalRapat->waktu_mulai = strtotime($ruangRapat['waktu_mulai']);
+                        $jadwalRapat->waktu_selesai = strtotime($ruangRapat['waktu_selesai']);
+                        
+                        // FIX: Gunakan isset() untuk cek apakah key ada
+                        $jadwalRapat->jumlah_peserta = isset($ruangRapat['jumlah_peserta']) ? (int)$ruangRapat['jumlah_peserta'] : null;
+                        
+                        $jadwalRapat->updated_by = Yii::$app->user->id ?? 1;
+                        $jadwalRapat->updated_at = time();
+                        $jadwalRapat->save();
+                    }
+
+                    // Update disposisi
                     AgendaDisposisi::deleteAll(['id_agenda' => $agenda_id]);
                     if (is_array($model2->disposisi)) {
                         foreach ($model2->disposisi as $disposisi) {
@@ -397,7 +475,7 @@ class AgendaKegiatanController extends Controller
                         }
                     }
 
-                    // UPLOAD FILE JIKA ADA
+                    // Upload file
                     $file = UploadedFile::getInstance($file_agenda, 'nama_file_asli');
                     if ($file) {
                         $file_mime_type = [$file->type];
@@ -438,6 +516,7 @@ class AgendaKegiatanController extends Controller
             'sub_unit' => $sub_unit,
         ]);
     }
+
 
     /**
      * Delete an existing AgendaKegiatan model.
@@ -836,167 +915,285 @@ class AgendaKegiatanController extends Controller
     /**
      * Upload Dokumentasi Inline - FINAL FIX
      */
-public function actionUploadDokumentasiInline()
-{
-    $request = Yii::$app->request;
-    $role = Yii::$app->manajemen->getPenugasan();
+    public function actionUploadDokumentasiInline()
+    {
+        $request = Yii::$app->request;
+        $role = Yii::$app->manajemen->getPenugasan();
 
-    if (!in_array($role, ['subbag_umum', 'agenda_rapat'])) {
-        Yii::$app->session->setFlash('error', 'Tidak punya akses.');
-        return $this->redirect(['index']);
-    }
-
-    if (!$request->isPost) {
-        return $this->redirect(['index']);
-    }
-
-    $id_kegiatan = $request->post('id_kegiatan');
-    $kategori = $request->post('kategori');
-    $file = \yii\web\UploadedFile::getInstanceByName('file');
-
-    if (!$file) {
-        Yii::$app->session->setFlash('error', 'File belum dipilih.');
-        return $this->redirect(['index']);
-    }
-
-    if (!in_array($kategori, ['Absensi', 'Foto/Video', 'Notulensi'])) {
-        Yii::$app->session->setFlash('error', 'Kategori tidak valid.');
-        return $this->redirect(['index']);
-    }
-
-    try {
-        // Ambil nama folder kategori
-        $folder = strtolower(str_replace(['/', ' '], ['-', ''], $kategori));
-
-        // Generate nama file
-        $ext = '.' . strtolower($file->extension);
-        $hash = hash('sha256', uniqid() . $file->name . microtime(true));
-        $namaFile = $hash . $ext;
-
-        // Simpan DB
-        $dok = new \app\models\AgendaDokumentasiKegiatan();
-        $dok->id_kegiatan = $id_kegiatan;
-        $dok->nama_file = $namaFile;
-        $dok->nama_file_asli = $file->name;
-        $dok->mime_type = $file->type;
-        $dok->kategori = $kategori;
-        $dok->created_by = Yii::$app->user->id ?? 1;
-        $dok->created_at = time();
-        $dok->updated_at = time();
-        $dok->save(false);
-
-        // Path upload local
-        $path = Yii::$app->manajemen->getNamaSKPD() . "/dokumentasi/{$folder}/" . $namaFile;
-
-        // Pindahkan filenya
-        $uploaded = Yii::$app->FileAgenda->saveFileLocal($file->tempName, $path);
-
-        if (!$uploaded) {
-            $dok->delete();
-            throw new \Exception("Gagal menyimpan file");
+        if (!in_array($role, ['subbag_umum', 'agenda_rapat'])) {
+            Yii::$app->session->setFlash('error', 'Tidak punya akses.');
+            return $this->redirect(['index']);
         }
 
-        Yii::$app->session->setFlash('success', "File {$kategori} berhasil diupload!");
-    } catch (\Exception $e) {
-        Yii::$app->session->setFlash('error', 'Gagal: ' . $e->getMessage());
-    }
+        if (!$request->isPost) {
+            return $this->redirect(['index']);
+        }
 
-    return $this->redirect(['index']);
-}
+        $id_kegiatan = $request->post('id_kegiatan');
+        $kategori = $request->post('kategori');
+        $file = \yii\web\UploadedFile::getInstanceByName('file');
 
-/**
- * Hapus Dokumentasi Inline
- */
-public function actionHapusDokumentasiInline()
-{
-    $request = Yii::$app->request;
-    $role = Yii::$app->manajemen->getPenugasan();
+        if (!$file) {
+            Yii::$app->session->setFlash('error', 'File belum dipilih.');
+            return $this->redirect(['index']);
+        }
 
-    if (!in_array($role, ['subbag_umum', 'agenda_rapat'])) {
-        Yii::$app->session->setFlash('error', 'Tidak punya akses.');
+        if (!in_array($kategori, ['Absensi', 'Foto/Video', 'Notulensi'])) {
+            Yii::$app->session->setFlash('error', 'Kategori tidak valid.');
+            return $this->redirect(['index']);
+        }
+
+        try {
+            // Ambil nama folder kategori
+            $folder = strtolower(str_replace(['/', ' '], ['-', ''], $kategori));
+
+            // Generate nama file
+            $ext = '.' . strtolower($file->extension);
+            $hash = hash('sha256', uniqid() . $file->name . microtime(true));
+            $namaFile = $hash . $ext;
+
+            // Simpan DB
+            $dok = new \app\models\AgendaDokumentasiKegiatan();
+            $dok->id_kegiatan = $id_kegiatan;
+            $dok->nama_file = $namaFile;
+            $dok->nama_file_asli = $file->name;
+            $dok->mime_type = $file->type;
+            $dok->kategori = $kategori;
+            $dok->created_by = Yii::$app->user->id ?? 1;
+            $dok->created_at = time();
+            $dok->updated_at = time();
+            $dok->save(false);
+
+            // Path upload local
+            $path = Yii::$app->manajemen->getNamaSKPD() . "/dokumentasi/{$folder}/" . $namaFile;
+
+            // Pindahkan filenya
+            $uploaded = Yii::$app->FileAgenda->saveFileLocal($file->tempName, $path);
+
+            if (!$uploaded) {
+                $dok->delete();
+                throw new \Exception("Gagal menyimpan file");
+            }
+
+            Yii::$app->session->setFlash('success', "File {$kategori} berhasil diupload!");
+        } catch (\Exception $e) {
+            Yii::$app->session->setFlash('error', 'Gagal: ' . $e->getMessage());
+        }
+
         return $this->redirect(['index']);
     }
 
-    if (!$request->isPost) {
+    /**
+     * Hapus Dokumentasi Inline
+     */
+    public function actionHapusDokumentasiInline()
+    {
+        $request = Yii::$app->request;
+        $role = Yii::$app->manajemen->getPenugasan();
+
+        if (!in_array($role, ['subbag_umum', 'agenda_rapat'])) {
+            Yii::$app->session->setFlash('error', 'Tidak punya akses.');
+            return $this->redirect(['index']);
+        }
+
+        if (!$request->isPost) {
+            return $this->redirect(['index']);
+        }
+
+        $id = $request->post('id');
+        $file = \app\models\AgendaDokumentasiKegiatan::findOne($id);
+
+        if (!$file) {
+            Yii::$app->session->setFlash('error', 'File tidak ditemukan.');
+            return $this->redirect(['index']);
+        }
+
+        try {
+            // Hapus file dari MinIO menggunakan method delete()
+            $path = Yii::$app->manajemen->getNamaSKPD() . "/dokumentasi/" . $file->nama_file;
+            Yii::$app->FileAgenda->delete($path);
+            
+        } catch (\Exception $e) {
+            Yii::warning("Storage delete warning: " . $e->getMessage(), __METHOD__);
+        }
+
+        // Hapus record DB
+        $file->delete();
+
+        Yii::$app->session->setFlash('success', 'File berhasil dihapus.');
         return $this->redirect(['index']);
     }
 
-    $id = $request->post('id');
-    $file = \app\models\AgendaDokumentasiKegiatan::findOne($id);
-
-    if (!$file) {
-        Yii::$app->session->setFlash('error', 'File tidak ditemukan.');
-        return $this->redirect(['index']);
-    }
-
-    try {
-        // Hapus file dari MinIO menggunakan method delete()
-        $path = Yii::$app->manajemen->getNamaSKPD() . "/dokumentasi/" . $file->nama_file;
-        Yii::$app->FileAgenda->delete($path);
+    /**
+     * Action: Modal Pemilihan Ruang Rapat (dengan calendar seperti dashboard)
+     * Dipanggil via AJAX dari form agenda kegiatan
+     */
+    public function actionPilihRuangRapat()
+    {
+        $this->layout = false; // Render tanpa layout
         
-    } catch (\Exception $e) {
-        Yii::warning("Storage delete warning: " . $e->getMessage(), __METHOD__);
+        $request = Yii::$app->request;
+        $namaRapat = $request->get('nama_rapat', '');
+        $tglKegiatan = $request->get('tgl_kegiatan', '');
+        
+        // Load semua data jadwal rapat untuk masing-masing ruang
+        $tempat1 = JadwalRapatTempat::findOne(1); // Ruang Rapat 1
+        $tempat2 = JadwalRapatTempat::findOne(2); // Ruang Rapat 2
+        $tempat3 = JadwalRapatTempat::findOne(3); // Ruang Rapat 3
+        
+        // Get events untuk masing-masing ruang (semua jadwal rapat)
+        $events1 = $this->getEventsForCalendar(1);
+        $events2 = $this->getEventsForCalendar(2);
+        $events3 = $this->getEventsForCalendar(3);
+        
+        // PENTING: Register library sesuai struktur folder Anda
+        // Coba cek apakah file ini ada:
+        // - web/js/fullcalendar/dist/index.global.js
+        // - web/js/fullcalendar/index.global.js
+        
+        // Opsi 1: Jika ada di folder dist/
+        Yii::$app->view->registerJsFile('@web/js/fullcalendar/dist/index.global.js', [
+            'depends' => [\yii\web\JqueryAsset::class],
+            'position' => \yii\web\View::POS_HEAD
+        ]);
+        
+        // Locale Indonesia (cek path yang benar)
+        Yii::$app->view->registerJsFile('@web/js/fullcalendar/packages/core/locales/id.global.js', [
+            'depends' => [\yii\web\JqueryAsset::class],
+            'position' => \yii\web\View::POS_HEAD
+        ]);
+        
+        // Moment.js
+        Yii::$app->view->registerJsFile('@web/js/moment.js', [
+            'depends' => [\yii\web\JqueryAsset::class],
+            'position' => \yii\web\View::POS_HEAD
+        ]);
+        
+        return $this->render('_modal_pilih_ruang', [
+            'namaRapat' => $namaRapat,
+            'tglKegiatan' => $tglKegiatan,
+            'tempat1' => $tempat1,
+            'tempat2' => $tempat2,
+            'tempat3' => $tempat3,
+            'events1' => $events1,
+            'events2' => $events2,
+            'events3' => $events3,
+        ]);
     }
 
-    // Hapus record DB
-    $file->delete();
-
-    Yii::$app->session->setFlash('success', 'File berhasil dihapus.');
-    return $this->redirect(['index']);
-}
-
-
-/**
- * Test apakah MinIO support response-content-disposition parameter
- */
-public function actionTestInlineParam()
-{
-    $this->layout = false;
-    
-    echo "<html><head><meta charset='UTF-8'></head><body style='font-family: monospace; padding: 20px;'>";
-    echo "<h2>🧪 Test Response Content Disposition</h2>";
-    echo "<hr>";
-    
-    // Ambil 1 file bahan yang sudah ada
-    $file = \app\models\AgendaBahanKegiatan::find()->one();
-    
-    if (!$file) {
-        echo "<p style='color: red;'>❌ Tidak ada file bahan untuk test</p>";
-        echo "</body></html>";
-        return;
+    /**
+     * Helper: Get events untuk FullCalendar (tanpa status, semua jadwal ditampilkan)
+     */
+    private function getEventsForCalendar($id_tempat)
+    {
+        $jadwal = JadwalRapat::find()
+            ->where(['id_tempat' => $id_tempat])
+            ->all();
+        
+        $events = [];
+        foreach ($jadwal as $item) {
+            $events[] = [
+                'title' => $item->nama_rapat,
+                'start' => date('Y-m-d\TH:i:s', $item->waktu_mulai),
+                'end' => date('Y-m-d\TH:i:s', $item->waktu_selesai),
+                'color' => '#dc3545', // Merah untuk semua (terisi)
+                'allDay' => false,
+            ];
+        }
+        
+        return \yii\helpers\Json::encode($events);
     }
-    
-    $path = Yii::$app->manajemen->getNamaSKPD() . '/bahan/' . $file->nama_file;
-    
-    echo "<p><strong>File Test:</strong> {$file->nama_file_asli}</p>";
-    echo "<p><strong>Path:</strong> <code>{$path}</code></p>";
-    echo "<hr>";
-    
-    // Get base URL
-    $baseUrl = Yii::$app->FileAgenda->getPresignedUrl($path, 300);
-    
-    echo "<h3>Test 1: URL Normal (tanpa parameter)</h3>";
-    echo "<p><a href='{$baseUrl}' target='_blank'>Klik untuk test</a></p>";
-    echo "<p><small>{$baseUrl}</small></p>";
-    echo "<hr>";
-    
-    // Test dengan parameter inline
-    $urlInline = $baseUrl . '&response-content-disposition=' . urlencode('inline');
-    
-    echo "<h3>Test 2: URL dengan response-content-disposition=inline</h3>";
-    echo "<p><a href='{$urlInline}' target='_blank'>Klik untuk test</a></p>";
-    echo "<p><small>{$urlInline}</small></p>";
-    
-    echo "<hr>";
-    echo "<h3>📋 Instruksi:</h3>";
-    echo "<ol>";
-    echo "<li>Klik link Test 1 - apakah auto-download atau bisa view?</li>";
-    echo "<li>Klik link Test 2 - apakah ada perbedaan?</li>";
-    echo "<li>Kalau Test 2 error XML, berarti MinIO tidak support parameter ini</li>";
-    echo "</ol>";
-    
-    echo "</body></html>";
-}
 
+
+    public function actionSimpanRuangRapat()
+    {
+        Yii::$app->response->format = Response::FORMAT_JSON;
+        $req = Yii::$app->request;
+
+        $id_kegiatan = $req->post('id_kegiatan');
+        $id_tempat = $req->post('id_tempat');
+        $waktu_mulai = strtotime($req->post('waktu_mulai'));
+        $waktu_selesai = strtotime($req->post('waktu_selesai'));
+        $jumlah_peserta = $req->post('jumlah_peserta');
+
+        // Validasi input
+        if (!$id_kegiatan || !$id_tempat || !$waktu_mulai || !$waktu_selesai) {
+            return [
+                'status' => 'error',
+                'message' => 'Data tidak lengkap'
+            ];
+        }
+
+        if ($waktu_mulai >= $waktu_selesai) {
+            return [
+                'status' => 'error',
+                'message' => 'Waktu mulai harus lebih awal dari waktu selesai'
+            ];
+        }
+
+        // CEK BENTROK - LOGIC YANG BENAR
+        // Cek semua jadwal yang ada di tempat & waktu yang sama
+        $bentrok = JadwalRapat::find()
+            ->where(['id_tempat' => $id_tempat])
+            ->andWhere([
+                'and',
+                ['<', 'waktu_mulai', $waktu_selesai],  // Rapat lama mulai sebelum rapat baru selesai
+                ['>', 'waktu_selesai', $waktu_mulai]   // Rapat lama selesai setelah rapat baru mulai
+            ])
+            ->exists();
+
+        if ($bentrok) {
+            return [
+                'status' => 'error',
+                'message' => 'Waktu yang dipilih bentrok dengan jadwal rapat lain di ruangan ini'
+            ];
+        }
+
+        // Ambil data agenda
+        $agenda = AgendaKegiatan::findOne($id_kegiatan);
+        if (!$agenda) {
+            return [
+                'status' => 'error',
+                'message' => 'Data agenda tidak ditemukan'
+            ];
+        }
+
+        // Cek apakah agenda ini sudah punya jadwal rapat
+        $rapat = JadwalRapat::findOne(['id_kegiatan' => $id_kegiatan]);
+        
+        if (!$rapat) {
+            // Buat baru
+            $rapat = new JadwalRapat();
+            $rapat->id_kegiatan = $id_kegiatan;
+            $rapat->id_sub_unit = Yii::$app->manajemen->getIDSKPD();
+            $rapat->created_by = Yii::$app->user->id ?? 1;
+            $rapat->created_at = time();
+        }
+
+        // Update data
+        $rapat->nama_rapat = $agenda->nama_rapat;
+        $rapat->id_tempat = $id_tempat;
+        $rapat->waktu_mulai = $waktu_mulai;
+        $rapat->waktu_selesai = $waktu_selesai;
+        $rapat->jumlah_peserta = $jumlah_peserta;
+        $rapat->updated_by = Yii::$app->user->id ?? 1;
+        $rapat->updated_at = time();
+
+        if ($rapat->save()) {
+            return [
+                'status' => 'success',
+                'message' => 'Ruang rapat berhasil disimpan',
+                'data' => [
+                    'id_rapat' => $rapat->id,
+                    'nama_tempat' => $rapat->tempat->nama_tempat ?? '-'
+                ]
+            ];
+        }
+
+        return [
+            'status' => 'error',
+            'message' => 'Gagal menyimpan: ' . json_encode($rapat->errors)
+        ];
+    }
 
 }
